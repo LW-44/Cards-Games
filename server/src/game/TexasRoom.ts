@@ -159,7 +159,7 @@ export class TexasRoom {
         userId: p.userId, nickname: p.nickname, avatar: p.avatar, seatIndex: p.seatIndex,
         chips: p.chips, connected: p.connected, isSpectator: p.isSpectator,
         // 底牌：只向本人亮出（前端本地渲染时再过滤），服务端下发完整底牌由前端按 userId 判断
-        hole: p.hole, folded: p.folded, allIn: p.allIn, currentBet: p.currentBet, lastAction: p.lastAction,
+        hole: p.hole, folded: p.folded, allIn: p.allIn, currentBet: p.currentBet, betThisRound: p.betThisRound, lastAction: p.lastAction,
       })),
       board: g.board, pot: g.pot, currentTurn: g.currentTurn, currentBet: g.currentBet,
       smallBlind: g.smallBlind, bigBlind: g.bigBlind, dealerIndex: g.dealerIndex,

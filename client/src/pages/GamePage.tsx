@@ -16,14 +16,21 @@ export default function GamePage() {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
-  const { game, roomCode, roomName, chat, systemMessages, connected, leaveRoom, startBetting, bet, action, insurance, sendChat } = useGame();
+  const { game, roomCode, roomName, chat, systemMessages, connected, leaveRoom, startBetting, bet, action, insurance, sendChat, onlineUsers, onlineCount } = useGame();
 
   const [betAmount, setBetAmount] = useState(100);
   const [chatInput, setChatInput] = useState('');
   const [prevPhase, setPrevPhase] = useState<string>('');
+  const [showOnline, setShowOnline] = useState(false);
   const chatRef = useRef<HTMLDivElement>(null);
 
-  const me = useMemo(() => game?.players.find((p) => p.userId === user?.id), [game, user]);
+  const me = useMemo(() => {
+    // 先查玩家，再查观战者（对局中加入的人）
+    const p = game?.players.find((p) => p.userId === user?.id);
+    if (p) return p;
+    const spec = (game as any)?.spectators?.find((s: any) => s.userId === user?.id);
+    return spec;
+  }, [game, user]);
   const myHand = me?.hands?.[me.activeHandIndex];
   const isMyTurn = game?.currentTurn === user?.id && game?.phase === 'acting';
   const dealerCards = game?.dealer?.cards || [];
@@ -85,7 +92,7 @@ export default function GamePage() {
   if (gameType === 'texas') {
     return (
       <div className="felt-bg min-h-screen flex flex-col">
-        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} />
+        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} />
         <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
           <TexasTable game={game} me={me} />
           <ChatSidebar chatRef={chatRef} systemMessages={systemMessages} chat={chat} chatInput={chatInput} setChatInput={setChatInput} onSend={handleSendChat} />
@@ -96,7 +103,7 @@ export default function GamePage() {
   if (gameType === 'doudizhu') {
     return (
       <div className="felt-bg min-h-screen flex flex-col">
-        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} />
+        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} />
         <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
           <DoudizhuTable game={game} me={me} />
           <ChatSidebar chatRef={chatRef} systemMessages={systemMessages} chat={chat} chatInput={chatInput} setChatInput={setChatInput} onSend={handleSendChat} />
@@ -137,10 +144,29 @@ export default function GamePage() {
             <span className={`px-2 py-0.5 rounded ${connected ? 'bg-green-500/30 text-green-200' : 'bg-red-500/30 text-red-200'}`}>
               {connected ? '已连接' : '重连中...'}
             </span>
+            <button onClick={() => setShowOnline(!showOnline)} className="text-white/60 hover:text-white text-sm">在线 {onlineCount}</button>
             <span className="text-yellow-300 font-semibold">💰 {user?.chips.toLocaleString()}</span>
           </div>
         </div>
       </header>
+
+      {/* 在线玩家列表 */}
+      {showOnline && (
+        <div className="bg-black/40 backdrop-blur border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-3 py-2">
+            <div className="text-white/60 text-xs mb-1">在线玩家（{onlineCount}）</div>
+            {onlineUsers.length === 0 ? (
+              <div className="text-white/40 text-sm">暂无在线玩家</div>
+            ) : (
+              <div className="flex flex-wrap gap-1.5">
+                {onlineUsers.map((u, i) => (
+                  <span key={i} className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm">{u.avatar || '🙂'} {u.nickname}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
         {/* 牌桌 */}
@@ -321,23 +347,45 @@ function PlayerSeat({ player, isMe, isCurrent, dealerHidden }: { player: PublicP
 }
 
 // 通用顶栏（21点/德州/斗地主共用）
-function GameHeader({ roomName, roomCode, connected, chips, onLeave }: { roomName: string | null; roomCode: string | null; connected: boolean; chips?: number; onLeave: () => void }) {
+function GameHeader({ roomName, roomCode, connected, chips, onLeave, onlineUsers, onlineCount }: { roomName: string | null; roomCode: string | null; connected: boolean; chips?: number; onLeave: () => void; onlineUsers?: any[]; onlineCount?: number }) {
+  const [showOnline, setShowOnline] = useState(false);
   return (
-    <header className="bg-black/30 backdrop-blur sticky top-0 z-10">
-      <div className="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <button onClick={onLeave} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm">← 退出</button>
-          <span className="font-semibold truncate max-w-[120px] sm:max-w-none">{roomName}</span>
-          <span className="text-yellow-300 font-mono font-bold bg-black/30 px-2 py-0.5 rounded">房间码 {roomCode}</span>
+    <>
+      <header className="bg-black/30 backdrop-blur sticky top-0 z-10">
+        <div className="max-w-7xl mx-auto px-3 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <button onClick={onLeave} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm">← 退出</button>
+            <span className="font-semibold truncate max-w-[120px] sm:max-w-none">{roomName}</span>
+            <span className="text-yellow-300 font-mono font-bold bg-black/30 px-2 py-0.5 rounded">房间码 {roomCode}</span>
+          </div>
+          <div className="flex items-center gap-3 text-sm">
+            <span className={`px-2 py-0.5 rounded ${connected ? 'bg-green-500/30 text-green-200' : 'bg-red-500/30 text-red-200'}`}>
+              {connected ? '已连接' : '重连中...'}
+            </span>
+            {onlineCount !== undefined && (
+              <button onClick={() => setShowOnline(!showOnline)} className="text-white/60 hover:text-white text-sm">在线 {onlineCount}</button>
+            )}
+            {chips !== undefined && <span className="text-yellow-300 font-semibold">💰 {chips.toLocaleString()}</span>}
+          </div>
         </div>
-        <div className="flex items-center gap-3 text-sm">
-          <span className={`px-2 py-0.5 rounded ${connected ? 'bg-green-500/30 text-green-200' : 'bg-red-500/30 text-red-200'}`}>
-            {connected ? '已连接' : '重连中...'}
-          </span>
-          {chips !== undefined && <span className="text-yellow-300 font-semibold">💰 {chips.toLocaleString()}</span>}
+      </header>
+      {showOnline && (
+        <div className="bg-black/40 backdrop-blur border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-3 py-2">
+            <div className="text-white/60 text-xs mb-1">在线玩家（{onlineCount}）</div>
+            {onlineUsers && onlineUsers.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {onlineUsers.map((u, i) => (
+                  <span key={i} className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm">{u.avatar || '🙂'} {u.nickname}</span>
+                ))}
+              </div>
+            ) : (
+              <div className="text-white/40 text-sm">暂无在线玩家</div>
+            )}
+          </div>
         </div>
-      </div>
-    </header>
+      )}
+    </>
   );
 }
 

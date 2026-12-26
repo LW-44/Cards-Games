@@ -249,6 +249,11 @@ export class Room {
       maxBet: this.maxBet,
       maxPlayers: this.maxPlayers,
       turnDeadline: this.game.turnDeadline,
+      // 观战者：单独下发，让前端能看到"自己正在观战"
+      spectators: [...this.spectators].map((sid) => {
+        const u = this.userCache.get(sid);
+        return { userId: sid, nickname: u?.nickname || '观战者', avatar: u?.avatar || '', chips: u?.chips || 0, connected: true, isSpectator: true };
+      }),
     };
   }
 

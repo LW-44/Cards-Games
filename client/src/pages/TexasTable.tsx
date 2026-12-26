@@ -10,7 +10,8 @@ export default function TexasTable({ game, me }: { game: any; me: any }) {
   const { action, startGame } = useGame();
   const [raiseAmount, setRaiseAmount] = useState(0);
   const isMyTurn = game?.currentTurn === user?.id;
-  const toCall = me ? game.currentBet - me.currentBet : 0;
+  // toCall = 本轮最高下注 - 本轮已投入（与服务端一致，用 betThisRound 而非本局累计 currentBet）
+  const toCall = me ? (game.currentBet || 0) - (me.betThisRound || 0) : 0;
   const isHost = game?.hostId === user?.id;
 
   const myHole = me?.hole || [];

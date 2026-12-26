@@ -92,6 +92,7 @@ export interface PublicGameState {
   maxBet: number;
   maxPlayers: number;
   turnDeadline: number;
+  spectators?: { userId: string; nickname: string; avatar: string; chips: number; connected: boolean; isSpectator: boolean }[];
 }
 
 export interface PublicPlayerState {
