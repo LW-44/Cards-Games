@@ -164,7 +164,22 @@ router.post('/me/recharge', authWithUser, async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
-// 狼王管理员密码充值：输入密码 34114 给指定玩家（含自己）加 1000 筹码
+// 成为管理员：输入密码 341144，将当前用户设为管理员，头像改为狼 🐺
+router.post('/become-admin', authWithUser, async (req, res) => {
+  const { password } = req.body;
+  if (password !== config.grantPassword) {
+    return res.status(403).json({ error: '密码错误' });
+  }
+  await run("UPDATE users SET role = 'admin', avatar = '🐺' WHERE id = ?", [req.user!.id]);
+  await run(
+    'INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
+    [newId('a_'), req.user!.id, 'become_admin', 'user', req.user!.id, '通过密码成为管理员']
+  );
+  const user = await get<any>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
+  res.json({ user: publicUser(user) });
+});
+
+// 狼王管理员密码充值：输入密码 341144 给指定玩家（含自己）加 1000 筹码
 router.post('/admin-grant', authWithUser, async (req, res) => {
   const { password, targetNickname } = req.body;
   // 只允许管理员角色调用（狼王已设为 admin）

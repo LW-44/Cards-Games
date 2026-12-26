@@ -27,6 +27,6 @@ export const config = {
   dailyBonus: 500, // 每日登录赠送
   maxPlayers: 6, // 每桌最大玩家数
   // 管理员密码充值
-  grantPassword: process.env.GRANT_PASSWORD || '34114', // 密码充值密码
+  grantPassword: process.env.GRANT_PASSWORD || '341144', // 密码充值/成为管理员密码
   grantChips: 1000, // 每次充值筹码数
 };

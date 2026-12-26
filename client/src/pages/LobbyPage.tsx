@@ -10,6 +10,7 @@ export default function LobbyPage() {
   const user = useAuth((s) => s.user);
   const logout = useAuth((s) => s.logout);
   const refresh = useAuth((s) => s.refresh);
+  const updateUser = useAuth((s) => s.updateUser);
   const { roomList, onlineCount, onlineUsers, fetchRooms, joinRoom } = useGame();
 
   const [showCreate, setShowCreate] = useState(false);
@@ -33,6 +34,11 @@ export default function LobbyPage() {
   const [grantPassword, setGrantPassword] = useState('');
   const [grantNickname, setGrantNickname] = useState('');
   const [grantMsg, setGrantMsg] = useState('');
+
+  // 成为管理员
+  const [showBecomeAdmin, setShowBecomeAdmin] = useState(false);
+  const [becomePassword, setBecomePassword] = useState('');
+  const [becomeMsg, setBecomeMsg] = useState('');
 
   useEffect(() => {
     refresh();
@@ -106,6 +112,26 @@ export default function LobbyPage() {
     }
   };
 
+  const handleBecomeAdmin = async () => {
+    setBecomeMsg('');
+    if (!becomePassword.trim()) {
+      setBecomeMsg('请输入密码');
+      return;
+    }
+    try {
+      const data = await apiFetch('/auth/become-admin', {
+        method: 'POST',
+        body: JSON.stringify({ password: becomePassword }),
+      });
+      updateUser(data.user);
+      setBecomeMsg('恭喜！你已成为管理员 🐺');
+      setBecomePassword('');
+      setTimeout(() => setShowBecomeAdmin(false), 1200);
+    } catch (err: any) {
+      setBecomeMsg(err.message || '密码错误');
+    }
+  };
+
   const avatarEmojis = ['🦊', '🐱', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄'];
 
   return (
@@ -165,6 +191,11 @@ export default function LobbyPage() {
           {user?.role === 'admin' && (
             <button onClick={() => { setShowGrant(true); setGrantMsg(''); }} className="px-6 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-lg">
               💎 密码充值
+            </button>
+          )}
+          {user?.role !== 'admin' && (
+            <button onClick={() => { setShowBecomeAdmin(true); setBecomeMsg(''); }} className="px-6 py-3 rounded-xl bg-purple-500 text-white font-bold hover:bg-purple-400 transition shadow-lg">
+              🐺 成为管理员
             </button>
           )}
         </div>
@@ -293,6 +324,22 @@ export default function LobbyPage() {
             {grantMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{grantMsg}</div>}
             <button onClick={handleGrant} className="w-full py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition">
               确认充值 +1000
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* 成为管理员弹窗 */}
+      {showBecomeAdmin && (
+        <Modal title="🐺 成为管理员" onClose={() => setShowBecomeAdmin(false)}>
+          <div className="space-y-3">
+            <p className="text-sm text-white/70">输入密码后，你将成为管理员，头像变为狼 🐺。</p>
+            <Field label="管理员密码">
+              <input type="password" value={becomePassword} onChange={(e) => setBecomePassword(e.target.value)} className="input" placeholder="请输入密码" />
+            </Field>
+            {becomeMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{becomeMsg}</div>}
+            <button onClick={handleBecomeAdmin} className="w-full py-3 rounded-lg bg-purple-500 text-white font-bold hover:bg-purple-400 transition">
+              成为管理员
             </button>
           </div>
         </Modal>
