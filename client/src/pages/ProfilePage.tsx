@@ -98,7 +98,9 @@ export default function ProfilePage() {
               胜率 {winRate}% · {stats?.total_wins || 0}胜 {stats?.total_losses || 0}负 {stats?.total_pushes || 0}平
             </div>
           </div>
-          <button onClick={handleRecharge} className="px-4 py-2 rounded-lg bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300">充值</button>
+          {user?.role === 'admin' && (
+            <button onClick={handleRecharge} className="px-4 py-2 rounded-lg bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300">充值</button>
+          )}
         </div>
 
         <div className="flex flex-wrap gap-2 mb-6">

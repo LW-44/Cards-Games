@@ -12,6 +12,7 @@ interface GameStore {
   chat: ChatMessage[];
   roomList: RoomInfo[];
   onlineCount: number;
+  onlineUsers: string[];
   systemMessages: { type: string; content: string }[];
   connected: boolean;
   connecting: boolean;
@@ -41,6 +42,7 @@ export const useGame = create<GameStore>((set, get) => ({
   chat: [],
   roomList: [],
   onlineCount: 0,
+  onlineUsers: [],
   systemMessages: [],
   connected: false,
   connecting: false,
@@ -66,7 +68,9 @@ export const useGame = create<GameStore>((set, get) => ({
     });
 
     socket.on('room:list', (list: RoomInfo[]) => set({ roomList: list }));
-    socket.on('lobby:online', (count: number) => set({ onlineCount: count }));
+    socket.on('lobby:online', (list: string[]) => {
+      set({ onlineUsers: list, onlineCount: list.length });
+    });
     socket.on('chat:message', (msg: ChatMessage) => {
       set((s) => {
         // 去重：同一条消息（相同 id）不重复追加

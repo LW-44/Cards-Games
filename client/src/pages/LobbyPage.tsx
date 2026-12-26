@@ -10,10 +10,11 @@ export default function LobbyPage() {
   const user = useAuth((s) => s.user);
   const logout = useAuth((s) => s.logout);
   const refresh = useAuth((s) => s.refresh);
-  const { roomList, onlineCount, fetchRooms, joinRoom } = useGame();
+  const { roomList, onlineCount, onlineUsers, fetchRooms, joinRoom } = useGame();
 
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
+  const [showOnline, setShowOnline] = useState(false);
   const [joinCode, setJoinCode] = useState('');
   const [joinPassword, setJoinPassword] = useState('');
   const [roomName, setRoomName] = useState('');
@@ -118,7 +119,9 @@ export default function LobbyPage() {
           </div>
           <div className="flex items-center gap-3">
             <span className="text-yellow-300 font-semibold">💰 {user?.chips.toLocaleString()}</span>
-            <span className="text-white/60 text-sm hidden sm:block">在线 {onlineCount}</span>
+            <button onClick={() => setShowOnline(!showOnline)} className="text-white/60 text-sm hidden sm:block hover:text-white">
+              在线 {onlineCount}
+            </button>
             <button onClick={() => navigate('/help')} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm">帮助</button>
             <button onClick={() => navigate('/profile')} className="flex items-center gap-2 px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm">
               <span>{user?.avatar || avatarEmojis[(user?.nickname?.length || 0) % 8]}</span>
@@ -131,6 +134,24 @@ export default function LobbyPage() {
           </div>
         </div>
       </header>
+
+      {/* 在线玩家昵称列表 */}
+      {showOnline && (
+        <div className="bg-black/40 backdrop-blur border-b border-white/10">
+          <div className="max-w-6xl mx-auto px-4 py-3">
+            <div className="text-white/60 text-xs mb-2">在线玩家（{onlineCount}）</div>
+            {onlineUsers.length === 0 ? (
+              <div className="text-white/40 text-sm">暂无在线玩家</div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {onlineUsers.map((n, i) => (
+                  <span key={i} className="px-3 py-1 rounded-full bg-white/10 text-sm">{n}</span>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <main className="max-w-6xl mx-auto px-4 py-6">
         {/* 操作按钮 */}

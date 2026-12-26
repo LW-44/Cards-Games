@@ -17,6 +17,16 @@ interface SocketMeta {
 
 const socketMeta = new Map<string, SocketMeta>();
 
+// 全局在线用户列表：userId -> { nickname, avatar }（用于大厅显示在线昵称）
+const onlineUsers = new Map<string, { nickname: string; avatar: string }>();
+
+function broadcastOnline(io: Server) {
+  const list = [...onlineUsers.values()].map((u) => u.nickname);
+  (globalThis as any).__onlineCount = onlineUsers.size;
+  (globalThis as any).__onlineUsers = list;
+  io.to('lobby').emit('lobby:online', list);
+}
+
 export function setupSocket(io: Server) {
   roomManager.setIO(io);
 
@@ -33,14 +43,22 @@ export function setupSocket(io: Server) {
     }
   });
 
-  io.on('connection', (socket: Socket) => {
+  io.on('connection', async (socket: Socket) => {
     const userId = (socket as any).userId as string;
     socketMeta.set(socket.id, { userId });
-    (globalThis as any).__onlineCount = (globalThis as any).__onlineCount || 0;
-    (globalThis as any).__onlineCount++;
     socket.join('lobby');
-    // 大厅广播在线人数
-    io.to('lobby').emit('lobby:online', (globalThis as any).__onlineCount);
+
+    // 查昵称并加入在线列表
+    try {
+      const u = await get<any>('SELECT nickname, avatar FROM users WHERE id = ?', [userId]);
+      const nickname = u?.nickname || '玩家';
+      const avatar = u?.avatar || '';
+      socketMeta.set(socket.id, { userId, nickname, avatar });
+      onlineUsers.set(userId, { nickname, avatar });
+    } catch {
+      // 忽略查询失败
+    }
+    broadcastOnline(io);
 
     socket.on('disconnect', () => {
       const meta = socketMeta.get(socket.id);
@@ -52,8 +70,8 @@ export function setupSocket(io: Server) {
           room.broadcast('system:message', { type: 'info', content: `${meta.nickname || '玩家'} 已断开连接` });
         }
       }
-      (globalThis as any).__onlineCount = Math.max(0, ((globalThis as any).__onlineCount || 1) - 1);
-      io.to('lobby').emit('lobby:online', (globalThis as any).__onlineCount);
+      if (meta?.userId) onlineUsers.delete(meta.userId);
+      broadcastOnline(io);
       socketMeta.delete(socket.id);
     });
 

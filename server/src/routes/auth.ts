@@ -152,8 +152,9 @@ router.get('/leaderboard', async (req, res) => {
   res.json({ leaderboard: list });
 });
 
-// 充值（虚拟筹码，开发用）
+// 充值（仅管理员可用，防止普通玩家随便给自己加筹码）
 router.post('/me/recharge', authWithUser, async (req, res) => {
+  if (req.user!.role !== 'admin') return res.status(403).json({ error: '只有管理员才能充值' });
   const { amount } = req.body;
   const n = Number(amount);
   if (!Number.isFinite(n) || n <= 0 || n > 1000000) return res.status(400).json({ error: '充值金额无效' });
