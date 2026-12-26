@@ -78,6 +78,10 @@ export default function CanvasPage() {
   const drawing = useRef<{ id: string; points: { x: number; y: number }[]; brushType: string; start: { x: number; y: number } | null } | null>(null);
   // 框选状态
   const selecting = useRef<{ start: { x: number; y: number }; end: { x: number; y: number } } | null>(null);
+  // 橡皮擦实时擦除状态
+  const erasing = useRef<{ last: { x: number; y: number }; removed: Set<string> } | null>(null);
+  // 右键平移状态
+  const rmbPan = useRef<{ start: { x: number; y: number }; orig: { x: number; y: number } } | null>(null);
 
   // 用 ResizeObserver 让 canvas 跟随容器尺寸（手机端关键修复）
   useEffect(() => {
@@ -322,6 +326,8 @@ export default function CanvasPage() {
   const isBrushTool = (t: Tool) => ['pen', 'soft', 'spray', 'eraser'].includes(t);
 
   const onPointerDown = (e: React.PointerEvent) => {
+    // 右键/中键交给右键平移处理，不进入绘制
+    if (e.button === 2 || e.button === 1) return;
     if (myBanned && (isBrushTool(tool) || isShapeTool(tool) || tool === 'text' || tool === 'sticker')) { setMsg('你已被禁止绘画'); return; }
     if (tool === 'pan') {
       const start = { x: e.clientX, y: e.clientY };
@@ -349,6 +355,15 @@ export default function CanvasPage() {
       canvasRef.current!.setPointerCapture(e.pointerId);
       return;
     }
+    if (tool === 'eraser') {
+      // 橡皮擦：拖动实时擦除
+      const { x, y } = toCanvas(e);
+      erasing.current = { last: { x, y }, removed: new Set<string>() };
+      canvasRef.current!.setPointerCapture(e.pointerId);
+      // 立即擦除按下位置
+      eraseAtPoint(x, y);
+      return;
+    }
     // 画笔 / 形状
     const { x, y } = toCanvas(e);
     drawing.current = { id: 'stroke_' + Date.now(), points: [{ x, y }], brushType: tool, start: { x, y } };
@@ -359,6 +374,21 @@ export default function CanvasPage() {
     if (selecting.current) {
       const { x, y } = toCanvas(e);
       selecting.current.end = { x, y };
+      redraw();
+      return;
+    }
+    if (erasing.current) {
+      const { x, y } = toCanvas(e);
+      // 沿路径插值擦除，避免快速拖动漏擦
+      const last = erasing.current.last;
+      const dist = Math.hypot(x - last.x, y - last.y);
+      const steps = Math.max(1, Math.ceil(dist / (eraseRadius() / 2)));
+      for (let i = 1; i <= steps; i++) {
+        const ix = last.x + (x - last.x) * (i / steps);
+        const iy = last.y + (y - last.y) * (i / steps);
+        eraseAtPoint(ix, iy);
+      }
+      erasing.current.last = { x, y };
       redraw();
       return;
     }
@@ -398,6 +428,11 @@ export default function CanvasPage() {
       redraw();
       return;
     }
+    // 橡皮擦结束
+    if (erasing.current) {
+      erasing.current = null;
+      return;
+    }
     if (!drawing.current) return;
     const d = drawing.current;
     const points = d.points;
@@ -417,23 +452,27 @@ export default function CanvasPage() {
     if (fn) { fn(); undoStack.current.push(fn); redraw(); }
   };
 
-  // 擦除（橡皮工具点选笔迹删除）
-  const eraseStroke = async (e: React.MouseEvent) => {
-    if (tool !== 'eraser') return;
-    if (myBanned) { setMsg('你已被禁止绘画'); return; }
-    const { x, y } = toCanvas(e as any);
-    const target = [...strokes].reverse().find((s) => {
+  // 橡皮擦命中半径（比画笔更宽，方便擦除）
+  const eraseRadius = () => Math.max(20, brushWidth * 4);
+
+  // 在指定点擦除笔迹（实时擦除核心）
+  const eraseAtPoint = (x: number, y: number) => {
+    const removed = erasing.current?.removed;
+    // 找所有命中且可擦除的笔迹
+    const targets = strokes.filter((s) => {
+      if (removed && removed.has(s.id)) return false;
       if (s.author_id !== user!.id && !isAdmin) return false;
-      return s.points.some((p) => Math.hypot(p.x - x, p.y - y) < 10);
+      return s.points.some((p) => Math.hypot(p.x - x, p.y - y) < eraseRadius());
     });
-    if (!target) return;
-    try {
-      await apiFetch(`/canvas/strokes/${target.id}`, { method: 'DELETE' });
-      setStrokes((prev) => prev.filter((s) => s.id !== target.id));
-      socket?.emit('canvas:erase', { strokeId: target.id });
-    } catch (err: any) {
-      setMsg(err.message);
-    }
+    if (targets.length === 0) return;
+    // 立即从本地移除
+    setStrokes((prev) => prev.filter((s) => !targets.some((t) => t.id === s.id)));
+    targets.forEach((t) => {
+      removed?.add(t.id);
+      apiFetch(`/canvas/strokes/${t.id}`, { method: 'DELETE' }).then(() => {
+        socket?.emit('canvas:erase', { strokeId: t.id });
+      }).catch(() => {});
+    });
   };
 
   // 选中笔迹查询作者（选择工具点选）
@@ -462,7 +501,9 @@ export default function CanvasPage() {
       } catch (err: any) { setMsg(err.message); }
     }
     setStrokes((prev) => prev.filter((s) => !selectedIds.has(s.id)));
+    // 删除后立即取消选中，并结束删除功能
     setSelectedIds(new Set());
+    setSelectedOwner(null);
     redraw();
   };
 
@@ -526,6 +567,41 @@ export default function CanvasPage() {
 
   const zoom = (delta: number) => setScale((s) => Math.min(4, Math.max(0.01, s + delta)));
 
+  // 滚轮缩放：以鼠标位置为中心缩放
+  const onWheel = (e: React.WheelEvent) => {
+    e.preventDefault();
+    const rect = canvasRef.current!.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+    // 鼠标在逻辑画布上的坐标
+    const lx = (mx - offsetX) / scale;
+    const ly = (my - offsetY) / scale;
+    const factor = e.deltaY < 0 ? 1.1 : 0.9;
+    const newScale = Math.min(4, Math.max(0.01, scale * factor));
+    // 保持鼠标下的点不动
+    setOffsetX(mx - lx * newScale);
+    setOffsetY(my - ly * newScale);
+    setScale(newScale);
+  };
+
+  // 右键长按平移
+  const onMouseDownRmb = (e: React.MouseEvent) => {
+    if (e.button !== 2) return;
+    e.preventDefault();
+    rmbPan.current = { start: { x: e.clientX, y: e.clientY }, orig: { x: offsetX, y: offsetY } };
+    const onMove = (ev: MouseEvent) => {
+      setOffsetX(rmbPan.current!.orig.x + ev.clientX - rmbPan.current!.start.x);
+      setOffsetY(rmbPan.current!.orig.y + ev.clientY - rmbPan.current!.start.y);
+    };
+    const onUp = () => {
+      rmbPan.current = null;
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
   return (
     <div className="flex flex-col h-screen bg-neutral-900 text-white">
       <header className="bg-black/40 px-3 py-2 flex items-center gap-3 flex-wrap">
@@ -578,7 +654,10 @@ export default function CanvasPage() {
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
-            onClick={(e) => { if (tool === 'eraser') eraseStroke(e); else if (tool === 'select') selectStroke(e); }}
+            onWheel={onWheel}
+            onMouseDown={onMouseDownRmb}
+            onContextMenu={(e) => e.preventDefault()}
+            onClick={(e) => { if (tool === 'select') selectStroke(e); }}
           />
           {/* 实时光标层 */}
           <svg className="absolute top-0 left-0 pointer-events-none" width={viewW} height={viewH}>
