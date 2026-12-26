@@ -7,8 +7,7 @@ services:
     name: blackjack
     runtime: node
     plan: free
-    rootDir: server
-    buildCommand: npm install && npm run build && cd ../client && npm install && npm run build
+    buildCommand: npm install && cd server && npm install && npm run build && cd ../client && npm install && npm run build
     startCommand: cd server && node dist/index.js
     healthCheckPath: /health
     envVars:
@@ -31,8 +30,8 @@ services:
           name: blackjack-db
           property: connectionString
 
-  # PostgreSQL 数据库
-  - type: postgres
-    name: blackjack-db
+# PostgreSQL 数据库（顶层 databases 字段，不在 services 里）
+databases:
+  - name: blackjack-db
     plan: free
     ipAllowList: []
