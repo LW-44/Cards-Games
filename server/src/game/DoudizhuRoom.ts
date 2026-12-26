@@ -132,7 +132,7 @@ export class DoudizhuRoom {
     }
   }
 
-  // 断线惩罚：扣断线玩家一半筹码（至少500，不超过其筹码），平分给另外两个在线玩家
+  // 断线惩罚：扣断线玩家一半筹码（至少500，不超过其筹码），平分给另外两个在线玩家，并结束对局
   private applyDisconnectPenalty(userId: string) {
     const g = this.game!;
     const p = g.players.find((x) => x.userId === userId);
@@ -142,13 +142,16 @@ export class DoudizhuRoom {
     const others = g.players.filter((x) => x.userId !== userId && !x.isSpectator && x.connected !== false);
     if (others.length === 0) return;
 
+    // 平分（余数按座位顺序补足），记录每人实际到账额用于结算展示
     const share = Math.floor(actualPenalty / others.length);
     let remainder = actualPenalty - share * others.length;
+    const gains = new Map<string, number>();
     p.chips -= actualPenalty;
     for (const o of others) {
       let gain = share;
       if (remainder > 0) { gain += 1; remainder--; }
       o.chips += gain;
+      gains.set(o.userId, gain);
       this.updateChips(o);
     }
     this.updateChips(p);
@@ -161,8 +164,10 @@ export class DoudizhuRoom {
     g.phase = 'settlement';
     g.results = [{ userId: p.userId, nickname: p.nickname, result: 'lose', payout: -actualPenalty }];
     for (const o of others) {
-      g.results.push({ userId: o.userId, nickname: o.nickname, result: 'win', payout: Math.floor(actualPenalty / others.length) });
+      g.results.push({ userId: o.userId, nickname: o.nickname, result: 'win', payout: gains.get(o.userId) || 0 });
     }
+    // 记入战绩
+    this.recordHistory(g.results);
     this.broadcastState();
     this.finishRound();
   }
