@@ -33,7 +33,12 @@ export default function LobbyPage() {
   const [showGrant, setShowGrant] = useState(false);
   const [grantPassword, setGrantPassword] = useState('');
   const [grantNickname, setGrantNickname] = useState('');
+  const [grantAmount, setGrantAmount] = useState(1000);
   const [grantMsg, setGrantMsg] = useState('');
+
+  // 救济
+  const [showRelief, setShowRelief] = useState(false);
+  const [reliefMsg, setReliefMsg] = useState('');
 
   // 成为管理员
   const [showBecomeAdmin, setShowBecomeAdmin] = useState(false);
@@ -46,6 +51,14 @@ export default function LobbyPage() {
     const timer = setInterval(fetchRooms, 5000);
     return () => clearInterval(timer);
   }, [refresh, fetchRooms]);
+
+  // 系统检测：筹码为负时自动弹窗询问是否需要救济
+  useEffect(() => {
+    if ((user?.chips ?? 0) < 0 && !showRelief) {
+      setShowRelief(true);
+      setReliefMsg('');
+    }
+  }, [user?.chips, showRelief]);
 
   const handleCreate = async () => {
     setError('');
@@ -98,10 +111,14 @@ export default function LobbyPage() {
       setGrantMsg('请输入目标玩家昵称');
       return;
     }
+    if (!grantAmount || grantAmount <= 0) {
+      setGrantMsg('请输入充值金额');
+      return;
+    }
     try {
       const data = await apiFetch('/auth/admin-grant', {
         method: 'POST',
-        body: JSON.stringify({ password: grantPassword, targetNickname: grantNickname.trim() }),
+        body: JSON.stringify({ password: grantPassword, targetNickname: grantNickname.trim(), amount: grantAmount }),
       });
       setGrantMsg(`充值成功：给「${data.target.nickname}」增加 ${data.amount} 筹码`);
       setGrantPassword('');
@@ -109,6 +126,18 @@ export default function LobbyPage() {
       refresh();
     } catch (err: any) {
       setGrantMsg(err.message || '充值失败');
+    }
+  };
+
+  const handleRelief = async () => {
+    setReliefMsg('');
+    try {
+      const data = await apiFetch('/auth/me/relief', { method: 'POST', body: '{}' });
+      updateUser(data.user);
+      setReliefMsg(`救济成功：已发放 ${data.amount} 筹码（累计救济 ${data.user.reliefCount} 次）`);
+      setTimeout(() => setShowRelief(false), 1500);
+    } catch (err: any) {
+      setReliefMsg(err.message || '救济失败');
     }
   };
 
@@ -213,6 +242,12 @@ export default function LobbyPage() {
           {user?.role !== 'admin' && (
             <button onClick={() => { setShowBecomeAdmin(true); setBecomeMsg(''); }} className="px-6 py-3 rounded-xl bg-purple-500 text-white font-bold hover:bg-purple-400 transition shadow-lg">
               🐺 成为管理员
+            </button>
+          )}
+          {/* 救济入口：筹码为负时显示 */}
+          {(user?.chips ?? 0) < 0 && (
+            <button onClick={() => { setShowRelief(true); setReliefMsg(''); }} className="px-6 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-400 transition shadow-lg">
+              🤝 申请救济
             </button>
           )}
         </div>
@@ -331,16 +366,40 @@ export default function LobbyPage() {
       {showGrant && (
         <Modal title="💎 密码充值" onClose={() => setShowGrant(false)}>
           <div className="space-y-3">
-            <p className="text-sm text-white/70">输入密码后，给指定玩家增加 1000 筹码。</p>
+            <p className="text-sm text-white/70">输入密码后，给指定玩家充值指定金额筹码。</p>
             <Field label="充值密码">
               <input type="password" value={grantPassword} onChange={(e) => setGrantPassword(e.target.value)} className="input" placeholder="请输入密码" />
             </Field>
             <Field label="目标玩家昵称（可以是自己）">
               <input value={grantNickname} onChange={(e) => setGrantNickname(e.target.value)} className="input" placeholder="输入玩家昵称" />
             </Field>
+            <Field label="充值金额">
+              <div className="flex flex-wrap gap-2">
+                {[500, 1000, 2000, 5000, 10000].map((n) => (
+                  <button key={n} onClick={() => setGrantAmount(n)} className={`px-3 py-1.5 rounded text-sm font-bold transition ${grantAmount === n ? 'bg-yellow-400 text-green-900' : 'bg-white/10 hover:bg-white/20'}`}>
+                    {n}
+                  </button>
+                ))}
+              </div>
+              <input type="number" value={grantAmount} onChange={(e) => setGrantAmount(Number(e.target.value))} className="input mt-2" min={1} placeholder="自定义金额" />
+            </Field>
             {grantMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{grantMsg}</div>}
             <button onClick={handleGrant} className="w-full py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition">
-              确认充值 +1000
+              确认充值 +{grantAmount}
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* 救济弹窗 */}
+      {showRelief && (
+        <Modal title="🤝 申请救济" onClose={() => setShowRelief(false)}>
+          <div className="space-y-3">
+            <p className="text-sm text-white/70">你的筹码为负数，可向系统申请一次救济，发放 500 筹码。</p>
+            <p className="text-sm text-white/50">当前累计被救济：{user?.reliefCount ?? 0} 次</p>
+            {reliefMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{reliefMsg}</div>}
+            <button onClick={handleRelief} className="w-full py-3 rounded-lg bg-orange-500 text-white font-bold hover:bg-orange-400 transition">
+              确认申请救济（+500 筹码）
             </button>
           </div>
         </Modal>

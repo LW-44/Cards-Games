@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users (
   total_losses  INTEGER NOT NULL DEFAULT 0,
   total_pushes  INTEGER NOT NULL DEFAULT 0,
   total_bet     INTEGER NOT NULL DEFAULT 0,
+  relief_count  INTEGER NOT NULL DEFAULT 0,          -- 被救济次数（筹码为负可向系统申请救济）
   is_guest      INTEGER NOT NULL DEFAULT 0,
   is_banned     INTEGER NOT NULL DEFAULT 0,
   ban_reason    TEXT DEFAULT '',

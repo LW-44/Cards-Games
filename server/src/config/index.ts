@@ -29,4 +29,5 @@ export const config = {
   // 管理员密码充值
   grantPassword: process.env.GRANT_PASSWORD || '341144', // 密码充值/成为管理员密码
   grantChips: 1000, // 每次充值筹码数
+  reliefChips: 500, // 每次救济筹码数
 };

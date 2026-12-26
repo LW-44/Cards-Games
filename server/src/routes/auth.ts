@@ -179,7 +179,7 @@ router.post('/become-admin', authWithUser, async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
-// 狼王管理员密码充值：输入密码 341144 给指定玩家（含自己）加 1000 筹码
+// 狼王管理员密码充值：输入密码 341144 给指定玩家（含自己）充值指定金额筹码
 router.post('/admin-grant', authWithUser, async (req, res) => {
   const { password, targetNickname } = req.body;
   // 只允许管理员角色调用（狼王已设为 admin）
@@ -195,7 +195,11 @@ router.post('/admin-grant', authWithUser, async (req, res) => {
   const target = await get<any>('SELECT * FROM users WHERE nickname = ?', [nickname]);
   if (!target) return res.status(404).json({ error: '玩家不存在' });
 
-  const amount = config.grantChips;
+  const amount = Math.floor(Number(req.body.amount));
+  if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
+    return res.status(400).json({ error: '充值金额无效（1 - 1000000）' });
+  }
+
   await run('UPDATE users SET chips = chips + ? WHERE id = ?', [amount, target.id]);
   await run(
     'INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
@@ -204,6 +208,25 @@ router.post('/admin-grant', authWithUser, async (req, res) => {
 
   const updated = await get<any>('SELECT * FROM users WHERE id = ?', [target.id]);
   res.json({ ok: true, amount, target: publicUser(updated) });
+});
+
+// 救济申请：筹码为负时向系统申请 500 筹码，记录被救济次数
+router.post('/me/relief', authWithUser, async (req, res) => {
+  const user = await get<any>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
+  if (!user) return res.status(404).json({ error: '用户不存在' });
+  if (user.chips >= 0) {
+    return res.status(400).json({ error: '你的筹码不为负，无需救济' });
+  }
+
+  const reliefAmount = config.reliefChips || 500;
+  await run('UPDATE users SET chips = chips + ?, relief_count = relief_count + 1 WHERE id = ?', [reliefAmount, req.user!.id]);
+  await run(
+    'INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
+    [newId('a_'), req.user!.id, 'relief', 'user', req.user!.id, `申请救济 +${reliefAmount} 筹码`]
+  );
+
+  const updated = await get<any>('SELECT * FROM users WHERE id = ?', [req.user!.id]);
+  res.json({ ok: true, amount: reliefAmount, user: publicUser(updated) });
 });
 
 export function publicUser(u: any) {
@@ -220,6 +243,7 @@ export function publicUser(u: any) {
     totalLosses: u.total_losses,
     totalPushes: u.total_pushes,
     totalBet: u.total_bet,
+    reliefCount: u.relief_count || 0,
   };
 }
 

@@ -45,7 +45,7 @@ router.get('/users', async (req, res) => {
     params.push(`%${keyword}%`, `%${keyword}%`, `%${keyword}%`);
   }
   const total = await get<any>(`SELECT COUNT(*) as c FROM users ${where}`, params);
-  const list = await all(`SELECT id, username, nickname, avatar, role, chips, is_guest, is_banned, total_games, total_wins, total_losses, total_pushes, total_bet, created_at FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, size, offset]);
+  const list = await all(`SELECT id, username, nickname, avatar, role, chips, relief_count, is_guest, is_banned, total_games, total_wins, total_losses, total_pushes, total_bet, created_at FROM users ${where} ORDER BY created_at DESC LIMIT ? OFFSET ?`, [...params, size, offset]);
   res.json({ users: list, total: total.c, page, size });
 });
 
@@ -58,6 +58,15 @@ router.post('/users/:id/chips', async (req, res) => {
   if (!user) return res.status(404).json({ error: '用户不存在' });
   await run('UPDATE users SET chips = chips + ? WHERE id = ?', [n, req.params.id]);
   await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)', [newId('a_'), req.user!.id, 'admin_adjust_chips', 'user', req.params.id, `调整筹码 ${n}`]);
+  res.json({ ok: true });
+});
+
+// 抹除某用户的被救济次数
+router.post('/users/:id/relief-count', async (req, res) => {
+  const user = await get('SELECT id, nickname, relief_count FROM users WHERE id = ?', [req.params.id]);
+  if (!user) return res.status(404).json({ error: '用户不存在' });
+  await run('UPDATE users SET relief_count = 0 WHERE id = ?', [req.params.id]);
+  await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)', [newId('a_'), req.user!.id, 'admin_clear_relief', 'user', req.params.id, `抹除 ${user.nickname} 的被救济次数（原 ${user.relief_count || 0} 次）`]);
   res.json({ ok: true });
 });
 

@@ -117,7 +117,25 @@ export async function runMigrations() {
   for (const stmt of statements) {
     await exec(stmt);
   }
+  await migrateColumns();
   await seedStaticData();
+}
+
+// 增量迁移：为已存在的表补齐后加的字段（CREATE TABLE IF NOT EXISTS 不会更新旧表）
+async function migrateColumns() {
+  // users.relief_count：被救济次数
+  await addColumnIfMissing('users', 'relief_count', 'INTEGER NOT NULL DEFAULT 0');
+}
+
+async function addColumnIfMissing(table: string, column: string, definition: string) {
+  try {
+    const cols = await all<any>(`PRAGMA table_info(${table})`);
+    if (!cols.some((c) => c.name === column)) {
+      await exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+    }
+  } catch {
+    // PostgreSQL 等不支持的场景忽略（表已重建或字段已存在）
+  }
 }
 
 // 种子数据：成就、每日任务

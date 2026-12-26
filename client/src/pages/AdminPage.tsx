@@ -58,6 +58,12 @@ export default function AdminPage() {
     loadUsers();
   };
 
+  const handleClearRelief = async (id: string, nickname: string) => {
+    if (!confirm(`确认抹除「${nickname}」的被救济次数吗？`)) return;
+    await apiFetch(`/admin/users/${id}/relief-count`, { method: 'POST', body: '{}' });
+    loadUsers();
+  };
+
   const handleCloseRoom = async (id: string) => {
     await apiFetch(`/admin/rooms/${id}/close`, { method: 'POST', body: '{}' });
     loadRooms();
@@ -133,6 +139,7 @@ export default function AdminPage() {
                 <thead>
                   <tr className="border-b border-white/20">
                     <th className="text-left p-3">用户</th><th className="text-left p-3">筹码</th>
+                    <th className="text-left p-3">救济</th>
                     <th className="text-left p-3">战绩</th><th className="text-left p-3">状态</th><th className="text-left p-3">操作</th>
                   </tr>
                 </thead>
@@ -141,6 +148,12 @@ export default function AdminPage() {
                     <tr key={u.id} className="border-b border-white/10">
                       <td className="p-3"><div className="font-semibold">{u.nickname}</div><div className="text-white/50 text-xs">{u.id}{u.is_guest ? ' · 游客' : ''}</div></td>
                       <td className="p-3 text-yellow-300">{u.chips.toLocaleString()}</td>
+                      <td className="p-3">
+                        <span className={u.relief_count > 0 ? 'text-orange-300' : 'text-white/50'}>{u.relief_count || 0} 次</span>
+                        {u.relief_count > 0 && (
+                          <button onClick={() => handleClearRelief(u.id, u.nickname)} className="ml-2 px-2 py-0.5 rounded bg-orange-500/40 text-xs" title="抹除救济次数">抹除</button>
+                        )}
+                      </td>
                       <td className="p-3 text-xs">{u.total_wins}胜/{u.total_losses}负</td>
                       <td className="p-3">{u.is_banned ? <span className="text-red-400">已封禁</span> : <span className="text-green-400">正常</span>}</td>
                       <td className="p-3">

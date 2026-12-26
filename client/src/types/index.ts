@@ -74,6 +74,7 @@ export interface User {
   totalLosses: number;
   totalPushes: number;
   totalBet: number;
+  reliefCount?: number;
 }
 
 export interface ChatMessage {
