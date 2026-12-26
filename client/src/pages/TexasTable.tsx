@@ -33,11 +33,15 @@ export default function TexasTable({ game, me }: { game: any; me: any }) {
         </div>
       </div>
 
-      {/* 我的底牌 */}
+      {/* 我的底牌（观战者无底牌，显示观战提示） */}
       <div className="text-center mb-4">
-        <div className="text-white/70 text-sm mb-1">我的底牌</div>
+        <div className="text-white/70 text-sm mb-1">{me?.isSpectator ? '观战中' : '我的底牌'}</div>
         <div className="flex justify-center gap-2">
-          {myHole.map((c: any, i: number) => <PlayingCard key={i} card={c} anim />)}
+          {me?.isSpectator ? (
+            <div className="text-white/50 text-sm">你正在观战，等待下一局加入</div>
+          ) : (
+            myHole.map((c: any, i: number) => <PlayingCard key={i} card={c} anim />)
+          )}
         </div>
         {me && <div className="text-yellow-300 mt-1">筹码 {me.chips?.toLocaleString()}</div>}
       </div>
@@ -49,6 +53,13 @@ export default function TexasTable({ game, me }: { game: any; me: any }) {
             <div className="text-sm font-semibold">{p.nickname}{p.folded ? '（已弃牌）' : p.allIn ? '（全下）' : ''}</div>
             <div className="text-white/60 text-xs">筹码 {p.chips?.toLocaleString()} · 已下 {p.currentBet}</div>
             <div className="text-xs text-white/40">{p.lastAction}</div>
+          </div>
+        ))}
+        {/* 观战者 */}
+        {game?.spectators?.filter((s: any) => s.userId !== user?.id).map((s: any) => (
+          <div key={s.userId} className="rounded-xl p-3 min-w-[120px] bg-black/20 border border-dashed border-white/20">
+            <div className="text-sm font-semibold text-white/60">{s.nickname}（观战）</div>
+            <div className="text-white/40 text-xs">观战中</div>
           </div>
         ))}
       </div>

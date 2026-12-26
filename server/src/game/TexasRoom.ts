@@ -151,7 +151,7 @@ export class TexasRoom {
   }
 
   getPublicState() {
-    if (!this.game) return { roomId: this.id, hostId: this.hostId, gameType: 'texas', roundNo: 0, phase: 'idle', players: [], board: [], pot: 0, currentTurn: null, currentBet: 0, smallBlind: 0, bigBlind: 0, dealerIndex: 0, results: null };
+    if (!this.game) return { roomId: this.id, hostId: this.hostId, gameType: 'texas', roundNo: 0, phase: 'idle', players: [], board: [], pot: 0, currentTurn: null, currentBet: 0, smallBlind: 0, bigBlind: 0, dealerIndex: 0, results: null, spectators: [] };
     const g = this.game;
     return {
       roomId: this.id, hostId: this.hostId, gameType: 'texas', roundNo: g.roundNo, phase: g.phase,
@@ -164,6 +164,11 @@ export class TexasRoom {
       board: g.board, pot: g.pot, currentTurn: g.currentTurn, currentBet: g.currentBet,
       smallBlind: g.smallBlind, bigBlind: g.bigBlind, dealerIndex: g.dealerIndex,
       results: g.results, handHistory: g.handHistory,
+      // 观战者：单独下发，让前端能看到"自己正在观战"（与 21 点一致）
+      spectators: [...this.spectators].map((sid) => {
+        const u = this.userCache.get(sid);
+        return { userId: sid, nickname: u?.nickname || '观战者', avatar: u?.avatar || '', chips: u?.chips || 0, connected: true, isSpectator: true };
+      }),
     };
   }
 
