@@ -82,6 +82,10 @@ export function setupSocket(io: Server) {
           roomManager.cleanupIfEmpty(meta.roomId);
         }
       }
+      // 画板房间：清理该用户未完成的预览笔迹/光标
+      if (meta?.userId) {
+        socket.to('canvas-room').emit('canvas:cursor:clear', { userId: meta.userId });
+      }
       if (meta?.userId) onlineUsers.delete(meta.userId);
       broadcastOnline(io);
       socketMeta.delete(socket.id);
@@ -305,6 +309,19 @@ export function setupSocket(io: Server) {
     // 画板是全局单房间，所有在线画板用户实时互看
     socket.on('canvas:join', () => {
       socket.join('canvas-room');
+    });
+
+    // 实时画笔光标/轨迹（绘制过程中持续广播，含用户名+颜色，供他人实时看到）
+    socket.on('canvas:cursor', async (payload, ack) => {
+      const { points, color, width, brushType } = payload || {};
+      const ban = await get<any>('SELECT banned FROM canvas_ban WHERE user_id = ?', [userId]);
+      if (ban && ban.banned) return ack?.({ ok: false, error: '你已被禁止绘画' });
+      const nickname = (socketMeta.get(socket.id)?.nickname) || '玩家';
+      // 广播给画板房间内其他人（不含自己）
+      socket.to('canvas-room').emit('canvas:cursor:update', {
+        userId, nickname, color: color || '#000000', width: width || 4, brushType: brushType || 'pen', points,
+      });
+      ack?.({ ok: true });
     });
 
     // 广播新笔迹（前端画完一笔后，把笔迹广播给其他人）

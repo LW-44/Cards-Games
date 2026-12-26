@@ -120,6 +120,29 @@ router.delete('/canvas/strokes/:id', async (req, res) => {
   res.json({ ok: true });
 });
 
+// 查询笔迹作者归属（只读，不修改内容）。
+// 权限：普通用户只能查自己的笔迹；管理员可查任意。
+router.get('/canvas/strokes/:id/owner', async (req, res) => {
+  const stroke = await get<any>('SELECT * FROM canvas_strokes WHERE id = ?', [req.params.id]);
+  if (!stroke) return res.status(404).json({ error: '笔迹不存在' });
+  if (stroke.author_id !== req.user!.id && !isAdmin(req)) {
+    await logAction(req.user!.id, 'canvas_owner_forbidden', 'stroke', req.params.id, `越权查询他人笔迹作者`);
+    return res.status(403).json({ error: '无权查看他人笔迹的作者信息' });
+  }
+  // 查作者用户名
+  const author = await get<any>('SELECT nickname FROM users WHERE id = ?', [stroke.author_id]);
+  res.json({
+    id: stroke.id,
+    authorId: stroke.author_id,
+    authorName: author?.nickname || '未知',
+    createdAt: stroke.created_at,
+    layerId: stroke.layer_id,
+    brushType: stroke.brush_type,
+    color: stroke.color,
+    width: stroke.width,
+  });
+});
+
 // ===== 文字 =====
 router.post('/canvas/texts', async (req, res) => {
   if (await isBanBlocked(req.user!.id)) return res.status(403).json({ error: '你已被禁止绘画' });
