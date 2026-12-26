@@ -217,6 +217,7 @@ export class Room {
     if (!this.game) {
       return {
         roomId: this.id,
+        hostId: this.hostId,
         roundNo: 0,
         phase: 'idle',
         players: [],
@@ -233,6 +234,7 @@ export class Room {
     }
     return {
       roomId: this.id,
+      hostId: this.hostId,
       roundNo: this.game.roundNo,
       phase: this.game.phase,
       players: this.game.players.map((p) => this.toPublicPlayer(p)),

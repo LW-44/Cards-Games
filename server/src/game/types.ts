@@ -79,6 +79,7 @@ export interface GameState {
 // 发送给客户端的公开状态（隐藏庄家暗牌、隐藏牌堆内部顺序）
 export interface PublicGameState {
   roomId: string;
+  hostId: string;
   roundNo: number;
   phase: RoundPhase;
   players: PublicPlayerState[];

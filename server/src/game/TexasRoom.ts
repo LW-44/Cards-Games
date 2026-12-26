@@ -151,10 +151,10 @@ export class TexasRoom {
   }
 
   getPublicState() {
-    if (!this.game) return { roomId: this.id, gameType: 'texas', roundNo: 0, phase: 'idle', players: [], board: [], pot: 0, currentTurn: null, currentBet: 0, smallBlind: 0, bigBlind: 0, dealerIndex: 0, results: null };
+    if (!this.game) return { roomId: this.id, hostId: this.hostId, gameType: 'texas', roundNo: 0, phase: 'idle', players: [], board: [], pot: 0, currentTurn: null, currentBet: 0, smallBlind: 0, bigBlind: 0, dealerIndex: 0, results: null };
     const g = this.game;
     return {
-      roomId: this.id, gameType: 'texas', roundNo: g.roundNo, phase: g.phase,
+      roomId: this.id, hostId: this.hostId, gameType: 'texas', roundNo: g.roundNo, phase: g.phase,
       players: g.players.map((p) => ({
         userId: p.userId, nickname: p.nickname, avatar: p.avatar, seatIndex: p.seatIndex,
         chips: p.chips, connected: p.connected, isSpectator: p.isSpectator,

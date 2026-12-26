@@ -143,10 +143,10 @@ export class DoudizhuRoom {
   }
 
   getPublicState() {
-    if (!this.game) return { roomId: this.id, gameType: 'doudizhu', isFreeMode: this.isFreeMode, roundNo: 0, phase: 'idle', players: [], bottomCards: [], currentBid: 0, landlordId: null, currentTurn: null, lastPlay: null, baseScore: 1, multiplier: 1, results: null };
+    if (!this.game) return { roomId: this.id, hostId: this.hostId, gameType: 'doudizhu', isFreeMode: this.isFreeMode, roundNo: 0, phase: 'idle', players: [], bottomCards: [], currentBid: 0, landlordId: null, currentTurn: null, lastPlay: null, baseScore: 1, multiplier: 1, results: null };
     const g = this.game;
     return {
-      roomId: this.id, gameType: 'doudizhu', isFreeMode: this.isFreeMode, roundNo: g.roundNo, phase: g.phase,
+      roomId: this.id, hostId: this.hostId, gameType: 'doudizhu', isFreeMode: this.isFreeMode, roundNo: g.roundNo, phase: g.phase,
       players: g.players.map((p) => ({
         userId: p.userId, nickname: p.nickname, avatar: p.avatar, seatIndex: p.seatIndex,
         chips: p.chips, connected: p.connected, isSpectator: p.isSpectator,

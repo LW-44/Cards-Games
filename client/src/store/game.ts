@@ -48,6 +48,12 @@ export const useGame = create<GameStore>((set, get) => ({
 
   connect: () => {
     const socket = getSocket();
+    // 幂等：避免重复调用 connect 时重复注册监听器（导致聊天消息重复）
+    if ((socket as any).__listenersBound) {
+      set({ socket });
+      return;
+    }
+    (socket as any).__listenersBound = true;
     set({ socket, connecting: true });
     socket.on('connect', () => set({ connected: true, connecting: false }));
     socket.on('disconnect', () => set({ connected: false }));
@@ -62,7 +68,11 @@ export const useGame = create<GameStore>((set, get) => ({
     socket.on('room:list', (list: RoomInfo[]) => set({ roomList: list }));
     socket.on('lobby:online', (count: number) => set({ onlineCount: count }));
     socket.on('chat:message', (msg: ChatMessage) => {
-      set((s) => ({ chat: [...s.chat, msg].slice(-100) }));
+      set((s) => {
+        // 去重：同一条消息（相同 id）不重复追加
+        if (s.chat.some((c) => c.id === msg.id)) return {};
+        return { chat: [...s.chat, msg].slice(-100) };
+      });
     });
     socket.on('system:message', (msg) => {
       set((s) => ({ systemMessages: [...s.systemMessages, msg].slice(-50) }));

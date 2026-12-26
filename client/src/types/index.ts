@@ -46,6 +46,7 @@ export interface RoundResult {
 
 export interface GameState {
   roomId: string;
+  hostId?: string;
   roundNo: number;
   phase: 'idle' | 'betting' | 'dealing' | 'insurance' | 'acting' | 'dealer' | 'settlement';
   players: PublicPlayer[];
