@@ -97,20 +97,46 @@ export class RoomManager {
   deleteRoom(roomId: string) {
     const room = this.rooms.get(roomId);
     if (room) {
+      if (room.__pendingDestroy) { clearTimeout(room.__pendingDestroy); room.__pendingDestroy = null; }
       room.destroy();
       this.rooms.delete(roomId);
       run('DELETE FROM rooms WHERE id = ?', [roomId]);
     }
   }
 
-  // 若房间内已无在线玩家，立即销毁（最后一人退出即解散）
+  // 取消房间的延迟销毁（玩家重连成功时调用）
+  cancelPendingDestroy(roomId: string) {
+    const room = this.rooms.get(roomId);
+    if (room && room.__pendingDestroy) {
+      clearTimeout(room.__pendingDestroy);
+      room.__pendingDestroy = null;
+    }
+  }
+
+  // 若房间内已无在线玩家，销毁房间。
+  // 游戏进行中（status=playing）的房间延迟销毁，给断线玩家重连的时间窗口；
+  // 空闲房间立即销毁（最后一人退出即解散）。
   cleanupIfEmpty(roomId: string) {
     const room = this.rooms.get(roomId);
     if (!room) return;
     const onlinePlayers = room.getPlayers().filter((p: any) => !p.isSpectator && p.connected !== false);
-    if (onlinePlayers.length === 0) {
-      this.deleteRoom(roomId);
+    if (onlinePlayers.length > 0) return;
+
+    // 游戏进行中：延迟 30 秒再销毁，给重连机会
+    if (room.status === 'playing') {
+      if (room.__pendingDestroy) return; // 已安排延迟销毁
+      room.__pendingDestroy = setTimeout(() => {
+        const r = this.rooms.get(roomId);
+        if (r) {
+          const online = r.getPlayers().filter((p: any) => !p.isSpectator && p.connected !== false);
+          if (online.length === 0) this.deleteRoom(roomId);
+        }
+      }, 30000);
+      return;
     }
+
+    // 空闲房间：立即销毁
+    this.deleteRoom(roomId);
   }
 
   // 移除空闲房间

@@ -123,8 +123,48 @@ export class DoudizhuRoom {
     const p = this.game?.players.find((x) => x.userId === userId);
     if (p) {
       p.connected = false;
-      if (this.game && this.game.phase === 'idle') this.game.players = this.game.players.filter((x) => x.userId !== userId);
+      if (this.game && this.game.phase === 'idle') {
+        this.game.players = this.game.players.filter((x) => x.userId !== userId);
+      } else if (this.game && this.game.phase !== 'settlement' && !this.isFreeMode) {
+        // 游戏进行中断线：执行断线惩罚（扣一半筹码至少500，平分给另外两个在线玩家）
+        this.applyDisconnectPenalty(userId);
+      }
     }
+  }
+
+  // 断线惩罚：扣断线玩家一半筹码（至少500，不超过其筹码），平分给另外两个在线玩家
+  private applyDisconnectPenalty(userId: string) {
+    const g = this.game!;
+    const p = g.players.find((x) => x.userId === userId);
+    if (!p || p.chips <= 0) return;
+    const penalty = Math.max(Math.floor(p.chips / 2), 500);
+    const actualPenalty = Math.min(penalty, p.chips);
+    const others = g.players.filter((x) => x.userId !== userId && !x.isSpectator && x.connected !== false);
+    if (others.length === 0) return;
+
+    const share = Math.floor(actualPenalty / others.length);
+    let remainder = actualPenalty - share * others.length;
+    p.chips -= actualPenalty;
+    for (const o of others) {
+      let gain = share;
+      if (remainder > 0) { gain += 1; remainder--; }
+      o.chips += gain;
+      this.updateChips(o);
+    }
+    this.updateChips(p);
+    this.broadcast('system:message', { type: 'info', content: `${p.nickname} 断线退出，扣除 ${actualPenalty} 筹码平分给其余玩家` });
+
+    // 断线玩家移出对局，清理当前回合，结束本局回到等待
+    if (this.actionTimer) clearTimeout(this.actionTimer);
+    g.players = g.players.filter((x) => x.userId !== userId);
+    g.currentTurn = null;
+    g.phase = 'settlement';
+    g.results = [{ userId: p.userId, nickname: p.nickname, result: 'lose', payout: -actualPenalty }];
+    for (const o of others) {
+      g.results.push({ userId: o.userId, nickname: o.nickname, result: 'win', payout: Math.floor(actualPenalty / others.length) });
+    }
+    this.broadcastState();
+    this.finishRound();
   }
 
   reconnect(userId: string, socketId: string): boolean {

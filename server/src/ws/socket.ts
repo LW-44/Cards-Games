@@ -183,6 +183,8 @@ export function setupSocket(io: Server) {
         socketMeta.set(socket.id, { userId, nickname: user?.nickname, avatar: '', roomId: room.id });
         room.broadcastState();
         room.broadcast('system:message', { type: 'info', content: `${user?.nickname} 重新连接` });
+        // 玩家重连成功，取消房间的延迟销毁
+        roomManager.cancelPendingDestroy(room.id);
         ack?.({ ok: true });
       } catch (e: any) {
         ack?.({ ok: false, error: e.message });
