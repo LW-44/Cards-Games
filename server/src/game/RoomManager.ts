@@ -59,10 +59,22 @@ export class RoomManager {
     return undefined;
   }
 
+  // 查询某用户当前所在的房间（用于跟房功能）
+  getRoomByUserId(userId: string): any | undefined {
+    for (const room of this.rooms.values()) {
+      const players = room.getPlayers();
+      if (players.some((p: any) => p.userId === userId && p.connected !== false)) {
+        return room;
+      }
+    }
+    return undefined;
+  }
+
   async listRooms(): Promise<any[]> {
     const list: any[] = [];
     for (const room of this.rooms.values()) {
-      const players = room.getPlayers().filter((p: any) => !p.isSpectator).length;
+      // 只统计真正在线的玩家（connected 为 true），避免"幽灵玩家"导致显示有人实际没人
+      const players = room.getPlayers().filter((p: any) => !p.isSpectator && p.connected !== false).length;
       list.push({
         id: room.id,
         code: room.code,
@@ -88,6 +100,16 @@ export class RoomManager {
       room.destroy();
       this.rooms.delete(roomId);
       run('DELETE FROM rooms WHERE id = ?', [roomId]);
+    }
+  }
+
+  // 若房间内已无在线玩家，立即销毁（最后一人退出即解散）
+  cleanupIfEmpty(roomId: string) {
+    const room = this.rooms.get(roomId);
+    if (!room) return;
+    const onlinePlayers = room.getPlayers().filter((p: any) => !p.isSpectator && p.connected !== false);
+    if (onlinePlayers.length === 0) {
+      this.deleteRoom(roomId);
     }
   }
 

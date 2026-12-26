@@ -12,7 +12,7 @@ interface GameStore {
   chat: ChatMessage[];
   roomList: RoomInfo[];
   onlineCount: number;
-  onlineUsers: string[];
+  onlineUsers: { userId: string; nickname: string; avatar: string; roomId?: string }[];
   systemMessages: { type: string; content: string }[];
   connected: boolean;
   connecting: boolean;
@@ -20,6 +20,7 @@ interface GameStore {
 
   connect: () => void;
   joinRoom: (payload: any) => Promise<{ ok: boolean; error?: string }>;
+  followRoom: (userId: string) => Promise<{ ok: boolean; error?: string; roomId?: string }>;
   leaveRoom: () => void;
   startBetting: () => void;
   startGame: () => void;
@@ -68,7 +69,7 @@ export const useGame = create<GameStore>((set, get) => ({
     });
 
     socket.on('room:list', (list: RoomInfo[]) => set({ roomList: list }));
-    socket.on('lobby:online', (list: string[]) => {
+    socket.on('lobby:online', (list: any[]) => {
       set({ onlineUsers: list, onlineCount: list.length });
     });
     socket.on('chat:message', (msg: ChatMessage) => {
@@ -95,6 +96,20 @@ export const useGame = create<GameStore>((set, get) => ({
           resolve({ ok: true });
         } else {
           resolve({ ok: false, error: res?.error || '加入失败' });
+        }
+      });
+    });
+  },
+
+  followRoom: (userId) => {
+    return new Promise((resolve) => {
+      const socket = get().socket || getSocket();
+      socket.emit('room:follow', { userId }, (res: any) => {
+        if (res?.ok) {
+          set({ roomId: res.room.id, roomCode: res.room.code, roomName: res.room.name, chat: [] });
+          resolve({ ok: true, roomId: res.room.id });
+        } else {
+          resolve({ ok: false, error: res?.error || '跟房失败' });
         }
       });
     });

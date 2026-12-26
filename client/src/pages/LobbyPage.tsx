@@ -11,7 +11,7 @@ export default function LobbyPage() {
   const logout = useAuth((s) => s.logout);
   const refresh = useAuth((s) => s.refresh);
   const updateUser = useAuth((s) => s.updateUser);
-  const { roomList, onlineCount, onlineUsers, fetchRooms, joinRoom } = useGame();
+  const { roomList, onlineCount, onlineUsers, fetchRooms, joinRoom, followRoom } = useGame();
 
   const [showCreate, setShowCreate] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
@@ -132,6 +132,15 @@ export default function LobbyPage() {
     }
   };
 
+  const handleFollow = async (targetUserId: string) => {
+    const res = await followRoom(targetUserId);
+    if (res.ok && res.roomId) {
+      navigate(`/game/${res.roomId}`);
+    } else {
+      setError(res.error || '跟房失败');
+    }
+  };
+
   const avatarEmojis = ['🦊', '🐱', '🐼', '🦁', '🐯', '🐸', '🐙', '🦄'];
 
   return (
@@ -170,8 +179,16 @@ export default function LobbyPage() {
               <div className="text-white/40 text-sm">暂无在线玩家</div>
             ) : (
               <div className="flex flex-wrap gap-2">
-                {onlineUsers.map((n, i) => (
-                  <span key={i} className="px-3 py-1 rounded-full bg-white/10 text-sm">{n}</span>
+                {onlineUsers.map((u, i) => (
+                  <div key={i} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sm">
+                    <span>{u.avatar || '🙂'}</span>
+                    <span>{u.nickname}</span>
+                    {u.roomId && u.userId !== user?.id && (
+                      <button onClick={() => handleFollow(u.userId)} className="ml-1 px-2 py-0.5 rounded bg-yellow-400/80 text-green-900 text-xs font-bold hover:bg-yellow-300">
+                        跟房
+                      </button>
+                    )}
+                  </div>
                 ))}
               </div>
             )}

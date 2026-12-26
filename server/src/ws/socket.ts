@@ -17,14 +17,24 @@ interface SocketMeta {
 
 const socketMeta = new Map<string, SocketMeta>();
 
-// 全局在线用户列表：userId -> { nickname, avatar }（用于大厅显示在线昵称）
-const onlineUsers = new Map<string, { nickname: string; avatar: string }>();
+// 全局在线用户列表：userId -> { userId, nickname, avatar, roomId }（用于大厅显示在线昵称 + 跟房）
+const onlineUsers = new Map<string, { userId: string; nickname: string; avatar: string; roomId?: string }>();
 
 function broadcastOnline(io: Server) {
-  const list = [...onlineUsers.values()].map((u) => u.nickname);
+  const list = [...onlineUsers.values()];
   (globalThis as any).__onlineCount = onlineUsers.size;
   (globalThis as any).__onlineUsers = list;
   io.to('lobby').emit('lobby:online', list);
+}
+
+// 更新某在线用户的房间信息并广播
+function setOnlineRoom(io: Server, userId: string, roomId?: string) {
+  const u = onlineUsers.get(userId);
+  if (u) {
+    u.roomId = roomId;
+    onlineUsers.set(userId, u);
+    broadcastOnline(io);
+  }
 }
 
 export function setupSocket(io: Server) {
@@ -54,7 +64,7 @@ export function setupSocket(io: Server) {
       const nickname = u?.nickname || '玩家';
       const avatar = u?.avatar || '';
       socketMeta.set(socket.id, { userId, nickname, avatar });
-      onlineUsers.set(userId, { nickname, avatar });
+      onlineUsers.set(userId, { userId, nickname, avatar });
     } catch {
       // 忽略查询失败
     }
@@ -68,6 +78,8 @@ export function setupSocket(io: Server) {
           room.removePlayer(meta.userId!);
           room.broadcastState();
           room.broadcast('system:message', { type: 'info', content: `${meta.nickname || '玩家'} 已断开连接` });
+          // 最后一人断开即解散房间
+          roomManager.cleanupIfEmpty(meta.roomId);
         }
       }
       if (meta?.userId) onlineUsers.delete(meta.userId);
@@ -103,6 +115,36 @@ export function setupSocket(io: Server) {
 
         room.broadcastState();
         room.broadcast('system:message', { type: 'info', content: `${user.nickname} ${asSpectator ? '进入观战' : '加入房间'}` });
+        setOnlineRoom(io, userId, room.id);
+        ack?.({ ok: true, room: { id: room.id, code: room.code, name: room.name } });
+      } catch (e: any) {
+        ack?.({ ok: false, error: e.message });
+      }
+    });
+
+    // 跟房：跟随某个在线玩家进入他所在的房间
+    socket.on('room:follow', async (payload, ack) => {
+      try {
+        const targetUserId = payload?.userId;
+        if (!targetUserId) return ack?.({ ok: false, error: '缺少目标玩家' });
+        if (targetUserId === userId) return ack?.({ ok: false, error: '不能跟随自己' });
+        const room = roomManager.getRoomByUserId(targetUserId);
+        if (!room) return ack?.({ ok: false, error: '该玩家不在任何房间' });
+        if (room.password) return ack?.({ ok: false, error: '该房间需要密码，请用房间码加入' });
+
+        const user = await get<any>('SELECT * FROM users WHERE id = ?', [userId]);
+        if (!user) return ack?.({ ok: false, error: '用户不存在' });
+        if (user.is_banned) return ack?.({ ok: false, error: '账号已被封禁' });
+
+        room.setUserCache({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips });
+        const res = room.addPlayer({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips }, socket.id, false);
+        if (!res.ok) return ack?.({ ok: false, error: res.reason });
+
+        socket.join(room.id);
+        socketMeta.set(socket.id, { userId, nickname: user.nickname, avatar: user.avatar, roomId: room.id });
+        room.broadcastState();
+        room.broadcast('system:message', { type: 'info', content: `${user.nickname} 跟随加入房间` });
+        setOnlineRoom(io, userId, room.id);
         ack?.({ ok: true, room: { id: room.id, code: room.code, name: room.name } });
       } catch (e: any) {
         ack?.({ ok: false, error: e.message });
@@ -119,8 +161,11 @@ export function setupSocket(io: Server) {
           room.broadcastState();
           room.broadcast('system:message', { type: 'info', content: `${meta.nickname} 离开房间` });
           socket.leave(meta.roomId);
+          // 最后一人退出即解散房间
+          roomManager.cleanupIfEmpty(meta.roomId);
         }
         meta.roomId = undefined;
+        setOnlineRoom(io, userId, undefined);
       }
       ack?.({ ok: true });
     });
