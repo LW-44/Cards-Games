@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import { apiFetch } from '../lib/api';
+import { mirrorStroke, mirrorText, mirrorSticker, mirrorLayer, handleCloudCallback, cloudSignIn, cloudSignedIn } from '../lib/cloud';
 
 // 画布逻辑尺寸
 const CANVAS_W = 10000;
@@ -37,6 +38,7 @@ export default function CanvasPage() {
   const [color, setColor] = useState('#000000');
   const [brushWidth, setBrushWidth] = useState(4);
   const [opacity, setOpacity] = useState(1);
+  const [cloudOn, setCloudOn] = useState(false); // 云端备份是否已登录
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [texts, setTexts] = useState<TextNode[]>([]);
   const [stickers, setStickers] = useState<Sticker[]>([]);
@@ -116,6 +118,8 @@ export default function CanvasPage() {
 
   // 加载初始状态
   useEffect(() => {
+    // 处理云登录回调（如果是从 WorkBuddy 授权跳回）
+    handleCloudCallback().then(() => cloudSignedIn()).then(setCloudOn).catch(() => {});
     apiFetch('/canvas/state').then((data) => {
       setStrokes(data.strokes.map((s: any) => ({ ...s, points: JSON.parse(s.points) })));
       setTexts(data.texts);
@@ -188,6 +192,7 @@ export default function CanvasPage() {
       body: JSON.stringify({ ...stroke, points }),
     }).then(() => {
       socket?.emit('canvas:stroke', { stroke });
+      mirrorStroke(stroke).catch(() => {});
     }).catch((e) => setMsg(e.message));
   };
 
@@ -210,7 +215,7 @@ export default function CanvasPage() {
       const text: TextNode = { id: 'text_' + Date.now(), author_id: user!.id, layer_id: activeLayer, x, y, content, font: `${Math.max(16, brushWidth * 8)}px sans-serif`, color };
       setTexts((prev) => [...prev, text]);
       pushUndo(() => setTexts((prev) => prev.filter((t) => t.id !== text.id)));
-      apiFetch('/canvas/texts', { method: 'POST', body: JSON.stringify(text) }).then(() => socket?.emit('canvas:text', { text })).catch((e) => setMsg(e.message));
+      apiFetch('/canvas/texts', { method: 'POST', body: JSON.stringify(text) }).then(() => { socket?.emit('canvas:text', { text }); mirrorText(text).catch(() => {}); }).catch((e) => setMsg(e.message));
       return;
     }
     // 画笔/橡皮/喷枪
@@ -284,6 +289,7 @@ export default function CanvasPage() {
           await apiFetch('/canvas/stickers', { method: 'POST', body: JSON.stringify(sticker) });
           setStickers((prev) => [...prev, sticker]);
           socket?.emit('canvas:sticker', { sticker });
+          mirrorSticker(sticker).catch(() => {});
         } catch (err: any) {
           setMsg(err.message);
         }
@@ -309,6 +315,7 @@ export default function CanvasPage() {
       const { layer } = await apiFetch('/canvas/layers', { method: 'POST', body: JSON.stringify({ name: '图层 ' + (layers.length + 1) }) });
       setLayers((prev) => [...prev, layer]);
       setActiveLayer(layer.id);
+      mirrorLayer(layer).catch(() => {});
     } catch (e: any) { setMsg(e.message); }
   };
 
@@ -353,6 +360,13 @@ export default function CanvasPage() {
         <button onClick={() => zoom(0.1)} className="px-3 py-1.5 rounded bg-white/10 text-sm">＋</button>
 
         <button onClick={exportPNG} className="px-3 py-1.5 rounded bg-emerald-500 text-sm font-bold">导出PNG</button>
+
+        {/* 云端备份状态 */}
+        {cloudOn ? (
+          <span className="px-2 py-1 rounded bg-green-500/30 text-green-200 text-xs" title="云端备份已开启">☁️ 已备份</span>
+        ) : (
+          <button onClick={() => cloudSignIn().catch((e) => setMsg(e.message))} className="px-3 py-1.5 rounded bg-white/10 text-xs" title="登录云端后画布将自动备份到云端">☁️ 云端备份</button>
+        )}
       </header>
 
       {/* 画布 + 图层侧栏 */}
