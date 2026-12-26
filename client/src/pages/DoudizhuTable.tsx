@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import PlayingCard from '../components/PlayingCard';
@@ -27,6 +27,11 @@ export default function DoudizhuTable({ game, me }: { game: any; me: any }) {
   const myCards = me?.cards || [];
   const isLandlord = me?.isLandlord;
 
+  // 手牌变化时清空选中状态，避免 idx 错位导致选中错误或报错
+  useEffect(() => {
+    setSelected(new Set());
+  }, [myCards.length]);
+
   const toggleCard = (idx: number) => {
     const next = new Set(selected);
     const key = `${idx}-${myCards[idx]?.rank}`;
@@ -46,12 +51,16 @@ export default function DoudizhuTable({ game, me }: { game: any; me: any }) {
 
   const handlePlay = async () => {
     if (selectedCards.length === 0) {
-      // 过牌
-      const res = await play([]);
-      if (!res.ok) alert(res.error);
+      alert('请先选中要出的牌');
       return;
     }
     const res = await play(selectedCards.map((c: any) => ({ suit: c.suit, rank: c.rank })));
+    if (!res.ok) alert(res.error);
+    else setSelected(new Set());
+  };
+
+  const handlePass = async () => {
+    const res = await play([]);
     if (!res.ok) alert(res.error);
     else setSelected(new Set());
   };
@@ -124,8 +133,8 @@ export default function DoudizhuTable({ game, me }: { game: any; me: any }) {
 
           {game?.phase === 'playing' && isMyTurn && (
             <div className="flex justify-center gap-2">
-              <button onClick={handlePlay} className="px-6 py-2 rounded-lg bg-green-500 font-bold" disabled={selectedCards.length === 0 && !!game.lastPlay}>出牌</button>
-              <button onClick={handlePlay} className="px-6 py-2 rounded-lg bg-white/10 font-bold" disabled={!game.lastPlay}>过</button>
+              <button onClick={handlePlay} className="px-6 py-2 rounded-lg bg-green-500 font-bold disabled:opacity-40" disabled={selectedCards.length === 0}>出牌</button>
+              <button onClick={handlePass} className="px-6 py-2 rounded-lg bg-white/10 font-bold disabled:opacity-40" disabled={!game.lastPlay}>过</button>
             </div>
           )}
 
