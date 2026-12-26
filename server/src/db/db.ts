@@ -100,6 +100,50 @@ export async function exec(sql: string): Promise<void> {
   }
 }
 
+// 事务执行：在同一个事务里跑 callback（回调内用 run/get/all），失败自动回滚
+// 仅 SQLite 支持真正原子事务；PostgreSQL 下退化为顺序执行（由 RPC 或外键兜底）
+export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
+  if (pgPool) {
+    // PostgreSQL：用客户端连接池做单连接事务
+    const client = await pgPool.connect();
+    try {
+      await client.query('BEGIN');
+      const result = await runWithClient(client, fn);
+      await client.query('COMMIT');
+      return result;
+    } catch (e) {
+      await client.query('ROLLBACK');
+      throw e;
+    } finally {
+      client.release();
+    }
+  }
+  sqlite!.exec('BEGIN');
+  try {
+    const result = await fn();
+    sqlite!.exec('COMMIT');
+    return result;
+  } catch (e) {
+    sqlite!.exec('ROLLBACK');
+    throw e;
+  }
+}
+
+// 事务内用同一个连接执行回调（PostgreSQL 分支需要）
+async function runWithClient<T>(client: any, fn: () => Promise<T>): Promise<T> {
+  // 临时把 pgPool 替换成单连接，让 run/get/all 走同一事务连接
+  const saved = pgPool;
+  const singleConn = {
+    query: (sql: string, params?: any[]) => client.query(pgQuery(sql), params),
+  };
+  pgPool = singleConn as any;
+  try {
+    return await fn();
+  } finally {
+    pgPool = saved;
+  }
+}
+
 // 运行迁移：将建表 SQL 逐条执行
 export async function runMigrations() {
   let schema = SCHEMA_SQL;

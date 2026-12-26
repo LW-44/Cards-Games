@@ -163,4 +163,76 @@ CREATE TABLE IF NOT EXISTS audit_logs (
   ip            TEXT DEFAULT '',
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ===== 共创画板 =====
+
+-- 画板笔迹：每一条连续笔迹一笔记录
+CREATE TABLE IF NOT EXISTS canvas_strokes (
+  id            TEXT PRIMARY KEY,
+  author_id     TEXT NOT NULL,
+  layer_id      TEXT NOT NULL DEFAULT 'default',
+  brush_type    TEXT NOT NULL DEFAULT 'pen',        -- pen(硬边) | soft(软边) | spray(喷枪)
+  color         TEXT NOT NULL DEFAULT '#000000',
+  width         REAL NOT NULL DEFAULT 4,
+  opacity       REAL NOT NULL DEFAULT 1,
+  points        TEXT NOT NULL DEFAULT '[]',          -- JSON: [{x,y,pressure},...]
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 画板文字
+CREATE TABLE IF NOT EXISTS canvas_texts (
+  id            TEXT PRIMARY KEY,
+  author_id     TEXT NOT NULL,
+  layer_id      TEXT NOT NULL DEFAULT 'default',
+  x             REAL NOT NULL DEFAULT 0,
+  y             REAL NOT NULL DEFAULT 0,
+  content       TEXT NOT NULL DEFAULT '',
+  font          TEXT NOT NULL DEFAULT '32px sans-serif',
+  color         TEXT NOT NULL DEFAULT '#000000',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 画板贴图（消耗 500 筹码/次）
+CREATE TABLE IF NOT EXISTS canvas_stickers (
+  id            TEXT PRIMARY KEY,
+  author_id     TEXT NOT NULL,
+  layer_id      TEXT NOT NULL DEFAULT 'default',
+  image_url     TEXT NOT NULL DEFAULT '',
+  x             REAL NOT NULL DEFAULT 0,
+  y             REAL NOT NULL DEFAULT 0,
+  scale         REAL NOT NULL DEFAULT 1,
+  rotation      REAL NOT NULL DEFAULT 0,
+  cost          INTEGER NOT NULL DEFAULT 500,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 画板图层
+CREATE TABLE IF NOT EXISTS canvas_layers (
+  id            TEXT PRIMARY KEY,
+  author_id     TEXT NOT NULL,
+  name          TEXT NOT NULL DEFAULT '图层',
+  sort_order    INTEGER NOT NULL DEFAULT 0,
+  visible       INTEGER NOT NULL DEFAULT 1,
+  locked        INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 画板禁画状态（管理员封禁/解封）
+CREATE TABLE IF NOT EXISTS canvas_ban (
+  user_id       TEXT PRIMARY KEY,
+  banned        INTEGER NOT NULL DEFAULT 0,
+  by_admin      TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 筹码流水（贴图扣费/充值/救济等）
+CREATE TABLE IF NOT EXISTS chip_ledger (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  change        INTEGER NOT NULL,                    -- 正为入账，负为出账
+  reason        TEXT NOT NULL DEFAULT '',            -- sticker | recharge | relief | admin_adjust
+  target_id     TEXT DEFAULT '',
+  balance_after INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;

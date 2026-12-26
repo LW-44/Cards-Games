@@ -300,5 +300,55 @@ export function setupSocket(io: Server) {
       }
       ack?.({ ok: true });
     });
+
+    // ===== 共创画板实时协作 =====
+    // 画板是全局单房间，所有在线画板用户实时互看
+    socket.on('canvas:join', () => {
+      socket.join('canvas-room');
+    });
+
+    // 广播新笔迹（前端画完一笔后，把笔迹广播给其他人）
+    socket.on('canvas:stroke', async (payload, ack) => {
+      const { stroke } = payload || {};
+      if (!stroke || !stroke.id) return ack?.({ ok: false, error: '缺少笔迹' });
+      // 校验封禁
+      const ban = await get<any>('SELECT banned FROM canvas_ban WHERE user_id = ?', [userId]);
+      if (ban && ban.banned) return ack?.({ ok: false, error: '你已被禁止绘画' });
+      // 广播给画板房间内其他人（不含自己，自己本地已渲染）
+      socket.to('canvas-room').emit('canvas:stroke:add', { stroke });
+      ack?.({ ok: true });
+    });
+
+    // 广播新文字
+    socket.on('canvas:text', async (payload, ack) => {
+      const { text } = payload || {};
+      if (!text || !text.id) return ack?.({ ok: false, error: '缺少文字' });
+      socket.to('canvas-room').emit('canvas:text:add', { text });
+      ack?.({ ok: true });
+    });
+
+    // 广播新贴图
+    socket.on('canvas:sticker', (payload, ack) => {
+      const { sticker } = payload || {};
+      if (!sticker || !sticker.id) return ack?.({ ok: false, error: '缺少贴图' });
+      socket.to('canvas-room').emit('canvas:sticker:add', { sticker });
+      ack?.({ ok: true });
+    });
+
+    // 广播删除笔迹（擦除）
+    socket.on('canvas:erase', (payload, ack) => {
+      const { strokeId } = payload || {};
+      if (!strokeId) return ack?.({ ok: false, error: '缺少笔迹ID' });
+      socket.to('canvas-room').emit('canvas:stroke:remove', { strokeId });
+      ack?.({ ok: true });
+    });
+
+    // 广播删除文字
+    socket.on('canvas:text:remove', (payload, ack) => {
+      const { textId } = payload || {};
+      if (!textId) return ack?.({ ok: false, error: '缺少文字ID' });
+      socket.to('canvas-room').emit('canvas:text:remove', { textId });
+      ack?.({ ok: true });
+    });
   });
 }

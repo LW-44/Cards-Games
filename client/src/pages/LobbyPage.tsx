@@ -234,6 +234,9 @@ export default function LobbyPage() {
           <button onClick={() => setShowJoin(true)} className="px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition">
             🔑 输入房间码加入
           </button>
+          <button onClick={() => navigate('/canvas')} className="px-6 py-3 rounded-xl bg-cyan-500 text-white font-bold hover:bg-cyan-400 transition shadow-lg">
+            🎨 共创画板
+          </button>
           {user?.role === 'admin' && (
             <button onClick={() => { setShowGrant(true); setGrantMsg(''); }} className="px-6 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-lg">
               💎 密码充值
