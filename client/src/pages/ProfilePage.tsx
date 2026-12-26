@@ -9,6 +9,7 @@ export default function ProfilePage() {
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
   const updateUser = useAuth((s) => s.updateUser);
+  const refresh = useAuth((s) => s.refresh);
 
   const [nickname, setNickname] = useState(user?.nickname || '');
   const [avatar, setAvatar] = useState(user?.avatar || '');
@@ -21,6 +22,7 @@ export default function ProfilePage() {
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
+    refresh();
     loadAll();
   }, []);
 
