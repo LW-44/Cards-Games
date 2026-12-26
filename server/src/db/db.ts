@@ -3,6 +3,7 @@ import { config } from '../config/index.js';
 import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
+import { SCHEMA_SQL } from './schema.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -99,9 +100,9 @@ export async function exec(sql: string): Promise<void> {
   }
 }
 
-// 运行迁移：将 schema.sql 逐条执行
+// 运行迁移：将建表 SQL 逐条执行
 export async function runMigrations() {
-  let schema = fs.readFileSync(path.resolve(__dirname, './schema.sql'), 'utf-8');
+  let schema = SCHEMA_SQL;
   // PostgreSQL：转换 SQLite 专有语法
   if (pgPool) {
     schema = schema.replace(/datetime\('now'\)/g, 'CURRENT_TIMESTAMP');
