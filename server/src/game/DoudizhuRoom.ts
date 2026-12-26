@@ -58,6 +58,9 @@ export class DoudizhuRoom {
   private spectators = new Set<string>();
   private userCache = new Map<string, UserInfo>();
   private actionTimer: NodeJS.Timeout | null = null;
+  // 断线宽限计时器：userId -> timeout（宽限期内重连则取消惩罚）
+  private disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private static readonly DISCONNECT_GRACE_MS = 20000; // 断线宽限期 20 秒
 
   constructor(opts: {
     id: string; code: string; name: string; hostId: string;
@@ -126,10 +129,27 @@ export class DoudizhuRoom {
       if (this.game && this.game.phase === 'idle') {
         this.game.players = this.game.players.filter((x) => x.userId !== userId);
       } else if (this.game && this.game.phase !== 'settlement' && !this.isFreeMode) {
-        // 游戏进行中断线：执行断线惩罚（扣一半筹码至少500，平分给另外两个在线玩家）
-        this.applyDisconnectPenalty(userId);
+        // 游戏进行中断线：启动宽限期，宽限期内重连则不惩罚；超时才执行断线惩罚
+        this.scheduleDisconnectPenalty(userId);
       }
     }
+  }
+
+  // 断线宽限期：20 秒内重连则取消惩罚，超时则扣筹码结束对局
+  private scheduleDisconnectPenalty(userId: string) {
+    // 若已有计时器则先清除，重新计时
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) clearTimeout(existing);
+    this.broadcast('system:message', { type: 'warning', content: '有玩家断线，等待重连…' });
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(userId);
+      const p = this.game?.players.find((x) => x.userId === userId);
+      // 仍处于断线状态才惩罚
+      if (p && p.connected === false && this.game && this.game.phase !== 'idle' && this.game.phase !== 'settlement') {
+        this.applyDisconnectPenalty(userId);
+      }
+    }, DoudizhuRoom.DISCONNECT_GRACE_MS);
+    this.disconnectTimers.set(userId, timer);
   }
 
   // 断线惩罚：扣断线玩家一半筹码（至少500，不超过其筹码），平分给另外两个在线玩家，并结束对局
@@ -175,7 +195,17 @@ export class DoudizhuRoom {
   reconnect(userId: string, socketId: string): boolean {
     const p = this.game?.players.find((x) => x.userId === userId);
     const spec = this.spectators.has(userId);
-    if (p || spec) { this.socketIds.set(userId, socketId); if (p) p.connected = true; this.spectators.delete(userId); return true; }
+    if (p || spec) {
+      this.socketIds.set(userId, socketId);
+      if (p) {
+        p.connected = true;
+        // 宽限期内重连：取消断线惩罚计时器
+        const timer = this.disconnectTimers.get(userId);
+        if (timer) { clearTimeout(timer); this.disconnectTimers.delete(userId); }
+      }
+      this.spectators.delete(userId);
+      return true;
+    }
     return false;
   }
 
@@ -219,7 +249,11 @@ export class DoudizhuRoom {
     this.broadcast('chat:message', msg);
   }
 
-  destroy() { if (this.actionTimer) clearTimeout(this.actionTimer); }
+  destroy() {
+    if (this.actionTimer) clearTimeout(this.actionTimer);
+    for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    this.disconnectTimers.clear();
+  }
 
   // ===== 游戏流程 =====
   startGame() {
@@ -268,6 +302,9 @@ export class DoudizhuRoom {
     if (this.actionTimer) clearTimeout(this.actionTimer);
     this.actionTimer = setTimeout(() => {
       const g = this.game!;
+      // 若当前行动玩家已断线（等待重连宽限期），暂停自动操作，避免替他出牌/过牌
+      const cur = g.players.find((p) => p.userId === g.currentTurn);
+      if (cur && cur.connected === false) return;
       if (g.phase === 'bidding') this.bid(this.game!.currentTurn!, 0);
       else if (g.phase === 'playing') this.play(this.game!.currentTurn!, []);
     }, config.turnTimeoutMs);

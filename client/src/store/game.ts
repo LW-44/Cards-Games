@@ -58,7 +58,18 @@ export const useGame = create<GameStore>((set, get) => ({
     }
     (socket as any).__listenersBound = true;
     set({ socket, connecting: true });
-    socket.on('connect', () => set({ connected: true, connecting: false }));
+    socket.on('connect', () => {
+      set({ connected: true, connecting: false });
+      // 重连成功后，若仍身处房间，自动向后端恢复（避免被当作断线移出/扣筹码）
+      const state = get();
+      if (state.roomId) {
+        socket.emit('room:reconnect', { roomId: state.roomId }, (res: any) => {
+          if (res?.ok) {
+            set({ connected: true });
+          }
+        });
+      }
+    });
     socket.on('disconnect', () => set({ connected: false }));
     socket.on('connect_error', (e) => set({ connecting: false, error: '连接失败: ' + e.message }));
 
