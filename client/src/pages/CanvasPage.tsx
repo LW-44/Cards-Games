@@ -5,11 +5,12 @@ import { useGame } from '../store/game';
 import { apiFetch } from '../lib/api';
 import { mirrorStroke, mirrorText, mirrorSticker, mirrorLayer, handleCloudCallback, cloudSignIn, cloudSignedIn } from '../lib/cloud';
 
-// 画布逻辑尺寸
+// 画布逻辑尺寸（虚拟坐标系）
 const CANVAS_W = 10000;
 const CANVAS_H = 10000;
 
-type Tool = 'pen' | 'soft' | 'spray' | 'eraser' | 'text' | 'sticker' | 'pan' | 'select';
+// 工具类型：画笔 + 形状 + 操作
+type Tool = 'pen' | 'soft' | 'spray' | 'eraser' | 'text' | 'sticker' | 'pan' | 'select' | 'line' | 'rect' | 'ellipse' | 'arrow';
 
 interface Stroke {
   id: string; author_id: string; layer_id: string; brush_type: string;
@@ -41,12 +42,13 @@ export default function CanvasPage() {
   const user = useAuth((s) => s.user);
   const socket = useGame((s) => s.socket);
 
+  const wrapRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [tool, setTool] = useState<Tool>('pen');
   const [color, setColor] = useState('#000000');
   const [brushWidth, setBrushWidth] = useState(4);
   const [opacity, setOpacity] = useState(1);
-  const [cloudOn, setCloudOn] = useState(false); // 云端备份是否已登录
+  const [cloudOn, setCloudOn] = useState(false);
   const [strokes, setStrokes] = useState<Stroke[]>([]);
   const [texts, setTexts] = useState<TextNode[]>([]);
   const [stickers, setStickers] = useState<Sticker[]>([]);
@@ -57,53 +59,106 @@ export default function CanvasPage() {
   const [msg, setMsg] = useState('');
   const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursor>>({});
   const [selectedOwner, setSelectedOwner] = useState<StrokeOwner | null>(null);
-  const [selectedStrokeId, setSelectedStrokeId] = useState<string | null>(null);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
 
   // 视口（缩放平移）
-  const [scale, setScale] = useState(0.3);
+  const [scale, setScale] = useState(0.1); // 默认 1/10，画板整体约显示 1/100 区域
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
 
-  // 撤销重做栈（按用户维度，前端本地维护本次会话的操作）
+  // 视口物理尺寸（跟随容器，解决手机端超大 canvas 纯灰问题）
+  const [viewW, setViewW] = useState(800);
+  const [viewH, setViewH] = useState(600);
+
+  // 撤销重做栈
   const undoStack = useRef<(() => void)[]>([]);
   const redoStack = useRef<(() => void)[]>([]);
 
-  // 正在绘制中的笔迹
-  const drawing = useRef<{ points: { x: number; y: number }[]; id: string } | null>(null);
+  // 正在绘制中的状态
+  const drawing = useRef<{ id: string; points: { x: number; y: number }[]; brushType: string; start: { x: number; y: number } | null } | null>(null);
+  // 框选状态
+  const selecting = useRef<{ start: { x: number; y: number }; end: { x: number; y: number } } | null>(null);
 
+  // 用 ResizeObserver 让 canvas 跟随容器尺寸（手机端关键修复）
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap) return;
+    const update = () => {
+      const r = wrap.getBoundingClientRect();
+      setViewW(Math.max(1, Math.floor(r.width)));
+      setViewH(Math.max(1, Math.floor(r.height)));
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, []);
+
+  // 绘制单条笔迹到 ctx（ctx 已应用 scale/offset 变换）
+  const drawStrokeOn = useCallback((ctx: CanvasRenderingContext2D, s: Stroke) => {
+    if (s.points.length < 1) return;
+    ctx.save();
+    ctx.globalAlpha = s.opacity;
+    ctx.strokeStyle = s.color;
+    ctx.lineWidth = s.width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    const bt = s.brush_type;
+    const pts = s.points;
+    if (bt === 'rect' || bt === 'ellipse' || bt === 'line' || bt === 'arrow') {
+      const [a, b] = [pts[0], pts[pts.length - 1]];
+      if (!a || !b) { ctx.restore(); return; }
+      ctx.beginPath();
+      if (bt === 'line' || bt === 'arrow') {
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        if (bt === 'arrow') {
+          // 箭头
+          const ang = Math.atan2(b.y - a.y, b.x - a.x);
+          const head = Math.max(8, s.width * 3);
+          ctx.lineTo(b.x - head * Math.cos(ang - 0.5), b.y - head * Math.sin(ang - 0.5));
+          ctx.moveTo(b.x, b.y);
+          ctx.lineTo(b.x - head * Math.cos(ang + 0.5), b.y - head * Math.sin(ang + 0.5));
+        }
+      } else if (bt === 'rect') {
+        ctx.rect(a.x, a.y, b.x - a.x, b.y - a.y);
+      } else if (bt === 'ellipse') {
+        ctx.ellipse((a.x + b.x) / 2, (a.y + b.y) / 2, Math.abs(b.x - a.x) / 2, Math.abs(b.y - a.y) / 2, 0, 0, Math.PI * 2);
+      }
+      ctx.stroke();
+    } else {
+      // 自由画笔/橡皮/喷枪
+      ctx.beginPath();
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }, []);
+
+  // 重绘整个视口
   const redraw = useCallback(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
+    // 清空
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // 应用缩放平移变换：后续用逻辑坐标绘制
+    ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+
     const visibleLayers = layers.filter((l) => l.visible !== 0);
-    const activeLayerId = activeLayer;
+    const inLayer = (layerId: string) => visibleLayers.some((l) => l.id === layerId);
 
-    // 按图层顺序绘制（先画低层）
-    const drawStroke = (s: Stroke) => {
-      if (!visibleLayers.some((l) => l.id === s.layer_id)) return;
-      if (s.points.length < 2) return;
-      ctx.save();
-      ctx.globalAlpha = s.opacity;
-      ctx.strokeStyle = s.color;
-      ctx.lineWidth = s.width;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      ctx.moveTo(s.points[0].x, s.points[0].y);
-      for (let i = 1; i < s.points.length; i++) ctx.lineTo(s.points[i].x, s.points[i].y);
-      ctx.stroke();
-      ctx.restore();
-    };
-
-    strokes.forEach(drawStroke);
+    // 按图层顺序
+    strokes.forEach((s) => { if (inLayer(s.layer_id)) drawStrokeOn(ctx, s); });
 
     texts.forEach((t) => {
-      if (!visibleLayers.some((l) => l.id === t.layer_id)) return;
+      if (!inLayer(t.layer_id)) return;
       ctx.save();
       ctx.fillStyle = t.color;
       ctx.font = t.font;
@@ -111,25 +166,71 @@ export default function CanvasPage() {
       ctx.restore();
     });
 
+    // 选中高亮（框选）
+    if (selectedIds.size > 0) {
+      strokes.forEach((s) => {
+        if (!selectedIds.has(s.id)) return;
+        ctx.save();
+        ctx.strokeStyle = '#f59e0b';
+        ctx.lineWidth = 6 / scale;
+        ctx.globalAlpha = 0.6;
+        const pts = s.points;
+        if (s.brush_type === 'rect' || s.brush_type === 'ellipse') {
+          const [a, b] = [pts[0], pts[pts.length - 1]];
+          ctx.strokeRect(a.x - 4 / scale, a.y - 4 / scale, (b.x - a.x) + 8 / scale, (b.y - a.y) + 8 / scale);
+        } else {
+          ctx.beginPath();
+          ctx.moveTo(pts[0]?.x || 0, pts[0]?.y || 0);
+          for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+
+    // 正在绘制的实时预览
+    if (drawing.current && drawing.current.points.length > 0) {
+      const cur = drawing.current;
+      drawStrokeOn(ctx, { id: cur.id, author_id: '', layer_id: activeLayer, brush_type: cur.brushType, color, width: brushWidth, opacity, points: cur.points } as Stroke);
+    }
+
+    // 框选矩形
+    if (selecting.current) {
+      const { start, end } = selecting.current;
+      ctx.save();
+      ctx.strokeStyle = '#3b82f6';
+      ctx.lineWidth = 1.5 / scale;
+      ctx.setLineDash([6 / scale, 4 / scale]);
+      ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y);
+      ctx.fillStyle = 'rgba(59,130,246,0.08)';
+      ctx.fillRect(start.x, start.y, end.x - start.x, end.y - start.y);
+      ctx.restore();
+    }
+
+    // 贴图（异步加载，逐个画）
     stickers.forEach((st) => {
-      if (!visibleLayers.some((l) => l.id === st.layer_id)) return;
+      if (!inLayer(st.layer_id)) return;
       const img = new Image();
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        ctx.save();
-        ctx.translate(st.x, st.y);
-        ctx.rotate((st.rotation * Math.PI) / 180);
-        ctx.scale(st.scale, st.scale);
-        ctx.drawImage(img, 0, 0);
-        ctx.restore();
+        const c2 = canvasRef.current?.getContext('2d');
+        if (!c2) return;
+        c2.save();
+        c2.setTransform(scale, 0, 0, scale, offsetX, offsetY);
+        c2.translate(st.x, st.y);
+        c2.rotate((st.rotation * Math.PI) / 180);
+        c2.scale(st.scale, st.scale);
+        c2.drawImage(img, 0, 0);
+        c2.restore();
       };
       img.src = st.image_url;
     });
-  }, [strokes, texts, stickers, layers, activeLayer]);
+  }, [strokes, texts, stickers, layers, activeLayer, scale, offsetX, offsetY, selectedIds, drawStrokeOn, color, brushWidth, opacity]);
+
+  useEffect(() => { redraw(); }, [redraw]);
 
   // 加载初始状态
   useEffect(() => {
-    // 处理云登录回调（如果是从 WorkBuddy 授权跳回）
     handleCloudCallback().then(() => cloudSignedIn()).then(setCloudOn).catch(() => {});
     apiFetch('/canvas/state').then((data) => {
       setStrokes(data.strokes.map((s: any) => ({ ...s, points: JSON.parse(s.points) })));
@@ -142,10 +243,6 @@ export default function CanvasPage() {
     }).catch((e) => setMsg(e.message));
   }, []);
 
-  useEffect(() => {
-    redraw();
-  }, [redraw]);
-
   // 实时协作监听
   useEffect(() => {
     if (!socket) return;
@@ -153,15 +250,12 @@ export default function CanvasPage() {
     const onStrokeAdd = (p: any) => {
       const s = p.stroke;
       setStrokes((prev) => [...prev, { ...s, points: typeof s.points === 'string' ? JSON.parse(s.points) : s.points }]);
-      // 他人完成一笔，清理其实时预览光标
       setRemoteCursors((prev) => { const n = { ...prev }; delete n[s.author_id]; return n; });
     };
     const onStrokeRemove = (p: any) => setStrokes((prev) => prev.filter((x) => x.id !== p.strokeId));
     const onTextAdd = (p: any) => setTexts((prev) => [...prev, p.text]);
     const onTextRemove = (p: any) => setTexts((prev) => prev.filter((x) => x.id !== p.textId));
     const onStickerAdd = (p: any) => setStickers((prev) => [...prev, p.sticker]);
-
-    // 实时光标更新（他人正在绘制）
     const onCursorUpdate = (p: any) => {
       setRemoteCursors((prev) => ({ ...prev, [p.userId]: { userId: p.userId, nickname: p.nickname, color: p.color, width: p.width, brushType: p.brushType, points: p.points || [] } }));
     };
@@ -187,11 +281,13 @@ export default function CanvasPage() {
     };
   }, [socket]);
 
-  // 坐标转换：屏幕坐标 → 画布逻辑坐标
+  // 屏幕坐标 → 画布逻辑坐标（基于视口 canvas，无需再减 offset，因为 canvas 就是视口）
   const toCanvas = (e: React.PointerEvent) => {
     const rect = canvasRef.current!.getBoundingClientRect();
-    const x = (e.clientX - rect.left - offsetX) / scale;
-    const y = (e.clientY - rect.top - offsetY) / scale;
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const x = (sx - offsetX) / scale;
+    const y = (sy - offsetY) / scale;
     return { x, y };
   };
 
@@ -202,16 +298,17 @@ export default function CanvasPage() {
   };
 
   // 保存一笔
-  const commitStroke = async (points: { x: number; y: number }[]) => {
-    if (points.length < 2) return;
+  const commitStroke = async (points: { x: number; y: number }[], brushType: string) => {
+    if (points.length < 1) return;
+    // 形状至少需要两点；自由画笔至少 2 点
+    if ((brushType === 'pen' || brushType === 'soft' || brushType === 'spray' || brushType === 'eraser') && points.length < 2) return;
     const stroke: Stroke = {
       id: 'stroke_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-      author_id: user!.id, layer_id: activeLayer, brush_type: tool,
+      author_id: user!.id, layer_id: activeLayer, brush_type: brushType,
       color: tool === 'eraser' ? '#ffffff' : color, width: brushWidth, opacity, points,
     };
     setStrokes((prev) => [...prev, stroke]);
     pushUndo(() => setStrokes((prev) => prev.filter((x) => x.id !== stroke.id)));
-    // 后端持久化
     apiFetch('/canvas/strokes', {
       method: 'POST',
       body: JSON.stringify({ ...stroke, points }),
@@ -221,10 +318,12 @@ export default function CanvasPage() {
     }).catch((e) => setMsg(e.message));
   };
 
+  const isShapeTool = (t: Tool) => ['line', 'rect', 'ellipse', 'arrow'].includes(t);
+  const isBrushTool = (t: Tool) => ['pen', 'soft', 'spray', 'eraser'].includes(t);
+
   const onPointerDown = (e: React.PointerEvent) => {
-    if (myBanned) { setMsg('你已被禁止绘画'); return; }
+    if (myBanned && (isBrushTool(tool) || isShapeTool(tool) || tool === 'text' || tool === 'sticker')) { setMsg('你已被禁止绘画'); return; }
     if (tool === 'pan') {
-      // 平移
       const start = { x: e.clientX, y: e.clientY };
       const orig = { x: offsetX, y: offsetY };
       const onMove = (ev: PointerEvent) => { setOffsetX(orig.x + ev.clientX - start.x); setOffsetY(orig.y + ev.clientY - start.y); };
@@ -243,29 +342,69 @@ export default function CanvasPage() {
       apiFetch('/canvas/texts', { method: 'POST', body: JSON.stringify(text) }).then(() => { socket?.emit('canvas:text', { text }); mirrorText(text).catch(() => {}); }).catch((e) => setMsg(e.message));
       return;
     }
-    // 画笔/橡皮/喷枪
+    if (tool === 'select') {
+      // 框选开始
+      const { x, y } = toCanvas(e);
+      selecting.current = { start: { x, y }, end: { x, y } };
+      canvasRef.current!.setPointerCapture(e.pointerId);
+      return;
+    }
+    // 画笔 / 形状
     const { x, y } = toCanvas(e);
-    drawing.current = { id: 'stroke_' + Date.now(), points: [{ x, y }] };
+    drawing.current = { id: 'stroke_' + Date.now(), points: [{ x, y }], brushType: tool, start: { x, y } };
     canvasRef.current!.setPointerCapture(e.pointerId);
   };
 
   const onPointerMove = (e: React.PointerEvent) => {
+    if (selecting.current) {
+      const { x, y } = toCanvas(e);
+      selecting.current.end = { x, y };
+      redraw();
+      return;
+    }
     if (!drawing.current) return;
     const { x, y } = toCanvas(e);
-    drawing.current.points.push({ x, y });
-    // 实时广播光标给他人（节流：约 30ms 一次）
+    const d = drawing.current;
+    if (isShapeTool(d.brushType as Tool)) {
+      // 形状：只保留起点 + 当前点（实时预览）
+      d.points = [d.start!, { x, y }];
+    } else {
+      d.points.push({ x, y });
+    }
+    // 实时重绘（关键：不松开鼠标就能看到线条）
+    redraw();
+    // 广播光标给他人
     const now = Date.now();
-    if (!(drawing.current as any)._lastEmit || now - (drawing.current as any)._lastEmit > 30) {
-      (drawing.current as any)._lastEmit = now;
-      socket?.emit('canvas:cursor', { points: drawing.current.points.slice(-8), color, width: brushWidth, brushType: tool });
+    if (!(d as any)._lastEmit || now - (d as any)._lastEmit > 30) {
+      (d as any)._lastEmit = now;
+      socket?.emit('canvas:cursor', { points: d.points.slice(-8), color, width: brushWidth, brushType: d.brushType });
     }
   };
 
   const onPointerUp = async () => {
+    // 框选结束
+    if (selecting.current) {
+      const { start, end } = selecting.current;
+      selecting.current = null;
+      const minX = Math.min(start.x, end.x), maxX = Math.max(start.x, end.x);
+      const minY = Math.min(start.y, end.y), maxY = Math.max(start.y, end.y);
+      // 框选：所有笔迹任意点落在框内即选中
+      const sel = new Set<string>();
+      strokes.forEach((s) => {
+        const hit = s.points.some((p) => p.x >= minX && p.x <= maxX && p.y >= minY && p.y <= maxY);
+        if (hit) sel.add(s.id);
+      });
+      setSelectedIds(sel);
+      redraw();
+      return;
+    }
     if (!drawing.current) return;
-    const points = drawing.current.points;
+    const d = drawing.current;
+    const points = d.points;
+    const brushType = d.brushType;
     drawing.current = null;
-    await commitStroke(points);
+    redraw();
+    await commitStroke(points, brushType);
   };
 
   // 撤销/重做
@@ -283,7 +422,6 @@ export default function CanvasPage() {
     if (tool !== 'eraser') return;
     if (myBanned) { setMsg('你已被禁止绘画'); return; }
     const { x, y } = toCanvas(e as any);
-    // 找到最接近的笔迹
     const target = [...strokes].reverse().find((s) => {
       if (s.author_id !== user!.id && !isAdmin) return false;
       return s.points.some((p) => Math.hypot(p.x - x, p.y - y) < 10);
@@ -298,22 +436,34 @@ export default function CanvasPage() {
     }
   };
 
-  // 选中笔迹查询作者（选择工具）
+  // 选中笔迹查询作者（选择工具点选）
   const selectStroke = async (e: React.MouseEvent) => {
     if (tool !== 'select') return;
     const { x, y } = toCanvas(e as any);
     const target = [...strokes].reverse().find((s) => s.points.some((p) => Math.hypot(p.x - x, p.y - y) < 10));
-    if (!target) { setSelectedOwner(null); setSelectedStrokeId(null); return; }
+    if (!target) { setSelectedOwner(null); return; }
     try {
       const owner = await apiFetch(`/canvas/strokes/${target.id}/owner`);
       setSelectedOwner(owner);
-      setSelectedStrokeId(target.id);
+      setSelectedIds(new Set([target.id]));
     } catch (err: any) {
-      // 越权或不存在
       setSelectedOwner(null);
-      setSelectedStrokeId(null);
       setMsg(err.message);
     }
+  };
+
+  // 批量删除选中笔迹
+  const deleteSelected = async () => {
+    if (selectedIds.size === 0) return;
+    for (const id of Array.from(selectedIds)) {
+      try {
+        await apiFetch(`/canvas/strokes/${id}`, { method: 'DELETE' });
+        socket?.emit('canvas:erase', { strokeId: id });
+      } catch (err: any) { setMsg(err.message); }
+    }
+    setStrokes((prev) => prev.filter((s) => !selectedIds.has(s.id)));
+    setSelectedIds(new Set());
+    redraw();
   };
 
   // 贴图
@@ -325,39 +475,41 @@ export default function CanvasPage() {
     input.onchange = async () => {
       const file = input.files?.[0];
       if (!file) return;
-      // 转 dataURL（简化，生产应上传到对象存储）
       const reader = new FileReader();
       reader.onload = async () => {
         const image_url = reader.result as string;
-        const sticker = {
-          id: 'sticker_' + Date.now(), author_id: user!.id, layer_id: activeLayer,
-          image_url, x: 100, y: 100, scale: 1, rotation: 0,
-        };
+        const sticker = { id: 'sticker_' + Date.now(), author_id: user!.id, layer_id: activeLayer, image_url, x: 100, y: 100, scale: 1, rotation: 0 };
         try {
           await apiFetch('/canvas/stickers', { method: 'POST', body: JSON.stringify(sticker) });
           setStickers((prev) => [...prev, sticker]);
           socket?.emit('canvas:sticker', { sticker });
           mirrorSticker(sticker).catch(() => {});
-        } catch (err: any) {
-          setMsg(err.message);
-        }
+        } catch (err: any) { setMsg(err.message); }
       };
       reader.readAsDataURL(file);
     };
     input.click();
   };
 
-  // 导出 PNG
+  // 导出 PNG（导出整个画布逻辑区域）
   const exportPNG = () => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
+    const off = document.createElement('canvas');
+    off.width = CANVAS_W;
+    off.height = CANVAS_H;
+    const ctx = off.getContext('2d')!;
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+    const visibleLayers = layers.filter((l) => l.visible !== 0);
+    strokes.forEach((s) => {
+      if (!visibleLayers.some((l) => l.id === s.layer_id)) return;
+      drawStrokeOn(ctx, s);
+    });
     const a = document.createElement('a');
-    a.href = canvas.toDataURL('image/png');
+    a.href = off.toDataURL('image/png');
     a.download = '共创画板.png';
     a.click();
   };
 
-  // 新建图层
   const addLayer = async () => {
     try {
       const { layer } = await apiFetch('/canvas/layers', { method: 'POST', body: JSON.stringify({ name: '图层 ' + (layers.length + 1) }) });
@@ -372,117 +524,82 @@ export default function CanvasPage() {
     setLayers((prev) => prev.map((x) => x.id === l.id ? { ...x, visible: x.visible ? 0 : 1 } : x));
   };
 
-  // 缩放
-  const zoom = (delta: number) => setScale((s) => Math.min(4, Math.max(0.05, s + delta)));
+  const zoom = (delta: number) => setScale((s) => Math.min(4, Math.max(0.01, s + delta)));
 
   return (
     <div className="flex flex-col h-screen bg-neutral-900 text-white">
-      {/* 顶栏 */}
       <header className="bg-black/40 px-3 py-2 flex items-center gap-3 flex-wrap">
         <button onClick={() => navigate('/')} className="px-3 py-1.5 rounded bg-white/10 text-sm">← 返回</button>
         <span className="font-bold">共创画板</span>
         {myBanned && <span className="px-2 py-0.5 rounded bg-red-500/40 text-xs">你已被禁止绘画</span>}
         {isAdmin && <span className="px-2 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
 
-        {/* 工具 */}
         <div className="flex gap-1 flex-wrap">
-          {([['pen', '硬边笔'], ['soft', '软边笔'], ['spray', '喷枪'], ['eraser', '橡皮'], ['text', '文字'], ['sticker', '贴图'], ['pan', '平移'], ['select', '选择']] as [Tool, string][]).map(([k, label]) => (
-            <button key={k} onClick={() => setTool(k)} className={`px-3 py-1.5 rounded text-sm ${tool === k ? 'bg-yellow-400 text-green-900 font-bold' : 'bg-white/10'}`}>{label}</button>
+          {([
+            ['pen', '画笔'], ['soft', '软边'], ['spray', '喷枪'], ['eraser', '橡皮'],
+            ['line', '直线'], ['rect', '矩形'], ['ellipse', '椭圆'], ['arrow', '箭头'],
+            ['text', '文字'], ['sticker', '贴图'], ['select', '选择'], ['pan', '平移'],
+          ] as [Tool, string][]).map(([k, label]) => (
+            <button key={k} onClick={() => setTool(k)} className={`px-2.5 py-1.5 rounded text-sm ${tool === k ? 'bg-yellow-400 text-green-900 font-bold' : 'bg-white/10'}`}>{label}</button>
           ))}
         </div>
 
-        {/* 颜色/粗细/透明度 */}
         <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" title="颜色" />
         <input type="range" min={1} max={50} value={brushWidth} onChange={(e) => setBrushWidth(Number(e.target.value))} title="粗细" className="w-24" />
         <span className="text-xs">粗细{brushWidth}</span>
         <input type="range" min={0.1} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} title="透明度" className="w-24" />
-        <span className="text-xs">透明{Math.round(opacity * 100)}%</span>
 
-        {/* 撤销/重做 */}
-        <button onClick={undo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="撤销 (Ctrl+Z)">↶</button>
-        <button onClick={redo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="重做 (Ctrl+Y)">↷</button>
+        <button onClick={undo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="撤销">↶</button>
+        <button onClick={redo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="重做">↷</button>
+        {selectedIds.size > 0 && (
+          <button onClick={deleteSelected} className="px-3 py-1.5 rounded bg-red-500/40 text-sm">删除选中({selectedIds.size})</button>
+        )}
 
-        {/* 缩放 */}
-        <button onClick={() => zoom(-0.1)} className="px-3 py-1.5 rounded bg-white/10 text-sm">−</button>
+        <button onClick={() => zoom(-0.02)} className="px-3 py-1.5 rounded bg-white/10 text-sm">−</button>
         <span className="text-xs">{Math.round(scale * 100)}%</span>
-        <button onClick={() => zoom(0.1)} className="px-3 py-1.5 rounded bg-white/10 text-sm">＋</button>
+        <button onClick={() => zoom(0.02)} className="px-3 py-1.5 rounded bg-white/10 text-sm">＋</button>
 
         <button onClick={exportPNG} className="px-3 py-1.5 rounded bg-emerald-500 text-sm font-bold">导出PNG</button>
 
-        {/* 云端备份状态 */}
         {cloudOn ? (
-          <span className="px-2 py-1 rounded bg-green-500/30 text-green-200 text-xs" title="云端备份已开启">☁️ 已备份</span>
+          <span className="px-2 py-1 rounded bg-green-500/30 text-green-200 text-xs">☁️ 已备份</span>
         ) : (
-          <button onClick={() => cloudSignIn().catch((e) => setMsg(e.message))} className="px-3 py-1.5 rounded bg-white/10 text-xs" title="登录云端后画布将自动备份到云端">☁️ 云端备份</button>
+          <button onClick={() => cloudSignIn().catch((e) => setMsg(e.message))} className="px-3 py-1.5 rounded bg-white/10 text-xs">☁️ 云端备份</button>
         )}
       </header>
 
-      {/* 画布 + 图层侧栏 */}
       <div className="flex-1 flex overflow-hidden">
-        <div className="flex-1 relative overflow-hidden" style={{ background: '#333' }}>
+        <div ref={wrapRef} className="flex-1 relative overflow-hidden" style={{ background: '#ccc' }}>
           <canvas
             ref={canvasRef}
-            width={CANVAS_W}
-            height={CANVAS_H}
-            style={{
-              width: CANVAS_W * scale,
-              height: CANVAS_H * scale,
-              transform: `translate(${offsetX}px, ${offsetY}px)`,
-              transformOrigin: '0 0',
-              cursor: tool === 'pan' ? 'grab' : 'crosshair',
-            }}
+            width={viewW}
+            height={viewH}
+            style={{ width: viewW, height: viewH, display: 'block', cursor: tool === 'pan' ? 'grab' : 'crosshair', touchAction: 'none' }}
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
             onClick={(e) => { if (tool === 'eraser') eraseStroke(e); else if (tool === 'select') selectStroke(e); }}
           />
-
-          {/* 实时光标/画笔轨迹层（覆盖在画布上，跟随同一 transform） */}
-          <svg
-            className="absolute top-0 left-0 pointer-events-none"
-            width={CANVAS_W * scale}
-            height={CANVAS_H * scale}
-            style={{ transform: `translate(${offsetX}px, ${offsetY}px)`, transformOrigin: '0 0' }}
-          >
-            {Object.values(remoteCursors).map((c) => (
-              <g key={c.userId}>
-                {/* 轨迹线 */}
-                {c.points.length >= 2 && (
-                  <polyline
-                    points={c.points.map((p) => `${p.x},${p.y}`).join(' ')}
-                    fill="none"
-                    stroke={c.color}
-                    strokeWidth={c.width / scale}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    opacity={0.6}
-                  />
-                )}
-                {/* 光标圆点 + 用户名标签 */}
-                {c.points.length > 0 && (
-                  <g transform={`translate(${c.points[c.points.length - 1].x}, ${c.points[c.points.length - 1].y})`}>
-                    <circle r={Math.max(3, c.width / scale / 2)} fill={c.color} />
-                    <text x={10} y={-8} fontSize={12 / scale} fill={c.color} style={{ paintOrder: 'stroke', stroke: '#fff', strokeWidth: 3 / scale, fontWeight: 'bold' }}>
-                      {c.nickname}
-                    </text>
-                  </g>
-                )}
-              </g>
-            ))}
-            {/* 选中笔迹高亮 */}
-            {selectedStrokeId && (
-              <g>
-                {(() => {
-                  const s = strokes.find((x) => x.id === selectedStrokeId);
-                  if (!s) return null;
-                  return <polyline points={s.points.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke="#f59e0b" strokeWidth={6 / scale} strokeLinecap="round" opacity={0.7} />;
-                })()}
-              </g>
-            )}
+          {/* 实时光标层 */}
+          <svg className="absolute top-0 left-0 pointer-events-none" width={viewW} height={viewH}>
+            {Object.values(remoteCursors).map((c) => {
+              const last = c.points[c.points.length - 1];
+              if (!last) return null;
+              const sx = last.x * scale + offsetX;
+              const sy = last.y * scale + offsetY;
+              return (
+                <g key={c.userId}>
+                  {c.points.length >= 2 && (
+                    <polyline points={c.points.map((p) => `${p.x * scale + offsetX},${p.y * scale + offsetY}`).join(' ')} fill="none" stroke={c.color} strokeWidth={c.width * scale} strokeLinecap="round" opacity={0.6} />
+                  )}
+                  <circle cx={sx} cy={sy} r={Math.max(3, c.width * scale / 2)} fill={c.color} />
+                  <text x={sx + 10} y={sy - 8} fontSize={12} fill={c.color} stroke="#fff" strokeWidth={3} style={{ paintOrder: 'stroke', fontWeight: 'bold' }}>{c.nickname}</text>
+                </g>
+              );
+            })}
           </svg>
         </div>
 
-        {/* 图层面板 */}
         <div className="w-56 bg-black/30 border-l border-white/10 p-3 overflow-y-auto">
           <div className="flex items-center justify-between mb-2">
             <span className="font-semibold text-sm">图层</span>
@@ -495,10 +612,9 @@ export default function CanvasPage() {
             </div>
           ))}
           {layers.length === 0 && <div className="text-white/40 text-xs">默认图层</div>}
-
           <div className="mt-4 text-xs text-white/40">
-            <p>快捷键：B 画笔 · E 橡皮 · T 文字 · Ctrl+Z 撤销 · Ctrl+Y 重做</p>
-            <p className="mt-1">滚轮缩放 · 空格/平移工具拖动平移</p>
+            <p>快捷键：Ctrl+Z 撤销 · Ctrl+Y 重做</p>
+            <p className="mt-1">选择工具拖框可集体选中 · 缩放平移浏览</p>
           </div>
         </div>
       </div>
@@ -507,12 +623,11 @@ export default function CanvasPage() {
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded bg-red-500/90 text-white text-sm z-50" onClick={() => setMsg('')}>{msg}</div>
       )}
 
-      {/* 笔迹归属信息弹窗 */}
       {selectedOwner && (
         <div className="fixed top-16 right-4 w-64 bg-black/80 border border-white/20 rounded-xl p-4 z-50 shadow-xl">
           <div className="flex items-center justify-between mb-2">
             <span className="font-bold text-sm">笔迹归属</span>
-            <button onClick={() => { setSelectedOwner(null); setSelectedStrokeId(null); }} className="text-white/50 hover:text-white text-lg">×</button>
+            <button onClick={() => setSelectedOwner(null)} className="text-white/50 hover:text-white text-lg">×</button>
           </div>
           <div className="space-y-1.5 text-sm">
             <div><span className="text-white/50">作者：</span>{selectedOwner.authorName}</div>

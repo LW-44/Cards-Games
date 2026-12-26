@@ -94,7 +94,7 @@ router.post('/canvas/strokes', async (req, res) => {
     id: newId('stroke_'),
     author_id: req.user!.id,
     layer_id: layer_id || 'default',
-    brush_type: ['pen', 'soft', 'spray'].includes(brush_type) ? brush_type : 'pen',
+    brush_type: ['pen', 'soft', 'spray', 'eraser', 'line', 'rect', 'ellipse', 'arrow'].includes(brush_type) ? brush_type : 'pen',
     color: String(color || '#000000'),
     width: Number(width) || 4,
     opacity: Number(opacity) ?? 1,
