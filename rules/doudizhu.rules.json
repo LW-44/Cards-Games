@@ -1,0 +1,71 @@
+{
+  "game": "doudizhu",
+  "version": "1.0",
+  "source": "rules/doudizhu.md",
+  "players": { "fixed": 3, "roles": ["landlord", "farmer1", "farmer2"] },
+  "deck": { "cards": 54, "jokers": 2, "suitsIgnored": true },
+  "rankOrder": ["3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A", "2", "小王", "大王"],
+  "handTypes": [
+    { "name": "王炸", "en": "Rocket", "count": 2, "beats": "all", "example": "大王+小王" },
+    { "name": "炸弹", "en": "Bomb", "count": 4, "beats": "all-except-rocket", "example": "8888" },
+    { "name": "单张", "en": "Single", "count": 1, "beats": "same" },
+    { "name": "对子", "en": "Pair", "count": 2, "beats": "same" },
+    { "name": "三张", "en": "Triple", "count": 3, "beats": "same" },
+    { "name": "三带一", "en": "Triple+1", "count": 4, "beats": "same" },
+    { "name": "三带一对", "en": "Triple+Pair", "count": 5, "beats": "same" },
+    { "name": "顺子", "en": "Straight", "count": ">=5", "beats": "same", "range": "3~A" },
+    { "name": "连对", "en": "ConsecutivePairs", "count": ">=6(偶数)", "beats": "same", "range": "3~A" },
+    { "name": "飞机", "en": "Plane", "count": ">=6(3的倍数)", "beats": "same", "range": "3~A" },
+    { "name": "飞机带单", "en": "Plane+Singles", "beats": "same" },
+    { "name": "飞机带对", "en": "Plane+Pairs", "beats": "same" },
+    { "name": "四带二", "en": "Four+2", "count": 6, "beats": "same" },
+    { "name": "四带两对", "en": "Four+2Pairs", "count": 8, "beats": "same" }
+  ],
+  "actions": [
+    { "name": "play", "cn": "出牌", "trigger": "轮到行动", "legalTarget": "self", "priority": 1, "settleOrder": "打出合法牌型", "condition": "首出任意牌型；跟牌须同类型且更大，或炸弹/王炸" },
+    { "name": "pass", "cn": "过", "trigger": "上家刚出牌", "legalTarget": "self", "priority": 2, "settleOrder": "不出牌", "condition": "自己非首出者（上轮有人出牌）时才可过" }
+  ],
+  "actionLegalPriority": [
+    "首出（无上家牌）→ 只能 play，不能 pass",
+    "跟牌 → 必须同类型且更大，或炸弹/王炸",
+    "炸弹可压任意非王炸牌型",
+    "王炸可压任意牌型",
+    "连续两家 pass → 最后出牌者重新首出"
+  ],
+  "bidding": {
+    "options": [0, 1, 2, 3],
+    "order": "随机起，顺时针",
+    "rule": "分数只能越叫越高，3分立即定地主",
+    "highestBidder": "叫分最高者成为地主",
+    "noBid": "三人都不叫则重新发牌"
+  },
+  "settle": {
+    "baseScore": "叫地主分数(1/2/3)",
+    "multiplier": 1,
+    "doublers": [
+      { "event": "炸弹", "multiplier": 2 },
+      { "event": "王炸", "multiplier": 2 },
+      { "event": "春天", "multiplier": 2 },
+      { "event": "反春", "multiplier": 2 }
+    ],
+    "landlordWin": "两名农民各支付 baseScore×multiplier 给地主",
+    "farmerWin": "地主向每名农民各支付 baseScore×multiplier（输双份）"
+  },
+  "specialRules": {
+    "rocketMax": "王炸最大",
+    "spring": "地主出完农民一张未出，倍数×2",
+    "antiSpring": "地主只出第一手农民即出完，倍数×2",
+    "autoPlay": "超时托管：能压就压最小可压牌，否则过",
+    "bottomCards": "3张底牌仅地主可见并持有"
+  },
+  "disputes": {
+    "炸弹压顺子": "可以，炸弹可压任意非王炸牌型",
+    "王炸压炸弹": "可以，王炸最大",
+    "三带一压对子": "不可以，类型不同",
+    "顺子含2": "不可以，顺子仅限3~A",
+    "连对最少": "3对(6张)",
+    "飞机带王": "可以，带的牌任意",
+    "三人不叫": "重新发牌",
+    "地主输": "赔两份"
+  }
+}

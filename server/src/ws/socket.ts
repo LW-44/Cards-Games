@@ -1,0 +1,237 @@
+import { Server, Socket } from 'socket.io';
+import jwt from 'jsonwebtoken';
+import { config } from '../config/index.js';
+import { get, run, newId } from '../db/db.js';
+import { roomManager } from '../game/RoomManager.js';
+import { filterChat } from '../middleware/filter.js';
+import { validateBet, validateChat } from '../middleware/validate.js';
+import { PlayerAction } from '../game/types.js';
+
+// 每个 socket 关联的用户信息
+interface SocketMeta {
+  userId?: string;
+  nickname?: string;
+  avatar?: string;
+  roomId?: string;
+}
+
+const socketMeta = new Map<string, SocketMeta>();
+
+export function setupSocket(io: Server) {
+  roomManager.setIO(io);
+
+  // 认证中间件
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token as string;
+    if (!token) return next(new Error('未认证'));
+    try {
+      const payload = jwt.verify(token, config.jwtSecret) as any;
+      (socket as any).userId = payload.id;
+      next();
+    } catch {
+      next(new Error('认证失败'));
+    }
+  });
+
+  io.on('connection', (socket: Socket) => {
+    const userId = (socket as any).userId as string;
+    socketMeta.set(socket.id, { userId });
+    (globalThis as any).__onlineCount = (globalThis as any).__onlineCount || 0;
+    (globalThis as any).__onlineCount++;
+    socket.join('lobby');
+    // 大厅广播在线人数
+    io.to('lobby').emit('lobby:online', (globalThis as any).__onlineCount);
+
+    socket.on('disconnect', () => {
+      const meta = socketMeta.get(socket.id);
+      if (meta?.roomId) {
+        const room = roomManager.getRoom(meta.roomId);
+        if (room) {
+          room.removePlayer(meta.userId!);
+          room.broadcastState();
+          room.broadcast('system:message', { type: 'info', content: `${meta.nickname || '玩家'} 已断开连接` });
+        }
+      }
+      (globalThis as any).__onlineCount = Math.max(0, ((globalThis as any).__onlineCount || 1) - 1);
+      io.to('lobby').emit('lobby:online', (globalThis as any).__onlineCount);
+      socketMeta.delete(socket.id);
+    });
+
+    // ===== 大厅 =====
+    socket.on('lobby:listRooms', async () => {
+      socket.emit('room:list', await roomManager.listRooms());
+    });
+
+    // ===== 加入房间 =====
+    socket.on('room:join', async (payload, ack) => {
+      try {
+        const { roomId, code, password, asSpectator } = payload || {};
+        let room = roomId ? roomManager.getRoom(roomId) : undefined;
+        if (!room && code) room = await roomManager.getRoomByCode(code);
+        if (!room) return ack?.({ ok: false, error: '房间不存在' });
+        if (room.password && room.password !== password) {
+          return ack?.({ ok: false, error: '房间密码错误' });
+        }
+        const user = await get<any>('SELECT * FROM users WHERE id = ?', [userId]);
+        if (!user) return ack?.({ ok: false, error: '用户不存在' });
+        if (user.is_banned) return ack?.({ ok: false, error: '账号已被封禁' });
+
+        room.setUserCache({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips });
+        const res = room.addPlayer({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips }, socket.id, !!asSpectator);
+        if (!res.ok) return ack?.({ ok: false, error: res.reason });
+
+        socket.join(room.id);
+        socketMeta.set(socket.id, { userId, nickname: user.nickname, avatar: user.avatar, roomId: room.id });
+
+        room.broadcastState();
+        room.broadcast('system:message', { type: 'info', content: `${user.nickname} ${asSpectator ? '进入观战' : '加入房间'}` });
+        ack?.({ ok: true, room: { id: room.id, code: room.code, name: room.name } });
+      } catch (e: any) {
+        ack?.({ ok: false, error: e.message });
+      }
+    });
+
+    // 离开房间
+    socket.on('room:leave', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (meta?.roomId) {
+        const room = roomManager.getRoom(meta.roomId);
+        if (room) {
+          room.removePlayer(meta.userId!);
+          room.broadcastState();
+          room.broadcast('system:message', { type: 'info', content: `${meta.nickname} 离开房间` });
+          socket.leave(meta.roomId);
+        }
+        meta.roomId = undefined;
+      }
+      ack?.({ ok: true });
+    });
+
+    // 断线重连恢复
+    socket.on('room:reconnect', async (payload, ack) => {
+      try {
+        const { roomId } = payload || {};
+        const room = roomManager.getRoom(roomId);
+        if (!room) return ack?.({ ok: false, error: '房间不存在' });
+        const ok = room.reconnect(userId, socket.id);
+        if (!ok) return ack?.({ ok: false, error: '无法恢复' });
+        socket.join(room.id);
+        const user = await get<any>('SELECT nickname FROM users WHERE id = ?', [userId]);
+        socketMeta.set(socket.id, { userId, nickname: user?.nickname, avatar: '', roomId: room.id });
+        room.broadcastState();
+        room.broadcast('system:message', { type: 'info', content: `${user?.nickname} 重新连接` });
+        ack?.({ ok: true });
+      } catch (e: any) {
+        ack?.({ ok: false, error: e.message });
+      }
+    });
+
+    // ===== 游戏事件 =====
+    // 统一开始游戏（21点=下注阶段，德州/斗地主=直接开始）
+    socket.on('game:startBetting', () => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return;
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return;
+      if (room.hostId !== userId) return; // 仅房主可开始
+      if (room.gameType === 'texas' || room.gameType === 'doudizhu') {
+        room.startGame();
+      } else {
+        room.startBetting();
+      }
+    });
+
+    socket.on('game:start', () => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return;
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return;
+      if (room.hostId !== userId) return;
+      if (room.gameType === 'texas' || room.gameType === 'doudizhu') {
+        room.startGame();
+      } else {
+        room.startBetting();
+      }
+    });
+
+    socket.on('game:bet', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const amount = Number(payload?.amount);
+      const err = validateBet(amount);
+      if (err) return ack?.({ ok: false, error: err });
+      const res = await room.placeBet(userId, amount);
+      ack?.(res);
+    });
+
+    socket.on('game:action', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const action = payload?.action as string;
+      if (room.gameType === 'texas') {
+        const valid = ['fold', 'check', 'call', 'raise', 'allin'];
+        if (!valid.includes(action)) return ack?.({ ok: false, error: '无效操作' });
+        const res = await room.playerAction(userId, action, payload?.amount);
+        return ack?.(res);
+      }
+      // 21 点
+      const valid: string[] = ['hit', 'stand', 'double', 'split', 'surrender', 'insurance'];
+      if (!valid.includes(action)) return ack?.({ ok: false, error: '无效操作' });
+      const res = await room.playerAction(userId, action as any);
+      ack?.(res);
+    });
+
+    socket.on('game:insurance', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const res = await room.takeInsurance(userId, !!payload?.take);
+      ack?.(res);
+    });
+
+    // 斗地主：叫地主
+    socket.on('game:bid', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const res = await room.bid(userId, Number(payload?.score) || 0);
+      ack?.(res);
+    });
+
+    // 斗地主：出牌
+    socket.on('game:play', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const res = await room.play(userId, payload?.cards || []);
+      ack?.(res);
+    });
+
+    // ===== 聊天 =====
+    socket.on('chat:send', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+
+      const content = payload?.content;
+      const type = payload?.type || 'text';
+      const err = validateChat(content);
+      if (err) return ack?.({ ok: false, error: err });
+
+      const { filtered, blocked } = filterChat(content);
+      await room.sendChat(userId, filtered, blocked ? 'text' : type);
+      if (blocked) {
+        await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)', [newId('a_'), userId, 'chat_filtered', 'room', meta.roomId, '违规消息被过滤']);
+      }
+      ack?.({ ok: true });
+    });
+  });
+}

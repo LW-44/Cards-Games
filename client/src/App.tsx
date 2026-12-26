@@ -1,0 +1,41 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useAuth } from './store/auth';
+import { useGame } from './store/game';
+import LoginPage from './pages/LoginPage';
+import LobbyPage from './pages/LobbyPage';
+import GamePage from './pages/GamePage';
+import HelpPage from './pages/HelpPage';
+import ProfilePage from './pages/ProfilePage';
+import AdminPage from './pages/AdminPage';
+
+function Protected({ children }: { children: React.ReactNode }) {
+  const user = useAuth((s) => s.user);
+  if (!user) return <Navigate to="/login" replace />;
+  return <>{children}</>;
+}
+
+export default function App() {
+  const user = useAuth((s) => s.user);
+  const connect = useGame((s) => s.connect);
+
+  useEffect(() => {
+    if (user) {
+      connect();
+    }
+  }, [user, connect]);
+
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/" element={<Protected><LobbyPage /></Protected>} />
+        <Route path="/game/:roomId" element={<Protected><GamePage /></Protected>} />
+        <Route path="/help" element={<Protected><HelpPage /></Protected>} />
+        <Route path="/profile" element={<Protected><ProfilePage /></Protected>} />
+        <Route path="/admin" element={<Protected><AdminPage /></Protected>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

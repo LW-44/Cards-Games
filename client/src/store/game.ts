@@ -1,0 +1,152 @@
+import { create } from 'zustand';
+import { GameState, ChatMessage, RoomInfo } from '../types';
+import { getSocket } from '../lib/socket';
+import { useAuth } from './auth';
+
+interface GameStore {
+  socket: ReturnType<typeof getSocket> | null;
+  game: GameState | null;
+  roomId: string | null;
+  roomCode: string | null;
+  roomName: string | null;
+  chat: ChatMessage[];
+  roomList: RoomInfo[];
+  onlineCount: number;
+  systemMessages: { type: string; content: string }[];
+  connected: boolean;
+  connecting: boolean;
+  error: string | null;
+
+  connect: () => void;
+  joinRoom: (payload: any) => Promise<{ ok: boolean; error?: string }>;
+  leaveRoom: () => void;
+  startBetting: () => void;
+  startGame: () => void;
+  bet: (amount: number) => Promise<{ ok: boolean; error?: string }>;
+  action: (a: string, amount?: number) => Promise<{ ok: boolean; error?: string }>;
+  insurance: (take: boolean) => Promise<{ ok: boolean; error?: string }>;
+  bid: (score: number) => Promise<{ ok: boolean; error?: string }>;
+  play: (cards: any[]) => Promise<{ ok: boolean; error?: string }>;
+  sendChat: (content: string, type?: string) => void;
+  fetchRooms: () => void;
+  clearError: () => void;
+}
+
+export const useGame = create<GameStore>((set, get) => ({
+  socket: null,
+  game: null,
+  roomId: null,
+  roomCode: null,
+  roomName: null,
+  chat: [],
+  roomList: [],
+  onlineCount: 0,
+  systemMessages: [],
+  connected: false,
+  connecting: false,
+  error: null,
+
+  connect: () => {
+    const socket = getSocket();
+    set({ socket, connecting: true });
+    socket.on('connect', () => set({ connected: true, connecting: false }));
+    socket.on('disconnect', () => set({ connected: false }));
+    socket.on('connect_error', (e) => set({ connecting: false, error: '连接失败: ' + e.message }));
+
+    socket.on('room:state', (state: GameState) => {
+      const prev = get().game;
+      // 检测发牌音效
+      set({ game: state });
+    });
+
+    socket.on('room:list', (list: RoomInfo[]) => set({ roomList: list }));
+    socket.on('lobby:online', (count: number) => set({ onlineCount: count }));
+    socket.on('chat:message', (msg: ChatMessage) => {
+      set((s) => ({ chat: [...s.chat, msg].slice(-100) }));
+    });
+    socket.on('system:message', (msg) => {
+      set((s) => ({ systemMessages: [...s.systemMessages, msg].slice(-50) }));
+    });
+    socket.on('game:settlement', (data) => {
+      // 结算处理在 game state 中已有 results
+    });
+  },
+
+  joinRoom: (payload) => {
+    return new Promise((resolve) => {
+      const socket = get().socket || getSocket();
+      socket.emit('room:join', payload, (res: any) => {
+        if (res?.ok) {
+          set({ roomId: res.room.id, roomCode: res.room.code, roomName: res.room.name, chat: [] });
+          resolve({ ok: true });
+        } else {
+          resolve({ ok: false, error: res?.error || '加入失败' });
+        }
+      });
+    });
+  },
+
+  leaveRoom: () => {
+    const socket = get().socket;
+    if (socket) socket.emit('room:leave', {}, () => {});
+    set({ roomId: null, roomCode: null, roomName: null, game: null, chat: [], systemMessages: [] });
+  },
+
+  startBetting: () => {
+    get().socket?.emit('game:startBetting');
+  },
+
+  startGame: () => {
+    get().socket?.emit('game:start');
+  },
+
+  bet: (amount) => {
+    return new Promise((resolve) => {
+      get().socket?.emit('game:bet', { amount }, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
+  },
+
+  action: (a, amount) => {
+    return new Promise((resolve) => {
+      get().socket?.emit('game:action', { action: a, amount }, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
+  },
+
+  insurance: (take) => {
+    return new Promise((resolve) => {
+      get().socket?.emit('game:insurance', { take }, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
+  },
+
+  bid: (score) => {
+    return new Promise((resolve) => {
+      get().socket?.emit('game:bid', { score }, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
+  },
+
+  play: (cards) => {
+    return new Promise((resolve) => {
+      get().socket?.emit('game:play', { cards }, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
+  },
+
+  sendChat: (content, type = 'text') => {
+    get().socket?.emit('chat:send', { content, type });
+  },
+
+  fetchRooms: () => {
+    get().socket?.emit('lobby:listRooms');
+  },
+
+  clearError: () => set({ error: null }),
+}));

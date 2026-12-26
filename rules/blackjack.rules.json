@@ -1,0 +1,47 @@
+{
+  "game": "blackjack",
+  "version": "1.0",
+  "source": "rules/blackjack.md",
+  "players": { "min": 2, "max": 6, "dealer": "system" },
+  "cardValues": { "2-10": "face", "JQK": 10, "A": "1 or 11 (取有利值)" },
+  "odds": {
+    "win": "1:1",
+    "blackjack": "3:2",
+    "insurance": "2:1",
+    "push": "退本金",
+    "surrender": "退一半",
+    "bust": "输全部"
+  },
+  "flow": ["bet", "deal", "playerAct", "dealerAct", "settle", "nextRound"],
+  "actions": [
+    { "name": "hit", "cn": "要牌", "trigger": "轮到行动", "legalTarget": "self", "priority": 1, "condition": "未爆、未到21" },
+    { "name": "stand", "cn": "停牌", "trigger": "轮到行动", "legalTarget": "self", "priority": 2, "condition": "任意时刻" },
+    { "name": "double", "cn": "加倍", "trigger": "轮到行动", "legalTarget": "self", "priority": 3, "condition": "首两张牌、非分牌手牌、筹码足够" },
+    { "name": "split", "cn": "分牌", "trigger": "轮到行动", "legalTarget": "self", "priority": 4, "condition": "两张同点、手牌<4、筹码足够" },
+    { "name": "surrender", "cn": "投降", "trigger": "轮到行动", "legalTarget": "self", "priority": 5, "condition": "首两张牌" },
+    { "name": "insurance", "cn": "保险", "trigger": "庄家明牌A", "legalTarget": "self", "priority": 6, "condition": "保险阶段、非Blackjack手牌" }
+  ],
+  "specialRules": {
+    "doubleAfterSplit": false,
+    "maxSplitHands": 4,
+    "dealerStandOn": 17,
+    "dealerSoft17": "停牌",
+    "insuranceCost": "下注额的一半",
+    "insurancePayout": "2:1（返还本金+1倍盈利）"
+  },
+  "settleOrder": [
+    "爆牌立即判负",
+    "投降退一半",
+    "玩家BJ且庄家非BJ → 3:2",
+    "庄家爆牌 → 未爆玩家胜1:1",
+    "比点数大者胜，相等平局",
+    "保险2:1赔付"
+  ],
+  "disputes": {
+    "分牌后加倍": "不允许(DAS未启用)",
+    "A取值": "自动取有利值",
+    "庄家软17": "停牌",
+    "保险赔率": "2:1",
+    "投降": "退一半本金"
+  }
+}

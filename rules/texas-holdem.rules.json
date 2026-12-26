@@ -1,0 +1,71 @@
+{
+  "game": "texas-holdem",
+  "version": "1.0",
+  "source": "rules/texas-holdem.md",
+  "players": { "min": 2, "max": 9, "platformMax": 6 },
+  "deck": { "cards": 52, "jokers": 0, "suits": ["♠", "♥", "♦", "♣"], "suitHasRank": false },
+  "handRanks": [
+    { "rank": 1, "name": "皇家同花顺", "en": "Royal Flush", "desc": "同花色 A-K-Q-J-10" },
+    { "rank": 2, "name": "同花顺", "en": "Straight Flush", "desc": "同花色连续五张" },
+    { "rank": 3, "name": "四条", "en": "Four of a Kind", "desc": "四张同点" },
+    { "rank": 4, "name": "葫芦", "en": "Full House", "desc": "三条+一对" },
+    { "rank": 5, "name": "同花", "en": "Flush", "desc": "五张同花色" },
+    { "rank": 6, "name": "顺子", "en": "Straight", "desc": "连续五张，花色不限" },
+    { "rank": 7, "name": "三条", "en": "Three of a Kind", "desc": "三张同点" },
+    { "rank": 8, "name": "两对", "en": "Two Pair", "desc": "两个对子" },
+    { "rank": 9, "name": "一对", "en": "One Pair", "desc": "一个对子" },
+    { "rank": 10, "name": "高牌", "en": "High Card", "desc": "比最大单张" }
+  ],
+  "actions": [
+    { "name": "fold", "cn": "弃牌", "trigger": "轮到行动", "legalTarget": "self", "priority": 1, "settleOrder": "立即出局，已下注不返还", "condition": "任何轮到自己的时刻" },
+    { "name": "check", "cn": "过牌", "trigger": "需补金额=0", "legalTarget": "self", "priority": 2, "settleOrder": "行动权交下家", "condition": "当前无人加注" },
+    { "name": "call", "cn": "跟注", "trigger": "需补金额>0", "legalTarget": "self", "priority": 3, "settleOrder": "补齐至当前最高下注", "condition": "需补金额>0 且筹码足够" },
+    { "name": "raise", "cn": "加注", "trigger": "需补金额>0", "legalTarget": "self", "priority": 4, "settleOrder": "跟注基础上额外加注", "condition": "加注部分≥最小加注额" },
+    { "name": "bet", "cn": "下注", "trigger": "需补金额=0", "legalTarget": "self", "priority": 4, "settleOrder": "主动下注", "condition": "本轮无人下注时主动加注" },
+    { "name": "allin", "cn": "全下", "trigger": "筹码不足跟注", "legalTarget": "self", "priority": 5, "settleOrder": "押入全部筹码，不足额构成边池", "condition": "筹码不足以跟注时，或主动全下" }
+  ],
+  "actionLegalPriority": [
+    "需补金额=0 → 仅 check 或 bet（不能 call）",
+    "需补金额>0 → fold/call/raise/allin（不能 check）",
+    "筹码不足跟注 → 仅 allin 或 fold",
+    "已 allin → 后续下注轮不再行动，但保留争牌权"
+  ],
+  "minRaise": {
+    "rule": "本次加注部分不得小于上一轮加注部分",
+    "default": "若本下注轮无人加注，最小加注=大盲",
+    "note": "不足额全下不算有效加注，不能重启他人加注权"
+  },
+  "bettingRounds": [
+    { "name": "preflop", "cn": "翻牌前", "cardsDealt": 2, "boardCards": 0, "firstActor": "大盲左侧第一位（UTG）" },
+    { "name": "flop", "cn": "翻牌", "cardsDealt": 0, "boardCards": 3, "firstActor": "庄家按钮左侧第一位未弃牌玩家" },
+    { "name": "turn", "cn": "转牌", "cardsDealt": 0, "boardCards": 1, "firstActor": "庄家按钮左侧第一位未弃牌玩家" },
+    { "name": "river", "cn": "河牌", "cardsDealt": 0, "boardCards": 1, "firstActor": "庄家按钮左侧第一位未弃牌玩家" }
+  ],
+  "blinds": {
+    "smallBlind": "庄家按钮左侧第一位",
+    "bigBlind": "小盲左侧下一位",
+    "ratio": "大盲 = 2 × 小盲"
+  },
+  "sidePot": {
+    "trigger": "有玩家全下且投入不足覆盖他人",
+    "allocation": "超出部分进入边池，按投入额分层",
+    "settle": "从最后边池向前，逐池按牌型最大分配，平局平分",
+    "oddChip": "奇数筹码从庄家按钮左侧顺时针依次多给1"
+  },
+  "showdown": {
+    "skip": "只剩1位未弃牌玩家则直接赢池不亮牌",
+    "order": "最后主动下注/加注者先亮；整轮无人下注则庄家左侧第一位先亮"
+  },
+  "specialRules": {
+    "burnCard": "每次发公共牌前烧1张牌",
+    "dealerButton": "每局顺时针移动",
+    "allinRunout": "全部玩家全下/跟注后直接发完公共牌摊牌"
+  },
+  "disputes": {
+    "同花比大小": "从最大张逐张比，全同平分",
+    "A2345": "是最小顺子（5高顺）",
+    "两对相同": "比第五张踢脚",
+    "花色大小": "花色不分大小",
+    "奇数筹码": "庄家左侧顺时针依次分配"
+  }
+}

@@ -1,0 +1,169 @@
+import { DatabaseSync } from 'node:sqlite';
+import { config } from '../config/index.js';
+import path from 'path';
+import fs from 'fs';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// 统一的轻量数据库访问接口。支持 SQLite（node:sqlite 内置，无需原生编译）与 PostgreSQL（pg）。
+// 为简化参数占位符差异，内部统一使用 ? 占位符（PostgreSQL 运行时转换为 $1/$2...）。
+
+let sqlite: DatabaseSync | null = null;
+let pgPool: any = null;
+
+function ensureDir(p: string) {
+  const dir = path.dirname(p);
+  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+}
+
+function initSqlite() {
+  const dbPath = path.resolve(__dirname, '../../..', config.sqlitePath);
+  ensureDir(dbPath);
+  sqlite = new DatabaseSync(dbPath);
+  sqlite.exec('PRAGMA journal_mode = WAL;');
+  sqlite.exec('PRAGMA foreign_keys = ON;');
+  return sqlite;
+}
+
+async function initPg() {
+  const { Pool } = await import('pg');
+  pgPool = new Pool({ connectionString: config.databaseUrl });
+  return pgPool;
+}
+
+export async function initDb() {
+  if (config.dbType === 'postgres') {
+    await initPg();
+  } else {
+    initSqlite();
+  }
+  await runMigrations();
+}
+
+// 将 ? 占位符转换为 PostgreSQL 的 $n，并转换 SQLite 专有语法
+function pgQuery(sql: string) {
+  let i = 0;
+  let converted = sql.replace(/\?/g, () => `$${++i}`);
+  // SQLite datetime('now') → PostgreSQL CURRENT_TIMESTAMP
+  converted = converted.replace(/datetime\('now'\)/g, 'CURRENT_TIMESTAMP');
+  return converted;
+}
+
+// node:sqlite 不支持绑定参数，通过匿名/命名参数。这里统一做参数绑定。
+function sqliteRun(query: string, params: any[]): any {
+  // node:sqlite 的 StatementSync.run 支持匿名参数
+  const stmt = sqlite!.prepare(query);
+  return stmt.run(...params);
+}
+
+function sqliteGet(query: string, params: any[]): any {
+  const stmt = sqlite!.prepare(query);
+  return stmt.get(...params);
+}
+
+function sqliteAll(query: string, params: any[]): any[] {
+  const stmt = sqlite!.prepare(query);
+  return stmt.all(...params);
+}
+
+export async function run(query: string, params: any[] = []): Promise<any> {
+  if (pgPool) {
+    const res = await pgPool.query(pgQuery(query), params);
+    return res;
+  }
+  return sqliteRun(query, params);
+}
+
+export async function get<T = any>(query: string, params: any[] = []): Promise<T | undefined> {
+  if (pgPool) {
+    const res = await pgPool.query(pgQuery(query), params);
+    return res.rows[0] as T;
+  }
+  return sqliteGet(query, params) as T;
+}
+
+export async function all<T = any>(query: string, params: any[] = []): Promise<T[]> {
+  if (pgPool) {
+    const res = await pgPool.query(pgQuery(query), params);
+    return res.rows as T[];
+  }
+  return sqliteAll(query, params) as T[];
+}
+
+export async function exec(sql: string): Promise<void> {
+  if (pgPool) {
+    await pgPool.query(sql);
+  } else {
+    sqlite!.exec(sql);
+  }
+}
+
+// 运行迁移：将 schema.sql 逐条执行
+export async function runMigrations() {
+  let schema = fs.readFileSync(path.resolve(__dirname, './schema.sql'), 'utf-8');
+  // PostgreSQL：转换 SQLite 专有语法
+  if (pgPool) {
+    schema = schema.replace(/datetime\('now'\)/g, 'CURRENT_TIMESTAMP');
+  }
+  // 去掉注释
+  const cleaned = schema.replace(/--[^\n]*/g, '');
+  const statements = cleaned
+    .split(';')
+    .map((s) => s.trim())
+    .filter((s) => s.length > 0);
+
+  for (const stmt of statements) {
+    await exec(stmt);
+  }
+  await seedStaticData();
+}
+
+// 种子数据：成就、每日任务
+async function seedStaticData() {
+  const achievements = [
+    { code: 'first_win', name: '初战告捷', description: '赢得第一局', icon: '🏆', condition_type: 'wins', condition_value: 1 },
+    { code: 'ten_wins', name: '十连胜将', description: '累计赢得 10 局', icon: '🥇', condition_type: 'wins', condition_value: 10 },
+    { code: 'hundred_wins', name: '百胜之王', description: '累计赢得 100 局', icon: '👑', condition_type: 'wins', condition_value: 100 },
+    { code: 'blackjack', name: '天胡', description: '拿到一次 Blackjack', icon: '🃏', condition_type: 'blackjack', condition_value: 1 },
+    { code: 'games_50', name: '老玩家', description: '累计玩 50 局', icon: '🎲', condition_type: 'games', condition_value: 50 },
+    { code: 'rich', name: '腰缠万贯', description: '筹码达到 100000', icon: '💰', condition_type: 'chips', condition_value: 100000 },
+  ];
+  for (const a of achievements) {
+    const exist = await get('SELECT id FROM achievements WHERE code = ?', [a.code]);
+    if (!exist) {
+      await run(
+        'INSERT INTO achievements (id, code, name, description, icon, condition_type, condition_value) VALUES (?,?,?,?,?,?,?)',
+        [newId(), a.code, a.name, a.description, a.icon, a.condition_type, a.condition_value]
+      );
+    }
+  }
+
+  const tasks = [
+    { code: 'play_3', name: '每日三局', description: '今日完成 3 局游戏', reward: 100, condition_type: 'games', condition_value: 3 },
+    { code: 'win_1', name: '每日一胜', description: '今日赢得 1 局', reward: 200, condition_type: 'wins', condition_value: 1 },
+    { code: 'bj_1', name: '天胡达人', description: '今日拿到 1 次 Blackjack', reward: 300, condition_type: 'blackjack', condition_value: 1 },
+  ];
+  for (const t of tasks) {
+    const exist = await get('SELECT id FROM daily_tasks WHERE code = ?', [t.code]);
+    if (!exist) {
+      await run(
+        'INSERT INTO daily_tasks (id, code, name, description, reward, condition_type, condition_value) VALUES (?,?,?,?,?,?,?)',
+        [newId(), t.code, t.name, t.description, t.reward, t.condition_type, t.condition_value]
+      );
+    }
+  }
+}
+
+import { nanoid } from 'nanoid';
+
+export function newId(prefix = ''): string {
+  return prefix + nanoid(16);
+}
+
+export function genRoomCode(): string {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  return code;
+}

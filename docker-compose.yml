@@ -1,0 +1,44 @@
+version: '3.8'
+
+services:
+  server:
+    build: ./server
+    container_name: blackjack-server
+    environment:
+      - PORT=3001
+      - JWT_SECRET=${JWT_SECRET:-change-me-to-a-random-secret-string}
+      - DB_TYPE=${DB_TYPE:-sqlite}
+      - SQLITE_PATH=/data/blackjack.db
+      - DATABASE_URL=${DATABASE_URL:-}
+      - CLIENT_ORIGIN=${CLIENT_ORIGIN:-http://localhost:8080}
+      - ADMIN_EMAIL=${ADMIN_EMAIL:-admin@blackjack.com}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-admin123456}
+    volumes:
+      - ./data:/data
+    ports:
+      - '3001:3001'
+    restart: unless-stopped
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: blackjack-postgres
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-postgres}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:-postgres}
+      - POSTGRES_DB=${POSTGRES_DB:-blackjack}
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    restart: unless-stopped
+
+  client:
+    build: ./client
+    container_name: blackjack-client
+    ports:
+      - '8080:80'
+    depends_on:
+      - server
+    restart: unless-stopped
