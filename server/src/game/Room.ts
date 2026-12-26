@@ -101,8 +101,10 @@ export class Room {
       if (this.game && this.game.players.filter((p) => !p.isSpectator).length >= this.maxPlayers) {
         return { ok: false, reason: '房间已满' };
       }
-      if (this.status === 'playing' && this.game) {
-        // 游戏中加入：作为观战者，下一局可加入
+      // 用 phase 判断是否在对局中（status 会一直保持 playing，不可靠）
+      const inRound = this.game && this.game.phase !== 'idle';
+      if (inRound) {
+        // 对局中加入：作为观战者，下一局自动转玩家
         this.spectators.add(user.id);
         this.socketIds.set(user.id, socketId);
         return { ok: true };
