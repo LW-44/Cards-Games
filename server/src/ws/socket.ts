@@ -191,30 +191,32 @@ export function setupSocket(io: Server) {
 
     // ===== 游戏事件 =====
     // 统一开始游戏（21点=下注阶段，德州/斗地主=直接开始）
-    socket.on('game:startBetting', () => {
+    socket.on('game:startBetting', (payload, ack) => {
       const meta = socketMeta.get(socket.id);
-      if (!meta?.roomId) return;
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
       const room = roomManager.getRoom(meta.roomId);
-      if (!room) return;
-      if (room.hostId !== userId) return; // 仅房主可开始
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (room.hostId !== userId) return ack?.({ ok: false, error: '只有房主才能开始游戏' });
       if (room.gameType === 'texas' || room.gameType === 'doudizhu') {
         room.startGame();
       } else {
         room.startBetting();
       }
+      ack?.({ ok: true });
     });
 
-    socket.on('game:start', () => {
+    socket.on('game:start', (payload, ack) => {
       const meta = socketMeta.get(socket.id);
-      if (!meta?.roomId) return;
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
       const room = roomManager.getRoom(meta.roomId);
-      if (!room) return;
-      if (room.hostId !== userId) return;
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (room.hostId !== userId) return ack?.({ ok: false, error: '只有房主才能开始游戏' });
       if (room.gameType === 'texas' || room.gameType === 'doudizhu') {
         room.startGame();
       } else {
         room.startBetting();
       }
+      ack?.({ ok: true });
     });
 
     socket.on('game:bet', async (payload, ack) => {

@@ -22,7 +22,7 @@ interface GameStore {
   joinRoom: (payload: any) => Promise<{ ok: boolean; error?: string }>;
   followRoom: (userId: string) => Promise<{ ok: boolean; error?: string; roomId?: string }>;
   leaveRoom: () => void;
-  startBetting: () => void;
+  startBetting: () => Promise<{ ok: boolean; error?: string }>;
   startGame: () => void;
   bet: (amount: number) => Promise<{ ok: boolean; error?: string }>;
   action: (a: string, amount?: number) => Promise<{ ok: boolean; error?: string }>;
@@ -122,7 +122,11 @@ export const useGame = create<GameStore>((set, get) => ({
   },
 
   startBetting: () => {
-    get().socket?.emit('game:startBetting');
+    return new Promise<{ ok: boolean; error?: string }>((resolve) => {
+      get().socket?.emit('game:startBetting', {}, (res: any) => {
+        resolve({ ok: res?.ok, error: res?.error });
+      });
+    });
   },
 
   startGame: () => {

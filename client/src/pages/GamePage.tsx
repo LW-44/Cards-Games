@@ -196,14 +196,10 @@ export default function GamePage() {
 
           {/* 操作面板 */}
           <div className="mt-6 flex flex-col items-center gap-3">
-            {game?.phase === 'idle' && !isSpectator && (game as any)?.hostId === user?.id && (
-              <button onClick={startBetting} className="px-8 py-3 rounded-xl bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300 transition">
+            {game?.phase === 'idle' && !isSpectator && (
+              <button onClick={async () => { const r = await startBetting(); if (!r.ok) alert(r.error || '开始失败'); }} className="px-8 py-3 rounded-xl bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300 transition">
                 开始游戏
               </button>
-            )}
-
-            {game?.phase === 'idle' && !isSpectator && (game as any)?.hostId !== user?.id && (
-              <div className="text-white/60">等待房主开始游戏...</div>
             )}
 
             {game?.phase === 'idle' && isSpectator && (
