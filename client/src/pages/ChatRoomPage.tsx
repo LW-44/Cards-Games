@@ -13,6 +13,9 @@ interface Redpack {
   total: number; count: number; remaining: number; remaining_count: number;
   status: string; expired_at: string; created_at: string;
 }
+interface EmojiPack {
+  id: string; name: string; emojis: string[]; price: number; owned: boolean;
+}
 
 export default function ChatRoomPage() {
   const navigate = useNavigate();
@@ -42,6 +45,10 @@ export default function ChatRoomPage() {
   const [grantNickname, setGrantNickname] = useState('');
   const [grantAmount, setGrantAmount] = useState(1);
   const [showRedpackList, setShowRedpackList] = useState(false);
+  // 表情面板折叠/展开 + 表情包
+  const [showEmojiPanel, setShowEmojiPanel] = useState(false);
+  const [emojiPacks, setEmojiPacks] = useState<EmojiPack[]>([]);
+  const [activePackId, setActivePackId] = useState<string>('base'); // 'base' = 基础表情
 
   const listRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -65,9 +72,17 @@ export default function ChatRoomPage() {
   useEffect(() => {
     setIsAdmin(user?.role === 'admin');
     load();
+    loadEmojiPacks();
     const timer = setInterval(load, 3000);
     return () => clearInterval(timer);
   }, []);
+
+  const loadEmojiPacks = async () => {
+    try {
+      const data = await apiFetch('/chatroom/emoji-packs');
+      setEmojiPacks(data.packs);
+    } catch {}
+  };
 
   useEffect(() => {
     listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: 'smooth' });
@@ -99,6 +114,16 @@ export default function ChatRoomPage() {
     try {
       await apiFetch('/chatroom/messages', { method: 'POST', body: JSON.stringify({ type: 'emoji', content: emoji }) });
       load();
+    } catch (e: any) { setMsg(e.message); }
+  };
+
+  const buyEmojiPack = async (pack: EmojiPack) => {
+    if (!confirm(`确认用 ${pack.price} 筹码购买「${pack.name}」表情包吗？`)) return;
+    try {
+      await apiFetch(`/chatroom/emoji-packs/${pack.id}/buy`, { method: 'POST', body: '{}' });
+      setMsg(`✅ 已购买「${pack.name}」表情包`);
+      refresh();
+      loadEmojiPacks();
     } catch (e: any) { setMsg(e.message); }
   };
 
@@ -223,14 +248,54 @@ export default function ChatRoomPage() {
 
           {/* 表情 + 输入 */}
           <div className="border-t border-white/10 p-3">
-            <div className="flex flex-wrap gap-1 mb-2">
-              {emojis.map((e) => (
-                <button key={e} onClick={() => sendEmoji(e)} className="text-xl hover:bg-white/10 rounded px-1">{e}</button>
-              ))}
-              <button onClick={() => fileInputRef.current?.click()} className="text-xl hover:bg-white/10 rounded px-1">🖼️</button>
+            {/* 表情折叠面板（像微信：点开选表情，可收起） */}
+            {showEmojiPanel && (
+              <div className="mb-2 rounded-lg bg-black/40 border border-white/10 overflow-hidden">
+                {/* tab 栏 */}
+                <div className="flex items-center gap-1 px-2 py-1.5 overflow-x-auto no-scrollbar border-b border-white/10">
+                  <button onClick={() => setActivePackId('base')} className={`px-2 py-1 rounded text-xs whitespace-nowrap shrink-0 ${activePackId === 'base' ? 'bg-white/20' : 'bg-white/5'}`}>基础</button>
+                  {emojiPacks.map((p) => (
+                    <button key={p.id} onClick={() => setActivePackId(p.id)} className={`px-2 py-1 rounded text-xs whitespace-nowrap shrink-0 ${activePackId === p.id ? 'bg-white/20' : 'bg-white/5'}`}>
+                      {p.name}{p.owned ? '' : ' 🔒'}
+                    </button>
+                  ))}
+                </div>
+
+                {/* 表情网格 */}
+                <div className="p-2 max-h-48 overflow-y-auto">
+                  {activePackId === 'base' ? (
+                    <div className="grid grid-cols-6 sm:grid-cols-8 gap-1">
+                      {emojis.map((e) => (
+                        <button key={e} onClick={() => sendEmoji(e)} className="text-2xl hover:bg-white/10 rounded p-1">{e}</button>
+                      ))}
+                    </div>
+                  ) : (() => {
+                    const pack = emojiPacks.find((p) => p.id === activePackId);
+                    if (!pack) return null;
+                    return (
+                      <div>
+                        <div className="grid grid-cols-6 sm:grid-cols-8 gap-1">
+                          {pack.emojis.map((e) => (
+                            <button key={e} onClick={() => pack.owned && sendEmoji(e)} className={`text-2xl rounded p-1 ${pack.owned ? 'hover:bg-white/10' : 'opacity-40 grayscale cursor-not-allowed'}`}>{e}</button>
+                          ))}
+                        </div>
+                        {!pack.owned && (
+                          <button onClick={() => buyEmojiPack(pack)} className="mt-2 w-full py-2 rounded bg-amber-500 text-white text-sm font-bold">
+                            💰 {pack.price} 筹码购买「{pack.name}」
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })()}
+                </div>
+              </div>
+            )}
+
+            {/* 输入行：表情按钮 + 图片按钮 + 输入框 + 发送 */}
+            <div className="flex gap-2 items-center">
+              <button onClick={() => setShowEmojiPanel(!showEmojiPanel)} className={`px-2.5 py-2 rounded text-xl ${showEmojiPanel ? 'bg-white/20' : 'bg-white/5 hover:bg-white/10'}`} title="表情">😊</button>
+              <button onClick={() => fileInputRef.current?.click()} className="px-2 py-2 rounded text-xl bg-white/5 hover:bg-white/10" title="图片">🖼️</button>
               <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && sendImage(e.target.files[0])} />
-            </div>
-            <div className="flex gap-2">
               <input value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send()} placeholder={muted ? '你已被禁言' : '说点什么...'} disabled={muted} className="flex-1 px-3 py-2 rounded-lg bg-white/10 text-white placeholder-white/40 outline-none text-sm" />
               <button onClick={send} disabled={muted} className="px-4 py-2 rounded-lg bg-yellow-400 text-green-900 font-bold text-sm disabled:opacity-40">发送</button>
             </div>

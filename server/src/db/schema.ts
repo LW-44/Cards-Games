@@ -304,4 +304,23 @@ CREATE TABLE IF NOT EXISTS diamond_ledger (
   balance_after INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ===== 表情包 =====
+
+-- 表情包定义（9 个付费表情包，emoji 列表存 JSON）
+CREATE TABLE IF NOT EXISTS emoji_packs (
+  id            TEXT PRIMARY KEY,
+  name          TEXT NOT NULL,
+  emojis        TEXT NOT NULL DEFAULT '[]',          -- JSON 字符串数组
+  price         INTEGER NOT NULL DEFAULT 5000,       -- 筹码价格
+  sort_order    INTEGER NOT NULL DEFAULT 0
+);
+
+-- 用户已购表情包
+CREATE TABLE IF NOT EXISTS user_emoji_packs (
+  user_id       TEXT NOT NULL,
+  pack_id       TEXT NOT NULL,
+  purchased_at  TEXT NOT NULL DEFAULT (datetime('now')),
+  PRIMARY KEY (user_id, pack_id)
+);
 `;

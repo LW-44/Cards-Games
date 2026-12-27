@@ -360,4 +360,73 @@ router.get('/chatroom/ledger', adminRequired, async (req, res) => {
   res.json({ chipLedger, diamondLedger });
 });
 
+// ===== 表情包 =====
+
+// 9 个付费表情包（按用户提供的 9 张 emoji 面板截图划分）
+export const EMOJI_PACKS = [
+  { id: 'pack_classic', name: '经典笑脸', emojis: ['😀', '😁', '😂', '🤣', '😊', '😇', '🙂', '🙃', '😉', '😍', '🥰', '😘', '😋', '😛', '😜', '🤪', '😝', '🤑', '🤗', '🤭', '🤫', '🤔', '🤐', '😐', '😑', '😶', '😏', '😒'] },
+  { id: 'pack_happy', name: '开心俏皮', emojis: ['😄', '😆', '😅', '😂', '🤣', '😇', '😍', '🥰', '😘', '😝', '😜', '🤪', '🥳', '😻', '💕', '💖', '💘', '✨', '🎉', '🎊'] },
+  { id: 'pack_sad', name: '难过沮丧', emojis: ['😞', '😟', '😠', '😡', '🤬', '🤯', '😳', '🥵', '🥶', '😱', '😨', '😰', '😥', '😢', '😭', '😓', '😪', '😮‍💨', '😵', '😵‍💫', '🤕', '🤒', '💔', '😿'] },
+  { id: 'pack_shocked', name: '惊讶焦虑', emojis: ['😬', '😮', '😲', '😧', '😦', '😯', '🥺', '😢', '🤯', '😱', '😳', '🥵', '😰', '🤕', '😵', '😵‍💫', '😨', '😰', '🙀', '🤯'] },
+  { id: 'pack_weird', name: '搞怪状态', emojis: ['🤤', '😴', '😪', '😵', '🤢', '🤮', '🥴', '😷', '🤒', '🤕', '🥶', '🥵', '😮‍💨', '😵‍💫', '🥸', '🤡', '💩', '👺', '👹', '🤖'] },
+  { id: 'pack_fantasy', name: '奇幻角色', emojis: ['💩', '👻', '💀', '☠️', '👽', '👾', '🤖', '🎃', '😺', '😸', '😹', '😻', '😼', '😽', '🙀', '😿', '😾', '🙌', '👏', '🤝', '👍', '👊'] },
+  { id: 'pack_gesture', name: '手势动作', emojis: ['👊', '✌️', '🖐️', '✋', '🤙', '🤘', '🤞', '💪', '👋', '👆', '👇', '👈', '👉', '🫶', '🙏', '👏', '🤝', '👍', '👎', '✊'] },
+  { id: 'pack_body', name: '身体部位', emojis: ['🖕', '✍️', '🙏', '👣', '🦵', '🦶', '🦾', '👄', '👅', '👂', '🦻', '👃', '👁️', '🦷', '🧠', '🫁', '❤️', '💋', '🫀', '👀'] },
+  { id: 'pack_people', name: '人物头像', emojis: ['👶', '👧', '👦', '👩', '👨', '👵', '👴', '👱‍♀️', '👱‍♂️', '👰', '🤵', '🧔', '👩‍🦰', '👨‍🦱', '👩‍🦲', '👨‍🦳', '🧑‍🤝‍🧑', '👭', '👬', '👫'] },
+];
+
+// 初始化表情包种子数据（幂等）
+async function seedEmojiPacks() {
+  for (let i = 0; i < EMOJI_PACKS.length; i++) {
+    const p = EMOJI_PACKS[i];
+    const exist = await get('SELECT id FROM emoji_packs WHERE id = ?', [p.id]);
+    if (!exist) {
+      await run('INSERT INTO emoji_packs (id, name, emojis, price, sort_order) VALUES (?,?,?,?,?)',
+        [p.id, p.name, JSON.stringify(p.emojis), 5000, i]);
+    }
+  }
+}
+
+// 列出表情包（含用户已购状态）
+router.get('/chatroom/emoji-packs', async (req, res) => {
+  await seedEmojiPacks();
+  const packs = await all('SELECT id, name, emojis, price, sort_order FROM emoji_packs ORDER BY sort_order ASC');
+  const ownedRows = await all('SELECT pack_id FROM user_emoji_packs WHERE user_id = ?', [req.user!.id]);
+  const owned = new Set(ownedRows.map((r: any) => r.pack_id));
+  res.json({
+    packs: packs.map((p: any) => ({
+      id: p.id, name: p.name, emojis: JSON.parse(p.emojis), price: p.price,
+      owned: owned.has(p.id),
+    })),
+  });
+});
+
+// 购买表情包（扣 5000 筹码，事务）
+router.post('/chatroom/emoji-packs/:packId/buy', async (req, res) => {
+  const { muted } = await isMuted(req.user!.id, req.user!.role);
+  if (muted) return res.status(403).json({ error: '你已被禁言，不能购买表情包' });
+  const pack = await get<any>('SELECT * FROM emoji_packs WHERE id = ?', [req.params.packId]);
+  if (!pack) return res.status(404).json({ error: '表情包不存在' });
+  const owned = await get('SELECT user_id FROM user_emoji_packs WHERE user_id = ? AND pack_id = ?', [req.user!.id, pack.id]);
+  if (owned) return res.status(400).json({ error: '你已经拥有这个表情包' });
+  try {
+    await transaction(async () => {
+      const user = await get<any>('SELECT chips FROM users WHERE id = ?', [req.user!.id]);
+      if (user.chips < pack.price) {
+        const err: any = new Error('筹码不足'); err.code = 'INSUFFICIENT'; throw err;
+      }
+      const upd = await run('UPDATE users SET chips = chips - ? WHERE id = ? AND chips >= ?', [pack.price, req.user!.id, pack.price]);
+      if (!upd || upd.changes === 0) { const err: any = new Error('筹码不足'); err.code = 'INSUFFICIENT'; throw err; }
+      await run('INSERT INTO user_emoji_packs (user_id, pack_id) VALUES (?,?)', [req.user!.id, pack.id]);
+      const after = await get<any>('SELECT chips FROM users WHERE id = ?', [req.user!.id]);
+      await run('INSERT INTO chip_ledger (id, user_id, change, reason, target_id, balance_after) VALUES (?,?,?,?,?,?)',
+        [newId('cl_'), req.user!.id, -pack.price, 'emoji_pack', pack.id, after.chips]);
+    });
+    res.json({ ok: true, packId: pack.id, price: pack.price });
+  } catch (e: any) {
+    if (e.code === 'INSUFFICIENT') return res.status(400).json({ error: `筹码不足，购买需 ${pack.price} 筹码` });
+    res.status(500).json({ error: '购买失败' });
+  }
+});
+
 export default router;
