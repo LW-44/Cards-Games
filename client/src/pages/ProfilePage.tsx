@@ -18,13 +18,41 @@ export default function ProfilePage() {
   const [achievements, setAchievements] = useState<any[]>([]);
   const [tasks, setTasks] = useState<any[]>([]);
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [tab, setTab] = useState<'profile' | 'history' | 'achievements' | 'tasks' | 'rank'>('profile');
+  const [tab, setTab] = useState<'profile' | 'history' | 'achievements' | 'tasks' | 'rank' | 'invite'>('profile');
   const [msg, setMsg] = useState('');
+  const [autoReject, setAutoReject] = useState(false);
+  const [blocks, setBlocks] = useState<any[]>([]);
 
   useEffect(() => {
     refresh();
     loadAll();
+    loadInviteSettings();
   }, []);
+
+  const loadInviteSettings = async () => {
+    try {
+      const [s, b] = await Promise.all([
+        apiFetch('/invite/settings'),
+        apiFetch('/invite/blocks'),
+      ]);
+      setAutoReject(s.autoReject);
+      setBlocks(b.blocks);
+    } catch {}
+  };
+
+  const toggleAutoReject = async () => {
+    try {
+      await apiFetch('/invite/settings', { method: 'POST', body: JSON.stringify({ autoReject: !autoReject }) });
+      setAutoReject(!autoReject);
+    } catch (e: any) { setMsg(e.message); }
+  };
+
+  const unblock = async (userId: string) => {
+    try {
+      await apiFetch(`/invite/blocks/${userId}`, { method: 'DELETE' });
+      loadInviteSettings();
+    } catch (e: any) { setMsg(e.message); }
+  };
 
   const loadAll = async () => {
     try {
@@ -112,6 +140,7 @@ export default function ProfilePage() {
             { key: 'achievements', label: '🏆 成就' },
             { key: 'tasks', label: '📋 每日任务' },
             { key: 'rank', label: '🏅 排行榜' },
+            { key: 'invite', label: '📨 邀请设置' },
           ].map((t) => (
             <button key={t.key} onClick={() => setTab(t.key as any)} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === t.key ? 'bg-yellow-400 text-green-900' : 'bg-white/10 hover:bg-white/20'}`}>
               {t.label}
@@ -217,6 +246,38 @@ export default function ProfilePage() {
                 <span className="text-yellow-300 font-semibold">{u.chips.toLocaleString()}</span>
               </div>
             ))}
+          </div>
+        )}
+
+        {tab === 'invite' && (
+          <div className="space-y-6 max-w-md">
+            <div className="bg-black/30 rounded-2xl p-6">
+              <div className="font-bold mb-2">自动拒绝邀请</div>
+              <div className="flex items-center justify-between">
+                <span className="text-white/70 text-sm">开启后，自动拒绝所有人发来的房间邀请</span>
+                <button onClick={toggleAutoReject} className={`w-12 h-6 rounded-full transition ${autoReject ? 'bg-yellow-400' : 'bg-white/20'}`}>
+                  <div className={`w-5 h-5 rounded-full bg-white transition ${autoReject ? 'translate-x-6' : 'translate-x-1'}`} />
+                </button>
+              </div>
+              <div className="text-xs mt-2 text-white/50">{autoReject ? '✅ 已开启自动拒绝' : '❌ 正常接收邀请'}</div>
+            </div>
+
+            <div className="bg-black/30 rounded-2xl p-6">
+              <div className="font-bold mb-3">屏蔽列表</div>
+              {blocks.length === 0 ? (
+                <div className="text-white/40 text-sm">暂无屏蔽的用户</div>
+              ) : (
+                <div className="space-y-2">
+                  {blocks.map((b) => (
+                    <div key={b.friend_id} className="flex items-center gap-3 py-2 border-b border-white/10">
+                      <span>{b.avatar || '🙂'}</span>
+                      <span className="flex-1">{b.nickname}</span>
+                      <button onClick={() => unblock(b.friend_id)} className="px-3 py-1 rounded bg-white/10 text-xs hover:bg-white/20">解除屏蔽</button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
       </div>

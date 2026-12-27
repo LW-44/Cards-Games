@@ -6,6 +6,7 @@ import { roomManager } from '../game/RoomManager.js';
 import { filterChat } from '../middleware/filter.js';
 import { validateBet, validateChat } from '../middleware/validate.js';
 import { PlayerAction } from '../game/types.js';
+import { createInvite, acceptInvite, rejectInvite } from '../routes/invite.js';
 
 // 每个 socket 关联的用户信息
 interface SocketMeta {
@@ -20,10 +21,14 @@ const socketMeta = new Map<string, SocketMeta>();
 // 全局在线用户列表：userId -> { userId, nickname, avatar, roomId }（用于大厅显示在线昵称 + 跟房）
 const onlineUsers = new Map<string, { userId: string; nickname: string; avatar: string; roomId?: string }>();
 
+// 用户 -> socketId 集合（用于向指定用户的所有连接推送，如邀请超时通知）
+const userSockets = new Map<string, Set<string>>();
+
 function broadcastOnline(io: Server) {
   const list = [...onlineUsers.values()];
   (globalThis as any).__onlineCount = onlineUsers.size;
   (globalThis as any).__onlineUsers = list;
+  (globalThis as any).__onlineUsersMap = onlineUsers; // Map 形式（供邀请等逻辑按 userId 快速查找）
   io.to('lobby').emit('lobby:online', list);
 }
 
@@ -57,6 +62,10 @@ export function setupSocket(io: Server) {
     const userId = (socket as any).userId as string;
     socketMeta.set(socket.id, { userId });
     socket.join('lobby');
+    // 维护 userId -> socketId 集合
+    if (!userSockets.has(userId)) userSockets.set(userId, new Set());
+    userSockets.get(userId)!.add(socket.id);
+    (globalThis as any).__userSockets = userSockets;
 
     // 查昵称并加入在线列表
     try {
@@ -87,6 +96,14 @@ export function setupSocket(io: Server) {
         socket.to('canvas-room').emit('canvas:cursor:clear', { userId: meta.userId });
       }
       if (meta?.userId) onlineUsers.delete(meta.userId);
+      // 清理 userId -> socketId 集合
+      if (meta?.userId) {
+        const set = userSockets.get(meta.userId);
+        if (set) {
+          set.delete(socket.id);
+          if (set.size === 0) userSockets.delete(meta.userId);
+        }
+      }
       broadcastOnline(io);
       socketMeta.delete(socket.id);
     });
@@ -458,6 +475,70 @@ export function setupSocket(io: Server) {
       if (user?.role !== 'admin') return ack?.({ ok: false, error: '需要管理员权限' });
       const res = room.adminTerminate(userId, payload?.action || 'terminate');
       ack?.(res);
+    });
+
+    // ===== 房间邀请 =====
+    // 发起邀请（邀请者必须在房间内）
+    socket.on('invite:send', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '你不在房间内，无法邀请' });
+      const user = await get<any>('SELECT * FROM users WHERE id = ?', [userId]);
+      const result = await createInvite(user, payload?.inviteeId, meta.roomId);
+      if (!result.ok) return ack?.({ ok: false, error: result.reason });
+      // 实时推送给被邀请者
+      const targetSockets = userSockets.get(payload?.inviteeId);
+      if (targetSockets) {
+        for (const sid of targetSockets) {
+          io.to(sid).emit('invite:new', { invite: result.invite });
+        }
+      }
+      ack?.({ ok: true, invite: result.invite });
+    });
+
+    // 接受邀请
+    socket.on('invite:accept', async (payload, ack) => {
+      const result = await acceptInvite(userId, payload?.inviteId);
+      if (!result.ok) return ack?.({ ok: false, error: result.reason });
+      // 通知邀请者
+      if (result.inviterId) {
+        const inviterSockets = userSockets.get(result.inviterId);
+        if (inviterSockets) {
+          for (const sid of inviterSockets) {
+            io.to(sid).emit('invite:accepted', { inviteId: payload?.inviteId, inviteeId: userId });
+          }
+        }
+      }
+      ack?.({ ok: true, roomId: result.roomId });
+    });
+
+    // 拒绝邀请
+    socket.on('invite:reject', async (payload, ack) => {
+      const result = await rejectInvite(userId, payload?.inviteId, 'rejected');
+      if (!result.ok) return ack?.({ ok: false, error: result.reason });
+      if (result.inviterId) {
+        const inviterSockets = userSockets.get(result.inviterId);
+        if (inviterSockets) {
+          for (const sid of inviterSockets) {
+            io.to(sid).emit('invite:rejected', { inviteId: payload?.inviteId, inviteeId: userId });
+          }
+        }
+      }
+      ack?.({ ok: true });
+    });
+
+    // 屏蔽邀请者（拒绝 + 永久屏蔽）
+    socket.on('invite:block', async (payload, ack) => {
+      const result = await rejectInvite(userId, payload?.inviteId, 'blocked', true);
+      if (!result.ok) return ack?.({ ok: false, error: result.reason });
+      if (result.inviterId) {
+        const inviterSockets = userSockets.get(result.inviterId);
+        if (inviterSockets) {
+          for (const sid of inviterSockets) {
+            io.to(sid).emit('invite:blocked', { inviteId: payload?.inviteId, inviteeId: userId });
+          }
+        }
+      }
+      ack?.({ ok: true });
     });
   });
 }

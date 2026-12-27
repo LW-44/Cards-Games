@@ -8,6 +8,7 @@ import TexasTable from './TexasTable';
 import DoudizhuTable from './DoudizhuTable';
 import { handValue, isBlackjack, resultText, resultColor } from '../lib/game';
 import { playDeal, playWin, playLose, playBust, playClick, playTurn } from '../lib/sound';
+import { getSocket } from '../lib/socket';
 
 const QUICK_PHRASES = ['你好', '加油', '好牌', '再来一局', '👍', '😂', '😎', '🤝'];
 const CHIP_OPTIONS = [10, 50, 100, 200, 500, 1000];
@@ -92,7 +93,7 @@ export default function GamePage() {
   if (gameType === 'texas') {
     return (
       <div className="felt-bg min-h-screen flex flex-col">
-        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} />
+        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} currentUserId={user?.id} currentRoomId={roomId} />
         <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
           <TexasTable game={game} me={me} />
           <ChatSidebar chatRef={chatRef} systemMessages={systemMessages} chat={chat} chatInput={chatInput} setChatInput={setChatInput} onSend={handleSendChat} />
@@ -103,7 +104,7 @@ export default function GamePage() {
   if (gameType === 'doudizhu') {
     return (
       <div className="felt-bg min-h-screen flex flex-col">
-        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} />
+        <GameHeader roomName={roomName} roomCode={roomCode} connected={connected} chips={user?.chips} onLeave={handleLeave} onlineUsers={onlineUsers} onlineCount={onlineCount} currentUserId={user?.id} currentRoomId={roomId} />
         <div className="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto">
           <DoudizhuTable game={game} me={me} />
           <ChatSidebar chatRef={chatRef} systemMessages={systemMessages} chat={chat} chatInput={chatInput} setChatInput={setChatInput} onSend={handleSendChat} />
@@ -347,8 +348,19 @@ function PlayerSeat({ player, isMe, isCurrent, dealerHidden }: { player: PublicP
 }
 
 // 通用顶栏（21点/德州/斗地主共用）
-function GameHeader({ roomName, roomCode, connected, chips, onLeave, onlineUsers, onlineCount }: { roomName: string | null; roomCode: string | null; connected: boolean; chips?: number; onLeave: () => void; onlineUsers?: any[]; onlineCount?: number }) {
+function GameHeader({ roomName, roomCode, connected, chips, onLeave, onlineUsers, onlineCount, currentUserId, currentRoomId }: { roomName: string | null; roomCode: string | null; connected: boolean; chips?: number; onLeave: () => void; onlineUsers?: any[]; onlineCount?: number; currentUserId?: string; currentRoomId?: string | null }) {
   const [showOnline, setShowOnline] = useState(false);
+  const [inviteMsg, setInviteMsg] = useState('');
+  const socket = getSocket();
+
+  const sendInvite = (targetId: string) => {
+    socket.emit('invite:send', { inviteeId: targetId }, (res: any) => {
+      if (res?.ok) setInviteMsg('✅ 邀请已发送');
+      else setInviteMsg(res?.error || '邀请失败');
+      setTimeout(() => setInviteMsg(''), 3000);
+    });
+  };
+
   return (
     <>
       <header className="bg-black/30 backdrop-blur sticky top-0 z-10">
@@ -373,11 +385,25 @@ function GameHeader({ roomName, roomCode, connected, chips, onLeave, onlineUsers
         <div className="bg-black/40 backdrop-blur border-b border-white/10">
           <div className="max-w-7xl mx-auto px-3 py-2">
             <div className="text-white/60 text-xs mb-1">在线玩家（{onlineCount}）</div>
+            {inviteMsg && <div className="text-yellow-300 text-xs mb-1">{inviteMsg}</div>}
             {onlineUsers && onlineUsers.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
-                {onlineUsers.map((u, i) => (
-                  <span key={i} className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm">{u.avatar || '🙂'} {u.nickname}</span>
-                ))}
+                {onlineUsers.map((u, i) => {
+                  const isSelf = u.userId === currentUserId;
+                  const inRoom = !!u.roomId;
+                  return (
+                    <span key={i} className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm flex items-center gap-1.5">
+                      <span>{u.avatar || '🙂'} {u.nickname}</span>
+                      {isSelf ? (
+                        <span className="text-white/40 text-xs">（我）</span>
+                      ) : inRoom ? (
+                        <span className="text-orange-300 text-xs">在房间中</span>
+                      ) : (
+                        <button onClick={() => sendInvite(u.userId)} className="text-xs px-1.5 py-0.5 rounded bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300">邀请</button>
+                      )}
+                    </span>
+                  );
+                })}
               </div>
             ) : (
               <div className="text-white/40 text-sm">暂无在线玩家</div>

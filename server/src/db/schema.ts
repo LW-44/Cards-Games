@@ -364,4 +364,34 @@ CREATE TABLE IF NOT EXISTS community_announcements (
   updated_by    TEXT DEFAULT '',
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ===== 房间邀请 =====
+
+-- 邀请记录（状态机：pending→accepted/rejected/timeout/blocked/auto_rejected）
+CREATE TABLE IF NOT EXISTS room_invites (
+  id            TEXT PRIMARY KEY,
+  inviter_id    TEXT NOT NULL,
+  invitee_id    TEXT NOT NULL,
+  room_id       TEXT NOT NULL,
+  room_name     TEXT NOT NULL DEFAULT '',
+  status        TEXT NOT NULL DEFAULT 'pending',
+  expires_at    INTEGER NOT NULL,                     -- 过期时间戳（毫秒）
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 用户邀请设置（自动拒绝开关）
+CREATE TABLE IF NOT EXISTS user_invite_settings (
+  user_id       TEXT PRIMARY KEY,
+  auto_reject   INTEGER NOT NULL DEFAULT 0            -- 1=自动拒绝所有邀请
+);
+
+-- 邀请日志（审计：邀请者/被邀请者/房间/时间/结果）
+CREATE TABLE IF NOT EXISTS invite_logs (
+  id            TEXT PRIMARY KEY,
+  inviter_id    TEXT NOT NULL,
+  invitee_id    TEXT NOT NULL,
+  room_id       TEXT NOT NULL,
+  result        TEXT NOT NULL DEFAULT '',             -- sent/accepted/rejected/timeout/blocked/auto_rejected
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;

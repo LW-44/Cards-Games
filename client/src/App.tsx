@@ -12,6 +12,7 @@ import CanvasPage from './pages/CanvasPage';
 import ChatRoomPage from './pages/ChatRoomPage';
 import BoardGamePage from './pages/BoardGamePage';
 import CommunityNotice from './components/CommunityNotice';
+import InviteSystem from './components/InviteSystem';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const user = useAuth((s) => s.user);
@@ -32,6 +33,7 @@ export default function App() {
   return (
     <BrowserRouter>
       {user && <CommunityNotice />}
+      {user && <InviteSystem />}
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<Protected><LobbyPage /></Protected>} />

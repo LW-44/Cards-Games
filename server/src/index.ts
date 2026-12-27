@@ -14,6 +14,7 @@ import adminRouter from './routes/admin.js';
 import canvasRouter from './routes/canvas.js';
 import chatroomRouter, { sweepExpiredRedpacks } from './routes/chatroom.js';
 import communityRouter from './routes/community.js';
+import inviteRouter, { sweepExpiredInvites } from './routes/invite.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -50,6 +51,7 @@ async function main() {
   app.use('/api', canvasRouter);
   app.use('/api', chatroomRouter);
   app.use('/api', communityRouter);
+  app.use('/api', inviteRouter);
 
   // 静态托管前端构建产物（生产部署时启用）
   const clientDist = path.resolve(__dirname, '../../client/dist');
@@ -82,6 +84,9 @@ async function main() {
 
   // 定时扫描过期红包并退回（每 60 秒）
   setInterval(() => { sweepExpiredRedpacks().catch((e) => console.error('红包过期扫描失败:', e)); }, 60 * 1000);
+
+  // 定时扫描过期邀请（每 5 秒，保证 30 秒邀请能及时超时）
+  setInterval(() => { sweepExpiredInvites().catch((e) => console.error('邀请过期扫描失败:', e)); }, 5 * 1000);
 
   server.listen(config.port, '0.0.0.0', () => {
     console.log('🐺 狼王的服务器已启动');
