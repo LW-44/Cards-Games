@@ -88,3 +88,11 @@ export function adminRequired(req: Request, res: Response, next: NextFunction) {
   }
   next();
 }
+
+// 游客拦截：禁止游客使用某些功能（聊天房、画板等）
+export function guestBlocked(req: Request, res: Response, next: NextFunction) {
+  if (req.user?.isGuest) {
+    return res.status(403).json({ error: '游客请先注册/登录后再使用此功能' });
+  }
+  next();
+}

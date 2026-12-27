@@ -13,6 +13,7 @@ import roomsRouter from './routes/rooms.js';
 import adminRouter from './routes/admin.js';
 import canvasRouter from './routes/canvas.js';
 import chatroomRouter, { sweepExpiredRedpacks } from './routes/chatroom.js';
+import communityRouter from './routes/community.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -48,6 +49,7 @@ async function main() {
   app.use('/api/admin', adminRouter);
   app.use('/api', canvasRouter);
   app.use('/api', chatroomRouter);
+  app.use('/api', communityRouter);
 
   // 静态托管前端构建产物（生产部署时启用）
   const clientDist = path.resolve(__dirname, '../../client/dist');

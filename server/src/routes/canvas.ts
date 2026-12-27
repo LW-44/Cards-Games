@@ -1,10 +1,11 @@
 // 共创画板路由：笔迹/文字/贴图/图层/封禁 + 贴图扣费事务 + 作者隔离校验
 import { Router } from 'express';
-import { authWithUser, adminRequired } from '../middleware/auth.js';
+import { authWithUser, adminRequired, guestBlocked } from '../middleware/auth.js';
 import { get, all, run, newId, transaction } from '../db/db.js';
 
 const router = Router();
 router.use(authWithUser);
+router.use('/canvas', guestBlocked);
 
 const STICKER_COST = 500; // 贴图消耗筹码
 

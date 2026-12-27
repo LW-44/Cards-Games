@@ -354,4 +354,14 @@ CREATE TABLE IF NOT EXISTS board_game_records (
   started_at    TEXT NOT NULL DEFAULT (datetime('now')),
   ended_at      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ===== 社区公告 =====
+
+-- 社区公告（两行：system_update 系统更新 + admin_notice 管理员公告）
+CREATE TABLE IF NOT EXISTS community_announcements (
+  id            TEXT PRIMARY KEY,                     -- 'system_update' | 'admin_notice'
+  content       TEXT NOT NULL DEFAULT '',
+  updated_by    TEXT DEFAULT '',
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;

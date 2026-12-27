@@ -244,10 +244,10 @@ export default function LobbyPage() {
           <button onClick={() => setShowJoin(true)} className="px-6 py-3 rounded-xl bg-white/10 text-white font-bold hover:bg-white/20 transition">
             🔑 输入房间码加入
           </button>
-          <button onClick={() => navigate('/canvas')} className="px-6 py-3 rounded-xl bg-cyan-500 text-white font-bold hover:bg-cyan-400 transition shadow-lg">
+          <button onClick={() => { if (user?.isGuest) { setError('游客请先注册/登录后再使用画板'); return; } navigate('/canvas'); }} className="px-6 py-3 rounded-xl bg-cyan-500 text-white font-bold hover:bg-cyan-400 transition shadow-lg">
             🎨 共创画板
           </button>
-          <button onClick={() => navigate('/chatroom')} className="px-6 py-3 rounded-xl bg-pink-500 text-white font-bold hover:bg-pink-400 transition shadow-lg">
+          <button onClick={() => { if (user?.isGuest) { setError('游客请先注册/登录后再使用聊天房'); return; } navigate('/chatroom'); }} className="px-6 py-3 rounded-xl bg-pink-500 text-white font-bold hover:bg-pink-400 transition shadow-lg">
             💬 聊天房
           </button>
           {user?.role === 'admin' && (

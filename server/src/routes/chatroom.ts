@@ -1,12 +1,13 @@
 // 聊天房路由：消息/禁言/置顶/红包/钻石兑换
 // 复用原有本地筹码账本（users.chips）+ 新增钻石（users.diamonds）
 import { Router } from 'express';
-import { authWithUser, adminRequired } from '../middleware/auth.js';
+import { authWithUser, adminRequired, guestBlocked } from '../middleware/auth.js';
 import { get, all, run, newId, transaction } from '../db/db.js';
 import { config } from '../config/index.js';
 
 const router = Router();
 router.use(authWithUser);
+router.use('/chatroom', guestBlocked);
 
 const DIAMOND_CHIPS = 5000; // 1 钻石 = 5000 筹码
 const REDPACK_EXPIRE_MS = 24 * 60 * 60 * 1000; // 红包 24 小时过期
