@@ -82,7 +82,7 @@ async function main() {
   setInterval(() => { sweepExpiredRedpacks().catch((e) => console.error('红包过期扫描失败:', e)); }, 60 * 1000);
 
   server.listen(config.port, '0.0.0.0', () => {
-    console.log('🃏 21 点服务端已启动');
+    console.log('🐺 狼王的服务器已启动');
     console.log(`   HTTP:  http://0.0.0.0:${config.port}`);
     console.log(`   WS:    ws://0.0.0.0:${config.port}`);
     console.log(`   DB:    ${config.dbType}`);

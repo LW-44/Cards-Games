@@ -48,8 +48,8 @@ export default function LoginPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-6xl mb-2">🃏</div>
-          <h1 className="text-3xl font-bold">多人联机 21 点</h1>
-          <p className="text-white/60 mt-1">Blackjack Multiplayer</p>
+          <h1 className="text-3xl font-bold">狼王的服务器</h1>
+          <p className="text-white/60 mt-1">狼王的棋牌乐园</p>
         </div>
 
         <div className="bg-black/30 backdrop-blur rounded-2xl p-6 shadow-xl">

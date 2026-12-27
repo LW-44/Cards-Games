@@ -186,7 +186,7 @@ export default function LobbyPage() {
         <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="text-2xl">🃏</span>
-            <span className="font-bold text-lg hidden sm:block">21 点</span>
+            <span className="font-bold text-lg hidden sm:block">狼王的服务器</span>
           </div>
           <div className="flex items-center gap-3">
             <span className="text-yellow-300 font-semibold">💰 {user?.chips.toLocaleString()}</span>
