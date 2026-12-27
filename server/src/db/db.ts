@@ -48,6 +48,8 @@ function pgQuery(sql: string) {
   let converted = sql.replace(/\?/g, () => `$${++i}`);
   // SQLite datetime('now') → PostgreSQL CURRENT_TIMESTAMP
   converted = converted.replace(/datetime\('now'\)/g, 'CURRENT_TIMESTAMP');
+  // SQLite upsert 关键字 excluded → PostgreSQL EXCLUDED（大小写敏感）
+  converted = converted.replace(/\bexcluded\./g, 'EXCLUDED.');
   return converted;
 }
 
@@ -175,12 +177,24 @@ async function migrateColumns() {
 
 async function addColumnIfMissing(table: string, column: string, definition: string) {
   try {
-    const cols = await all<any>(`PRAGMA table_info(${table})`);
-    if (!cols.some((c) => c.name === column)) {
+    let exists = false;
+    if (pgPool) {
+      // PostgreSQL：查 information_schema 判断列是否存在
+      const rows = await all<any>(
+        `SELECT column_name FROM information_schema.columns WHERE table_name = $1 AND column_name = $2`,
+        [table, column]
+      );
+      exists = rows.length > 0;
+    } else {
+      const cols = await all<any>(`PRAGMA table_info(${table})`);
+      exists = cols.some((c) => c.name === column);
+    }
+    if (!exists) {
       await exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
     }
-  } catch {
-    // PostgreSQL 等不支持的场景忽略（表已重建或字段已存在）
+  } catch (e) {
+    // 列已存在或其它异常时忽略（避免启动失败）
+    console.warn(`[migrate] addColumnIfMissing ${table}.${column} 失败:`, (e as any)?.message);
   }
 }
 
