@@ -237,6 +237,7 @@ export function publicUser(u: any) {
     avatar: u.avatar,
     role: u.role,
     chips: u.chips,
+    diamonds: u.diamonds || 0,
     isGuest: !!u.is_guest,
     totalGames: u.total_games,
     totalWins: u.total_wins,

@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar        TEXT DEFAULT '',
   role          TEXT NOT NULL DEFAULT 'user',
   chips         INTEGER NOT NULL DEFAULT 1000,
+  diamonds      INTEGER NOT NULL DEFAULT 0,          -- 钻石（管理员发放，1钻石=5000筹码）
   total_games   INTEGER NOT NULL DEFAULT 0,
   total_wins    INTEGER NOT NULL DEFAULT 0,
   total_losses  INTEGER NOT NULL DEFAULT 0,
@@ -230,7 +231,75 @@ CREATE TABLE IF NOT EXISTS chip_ledger (
   id            TEXT PRIMARY KEY,
   user_id       TEXT NOT NULL,
   change        INTEGER NOT NULL,                    -- 正为入账，负为出账
-  reason        TEXT NOT NULL DEFAULT '',            -- sticker | recharge | relief | admin_adjust
+  reason        TEXT NOT NULL DEFAULT '',            -- sticker | recharge | relief | admin_adjust | redpack_* | diamond_exchange
+  target_id     TEXT DEFAULT '',
+  balance_after INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ===== 聊天房 =====
+
+-- 聊天房消息（含图片/表情，图片存本地文件路径）
+CREATE TABLE IF NOT EXISTS chat_room_messages (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  nickname      TEXT NOT NULL,
+  avatar        TEXT DEFAULT '',
+  type          TEXT NOT NULL DEFAULT 'text',        -- text | image | emoji | system
+  content       TEXT NOT NULL DEFAULT '',
+  image_path    TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 禁言状态（until 为 0 表示永久禁言；否则为到期毫秒时间戳）
+CREATE TABLE IF NOT EXISTS chat_mutes (
+  user_id       TEXT PRIMARY KEY,
+  until         INTEGER NOT NULL DEFAULT 0,          -- 0 = 永久
+  reason        TEXT DEFAULT '',
+  by_admin      TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 置顶信息（单条，可替换）
+CREATE TABLE IF NOT EXISTS chat_pins (
+  id            TEXT PRIMARY KEY,
+  msg_id        TEXT DEFAULT '',
+  content       TEXT NOT NULL DEFAULT '',
+  by_admin      TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 红包
+CREATE TABLE IF NOT EXISTS chat_redpacks (
+  id            TEXT PRIMARY KEY,
+  sender_id     TEXT NOT NULL,
+  kind          TEXT NOT NULL DEFAULT 'equal',       -- equal | lucky
+  asset         TEXT NOT NULL DEFAULT 'chips',       -- chips | diamonds
+  total         INTEGER NOT NULL,
+  count         INTEGER NOT NULL,
+  remaining     INTEGER NOT NULL,                    -- 剩余金额
+  remaining_count INTEGER NOT NULL,                  -- 剩余可领个数
+  status        TEXT NOT NULL DEFAULT 'active',      -- active | finished | expired
+  expired_at    TEXT NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 红包领取明细（UNIQUE(pack_id,user_id) 防重复领）
+CREATE TABLE IF NOT EXISTS chat_redpack_grabs (
+  id            TEXT PRIMARY KEY,
+  pack_id       TEXT NOT NULL,
+  user_id       TEXT NOT NULL,
+  amount        INTEGER NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(pack_id, user_id)
+);
+
+-- 钻石流水
+CREATE TABLE IF NOT EXISTS diamond_ledger (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  change        INTEGER NOT NULL,                    -- 正为入账，负为出账
+  reason        TEXT NOT NULL DEFAULT '',            -- admin_grant | exchange | redpack_*
   target_id     TEXT DEFAULT '',
   balance_after INTEGER NOT NULL DEFAULT 0,
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))

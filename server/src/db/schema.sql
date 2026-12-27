@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS users (
   avatar        TEXT DEFAULT '',
   role          TEXT NOT NULL DEFAULT 'user',        -- user | admin
   chips         INTEGER NOT NULL DEFAULT 1000,
+  diamonds      INTEGER NOT NULL DEFAULT 0,          -- 钻石（管理员发放，1钻石=5000筹码）
   total_games   INTEGER NOT NULL DEFAULT 0,
   total_wins    INTEGER NOT NULL DEFAULT 0,
   total_losses  INTEGER NOT NULL DEFAULT 0,
@@ -240,6 +241,68 @@ CREATE TABLE IF NOT EXISTS canvas_ban (
 
 -- 筹码流水
 CREATE TABLE IF NOT EXISTS chip_ledger (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  change        INTEGER NOT NULL,
+  reason        TEXT NOT NULL DEFAULT '',
+  target_id     TEXT DEFAULT '',
+  balance_after INTEGER NOT NULL DEFAULT 0,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ===== 聊天房 =====
+
+CREATE TABLE IF NOT EXISTS chat_room_messages (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  nickname      TEXT NOT NULL,
+  avatar        TEXT DEFAULT '',
+  type          TEXT NOT NULL DEFAULT 'text',
+  content       TEXT NOT NULL DEFAULT '',
+  image_path    TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS chat_mutes (
+  user_id       TEXT PRIMARY KEY,
+  until         INTEGER NOT NULL DEFAULT 0,
+  reason        TEXT DEFAULT '',
+  by_admin      TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS chat_pins (
+  id            TEXT PRIMARY KEY,
+  msg_id        TEXT DEFAULT '',
+  content       TEXT NOT NULL DEFAULT '',
+  by_admin      TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS chat_redpacks (
+  id            TEXT PRIMARY KEY,
+  sender_id     TEXT NOT NULL,
+  kind          TEXT NOT NULL DEFAULT 'equal',
+  asset         TEXT NOT NULL DEFAULT 'chips',
+  total         INTEGER NOT NULL,
+  count         INTEGER NOT NULL,
+  remaining     INTEGER NOT NULL,
+  remaining_count INTEGER NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'active',
+  expired_at    TEXT NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS chat_redpack_grabs (
+  id            TEXT PRIMARY KEY,
+  pack_id       TEXT NOT NULL,
+  user_id       TEXT NOT NULL,
+  amount        INTEGER NOT NULL,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(pack_id, user_id)
+);
+
+CREATE TABLE IF NOT EXISTS diamond_ledger (
   id            TEXT PRIMARY KEY,
   user_id       TEXT NOT NULL,
   change        INTEGER NOT NULL,

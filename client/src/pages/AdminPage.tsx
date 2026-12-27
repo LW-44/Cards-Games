@@ -64,6 +64,19 @@ export default function AdminPage() {
     loadUsers();
   };
 
+  const handleMute = async (id: string, nickname: string) => {
+    const minutes = prompt(`禁言「${nickname}」多少分钟？（0 = 永久禁言）`, '60');
+    if (minutes === null) return;
+    const reason = prompt('禁言原因：') || '';
+    await apiFetch(`/chatroom/mutes/${id}`, { method: 'POST', body: JSON.stringify({ durationMinutes: Number(minutes), reason }) });
+    alert(`已禁言「${nickname}」`);
+  };
+
+  const handleUnmute = async (id: string) => {
+    await apiFetch(`/chatroom/mutes/${id}`, { method: 'DELETE', body: '{}' });
+    alert('已解禁');
+  };
+
   const handleCloseRoom = async (id: string) => {
     await apiFetch(`/admin/rooms/${id}/close`, { method: 'POST', body: '{}' });
     loadRooms();
@@ -157,9 +170,11 @@ export default function AdminPage() {
                       <td className="p-3 text-xs">{u.total_wins}胜/{u.total_losses}负</td>
                       <td className="p-3">{u.is_banned ? <span className="text-red-400">已封禁</span> : <span className="text-green-400">正常</span>}</td>
                       <td className="p-3">
-                        <div className="flex gap-1">
+                        <div className="flex gap-1 flex-wrap">
                           <button onClick={() => handleAdjustChips(u.id)} className="px-2 py-1 rounded bg-white/10 text-xs">筹码</button>
                           <button onClick={() => handleBan(u.id, !u.is_banned)} className={`px-2 py-1 rounded text-xs ${u.is_banned ? 'bg-green-500/40' : 'bg-red-500/40'}`}>{u.is_banned ? '解封' : '封禁'}</button>
+                          <button onClick={() => handleMute(u.id, u.nickname)} className="px-2 py-1 rounded bg-orange-500/40 text-xs">禁言</button>
+                          <button onClick={() => handleUnmute(u.id)} className="px-2 py-1 rounded bg-white/10 text-xs">解禁</button>
                         </div>
                       </td>
                     </tr>

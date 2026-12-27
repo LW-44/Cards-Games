@@ -68,6 +68,7 @@ export interface User {
   avatar: string;
   role: string;
   chips: number;
+  diamonds?: number;
   isGuest: boolean;
   totalGames: number;
   totalWins: number;

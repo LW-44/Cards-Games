@@ -12,6 +12,7 @@ import authRouter from './routes/auth.js';
 import roomsRouter from './routes/rooms.js';
 import adminRouter from './routes/admin.js';
 import canvasRouter from './routes/canvas.js';
+import chatroomRouter, { sweepExpiredRedpacks } from './routes/chatroom.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -46,6 +47,7 @@ async function main() {
   app.use('/api', roomsRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api', canvasRouter);
+  app.use('/api', chatroomRouter);
 
   // 静态托管前端构建产物（生产部署时启用）
   const clientDist = path.resolve(__dirname, '../../client/dist');
@@ -75,6 +77,9 @@ async function main() {
 
   // 定时清理空闲房间
   setInterval(() => roomManager.cleanupIdle(), 60 * 1000);
+
+  // 定时扫描过期红包并退回（每 60 秒）
+  setInterval(() => { sweepExpiredRedpacks().catch((e) => console.error('红包过期扫描失败:', e)); }, 60 * 1000);
 
   server.listen(config.port, '0.0.0.0', () => {
     console.log('🃏 21 点服务端已启动');
