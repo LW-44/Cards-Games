@@ -35,12 +35,13 @@ router.get('/chatroom/messages', async (req, res) => {
   const page = Math.max(1, parseInt(req.query.page as string) || 1);
   const size = Math.min(100, parseInt(req.query.size as string) || 30);
   const offset = (page - 1) * size;
-  const { count } = await get<any>('SELECT COUNT(*) as c FROM chat_room_messages');
+  const cnt = await get<any>('SELECT COUNT(*) as c FROM chat_room_messages');
+  const total = cnt?.c || 0;
   const messages = await all(
     'SELECT * FROM chat_room_messages ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?',
     [size, offset]
   );
-  res.json({ messages: messages.reverse(), total: count.c, page, size });
+  res.json({ messages: messages.reverse(), total, page, size });
 });
 
 // 发消息（禁言拦截）
