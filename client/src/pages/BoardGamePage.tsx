@@ -159,30 +159,14 @@ export default function BoardGamePage() {
           <div className="flex flex-col items-center gap-3">
             {/* 对手（黑方，上方） */}
             <SeatBar side="black" seat={state.seats.find((s) => s.side === 'black')} turn={state.turn} />
-            {/* 棋盘 */}
-            <div className="inline-block bg-amber-100 rounded p-2 shadow-xl">
-              <div className="grid" style={{ gridTemplateColumns: `repeat(9, minmax(0,1fr))` }}>
-                {state.board.map((row, r) =>
-                  row.map((cell, c) => {
-                    const isSelected = selected?.row === r && selected?.col === c;
-                    const isLast = state.moveHistory.length > 0 && state.moveHistory[state.moveHistory.length - 1].to.row === r && state.moveHistory[state.moveHistory.length - 1].to.col === c;
-                    return (
-                      <div
-                        key={`${r}-${c}`}
-                        onClick={() => onClickCell(r, c)}
-                        className={`w-9 h-9 sm:w-11 sm:h-11 flex items-center justify-center cursor-pointer relative border border-amber-200/60 text-2xl sm:text-3xl select-none ${isSelected ? 'bg-yellow-300/60' : ''} ${isLast ? 'ring-2 ring-red-400' : ''}`}
-                        style={{ background: 'transparent' }}
-                      >
-                        {cell && (
-                          <span className={cell.side === 'red' ? 'text-red-600' : 'text-neutral-800'}>
-                            {PIECE_GLYPH[`${cell.side}_${cell.type}`] || '?'}
-                          </span>
-                        )}
-                      </div>
-                    );
-                  })
-                )}
-              </div>
+            {/* 棋盘（SVG：标准中国象棋棋盘线 + 圆形棋子） */}
+            <div className="bg-[#d9a45b] rounded-lg p-2 shadow-xl">
+              <XiangqiBoard
+                board={state.board}
+                selected={selected}
+                lastMove={state.moveHistory.length > 0 ? state.moveHistory[state.moveHistory.length - 1] : null}
+                onClickCell={onClickCell}
+              />
             </div>
             {/* 自己（红方，下方） */}
             <SeatBar side="red" seat={state.seats.find((s) => s.side === 'red')} turn={state.turn} />
@@ -283,5 +267,124 @@ function SeatBar({ side, seat, turn }: { side: string; seat: any; turn: string }
         <span className="text-white/40 text-sm">空位</span>
       )}
     </div>
+  );
+}
+
+// ===== 象棋棋盘 SVG 渲染（标准正圆棋子，缩放不失真） =====
+const CELL = 40;      // 交叉点间距（SVG 单位）
+const PAD = 24;       // 棋盘边距
+const R = 17;         // 棋子半径（< CELL/2 = 20，避免重叠）
+const BOARD_W = PAD * 2 + CELL * 8;  // 9 列 = 8 格间距
+const BOARD_H = PAD * 2 + CELL * 9;  // 10 行 = 9 格间距
+
+function pos(row: number, col: number): { x: number; y: number } {
+  return { x: PAD + col * CELL, y: PAD + row * CELL };
+}
+
+interface XiangqiBoardProps {
+  board: (any | null)[][];
+  selected: { row: number; col: number } | null;
+  lastMove: { from: { row: number; col: number }; to: { row: number; col: number } } | null;
+  onClickCell: (row: number, col: number) => void;
+}
+
+function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardProps) {
+  // 棋盘横线（10 行）
+  const hLines = [];
+  for (let r = 0; r < 10; r++) {
+    const y = PAD + r * CELL;
+    // 河界（第 4-5 行之间，即 r=4 到 r=5 之间不画连续横线）
+    if (r === 4 || r === 5) {
+      // 上半段/下半段（留出河界缺口）
+      hLines.push(<line key={`h${r}-l`} x1={PAD} y1={y} x2={PAD + 4 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
+      hLines.push(<line key={`h${r}-r`} x1={PAD + 5 * CELL} y1={y} x2={PAD + 8 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
+    } else {
+      hLines.push(<line key={`h${r}`} x1={PAD} y1={y} x2={PAD + 8 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
+    }
+  }
+  // 棋盘竖线（9 列，中间两侧分上下段——中间第 5 列在河界断开）
+  const vLines = [];
+  for (let c = 0; c < 9; c++) {
+    const x = PAD + c * CELL;
+    if (c === 0 || c === 8) {
+      // 边线全高
+      vLines.push(<line key={`v${c}`} x1={x} y1={PAD} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
+    } else if (c === 4) {
+      // 中间线在河界断开（第 4、5 行之间）
+      vLines.push(<line key={`v${c}-t`} x1={x} y1={PAD} x2={x} y2={PAD + 4 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
+      vLines.push(<line key={`v${c}-b`} x1={x} y1={PAD + 5 * CELL} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
+    } else {
+      vLines.push(<line key={`v${c}`} x1={x} y1={PAD} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
+    }
+  }
+  // 九宫斜线（左右两个九宫）
+  const palaces = [
+    { c0: 3, c1: 5, r0: 0, r1: 2 },  // 黑方九宫（上）
+    { c0: 3, c1: 5, r0: 7, r1: 9 },  // 红方九宫（下）
+  ];
+  const diagonals = [];
+  for (const p of palaces) {
+    const tl = pos(p.r0, p.c0), br = pos(p.r1, p.c1);
+    const tr = pos(p.r0, p.c1), bl = pos(p.r1, p.c0);
+    diagonals.push(<line key={`d${p.r0}-1`} x1={tl.x} y1={tl.y} x2={br.x} y2={br.y} stroke="#6b4226" strokeWidth={1.2} />);
+    diagonals.push(<line key={`d${p.r0}-2`} x1={tr.x} y1={tr.y} x2={bl.x} y2={bl.y} stroke="#6b4226" strokeWidth={1.2} />);
+  }
+  // 楚河汉界
+  const riverY = PAD + 4.5 * CELL;
+
+  return (
+    <svg
+      viewBox={`0 0 ${BOARD_W} ${BOARD_H}`}
+      width={BOARD_W * 0.9}
+      height={BOARD_H * 0.9}
+      className="select-none"
+      style={{ maxWidth: '100%', maxHeight: '70vh' }}
+    >
+      {/* 棋盘底色 */}
+      <rect x={0} y={0} width={BOARD_W} height={BOARD_H} fill="#d9a45b" rx={4} />
+      {hLines}
+      {vLines}
+      {diagonals}
+      {/* 楚河汉界文字 */}
+      <text x={PAD + 4 * CELL} y={riverY} fontSize={20} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚 河</text>
+      <text x={PAD + 5 * CELL} y={riverY} fontSize={20} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉 界</text>
+
+      {/* 上一步标记（目标点：红色同心圆） */}
+      {lastMove && (() => {
+        const t = pos(lastMove.to.row, lastMove.to.col);
+        return <circle cx={t.x} cy={t.y} r={R + 3} fill="none" stroke="#e53935" strokeWidth={2} />;
+      })()}
+
+      {/* 选中标记（黄色同心圆光环） */}
+      {selected && (() => {
+        const s = pos(selected.row, selected.col);
+        return <circle cx={s.x} cy={s.y} r={R + 3} fill="none" stroke="#ffd54f" strokeWidth={3} />;
+      })()}
+
+      {/* 棋子 */}
+      {board.map((row, r) =>
+        row.map((cell, c) => {
+          if (!cell) return null;
+          const p = pos(r, c);
+          const isRed = cell.side === 'red';
+          const glyph = PIECE_GLYPH[`${cell.side}_${cell.type}`] || '?';
+          const fill = isRed ? '#f7d9b8' : '#f5ead8';
+          const stroke = isRed ? '#c0392b' : '#333333';
+          const textColor = isRed ? '#c0392b' : '#222222';
+          return (
+            <g key={`${r}-${c}`} onClick={() => onClickCell(r, c)} style={{ cursor: 'pointer' }}>
+              {/* 阴影 */}
+              <circle cx={p.x + 1} cy={p.y + 2} r={R} fill="rgba(0,0,0,0.25)" />
+              {/* 棋子主体（正圆） */}
+              <circle cx={p.x} cy={p.y} r={R} fill={fill} stroke={stroke} strokeWidth={1.5} />
+              {/* 内圈装饰 */}
+              <circle cx={p.x} cy={p.y} r={R - 3.5} fill="none" stroke={stroke} strokeWidth={1} opacity={0.7} />
+              {/* 文字（精确居中，字号随半径自适应） */}
+              <text x={p.x} y={p.y} fontSize={R * 1.15} fill={textColor} textAnchor="middle" dominantBaseline="central" fontFamily="KaiTi, STKaiti, SimSun, serif" fontWeight="bold">{glyph}</text>
+            </g>
+          );
+        })
+      )}
+    </svg>
   );
 }
