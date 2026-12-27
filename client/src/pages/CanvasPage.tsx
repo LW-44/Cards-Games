@@ -60,6 +60,7 @@ export default function CanvasPage() {
   const [remoteCursors, setRemoteCursors] = useState<Record<string, RemoteCursor>>({});
   const [selectedOwner, setSelectedOwner] = useState<StrokeOwner | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [showLayers, setShowLayers] = useState(false);
 
   // 视口（缩放平移）
   const [scale, setScale] = useState(0.1); // 默认 1/10，画板整体约显示 1/100 区域
@@ -604,44 +605,51 @@ export default function CanvasPage() {
 
   return (
     <div className="flex flex-col h-screen bg-neutral-900 text-white">
-      <header className="bg-black/40 px-3 py-2 flex items-center gap-3 flex-wrap">
-        <button onClick={() => navigate('/')} className="px-3 py-1.5 rounded bg-white/10 text-sm">← 返回</button>
-        <span className="font-bold">共创画板</span>
-        {myBanned && <span className="px-2 py-0.5 rounded bg-red-500/40 text-xs">你已被禁止绘画</span>}
-        {isAdmin && <span className="px-2 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
+      <header className="bg-black/40 px-2 sm:px-3 py-2">
+        {/* 第一行：标题 + 通用操作 */}
+        <div className="flex items-center gap-1.5 sm:gap-3 flex-wrap">
+          <button onClick={() => navigate('/')} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm">←</button>
+          <span className="font-bold text-sm sm:text-base">共创画板</span>
+          {myBanned && <span className="px-1.5 py-0.5 rounded bg-red-500/40 text-xs">禁画</span>}
+          {isAdmin && <span className="px-1.5 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
 
-        <div className="flex gap-1 flex-wrap">
-          {([
-            ['pen', '画笔'], ['soft', '软边'], ['spray', '喷枪'], ['eraser', '橡皮'],
-            ['line', '直线'], ['rect', '矩形'], ['ellipse', '椭圆'], ['arrow', '箭头'],
-            ['text', '文字'], ['sticker', '贴图'], ['select', '选择'], ['pan', '平移'],
-          ] as [Tool, string][]).map(([k, label]) => (
-            <button key={k} onClick={() => setTool(k)} className={`px-2.5 py-1.5 rounded text-sm ${tool === k ? 'bg-yellow-400 text-green-900 font-bold' : 'bg-white/10'}`}>{label}</button>
-          ))}
+          <div className="flex items-center gap-1.5 ml-auto">
+            <button onClick={undo} className="px-2.5 py-1.5 rounded bg-white/10 text-sm" title="撤销">↶</button>
+            <button onClick={redo} className="px-2.5 py-1.5 rounded bg-white/10 text-sm" title="重做">↷</button>
+            {selectedIds.size > 0 && (
+              <button onClick={deleteSelected} className="px-2.5 py-1.5 rounded bg-red-500/40 text-xs sm:text-sm">删除({selectedIds.size})</button>
+            )}
+            <button onClick={() => zoom(-0.02)} className="px-2.5 py-1.5 rounded bg-white/10 text-sm">−</button>
+            <span className="text-xs">{Math.round(scale * 100)}%</span>
+            <button onClick={() => zoom(0.02)} className="px-2.5 py-1.5 rounded bg-white/10 text-sm">＋</button>
+            <button onClick={exportPNG} className="px-2.5 py-1.5 rounded bg-emerald-500 text-xs sm:text-sm font-bold">导出</button>
+            {cloudOn ? (
+              <span className="px-2 py-1 rounded bg-green-500/30 text-green-200 text-xs">☁️已备份</span>
+            ) : (
+              <button onClick={() => cloudSignIn().catch((e) => setMsg(e.message))} className="px-2.5 py-1.5 rounded bg-white/10 text-xs">☁️</button>
+            )}
+          </div>
         </div>
 
-        <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-8 h-8 rounded cursor-pointer" title="颜色" />
-        <input type="range" min={1} max={50} value={brushWidth} onChange={(e) => setBrushWidth(Number(e.target.value))} title="粗细" className="w-24" />
-        <span className="text-xs">粗细{brushWidth}</span>
-        <input type="range" min={0.1} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} title="透明度" className="w-24" />
-
-        <button onClick={undo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="撤销">↶</button>
-        <button onClick={redo} className="px-3 py-1.5 rounded bg-white/10 text-sm" title="重做">↷</button>
-        {selectedIds.size > 0 && (
-          <button onClick={deleteSelected} className="px-3 py-1.5 rounded bg-red-500/40 text-sm">删除选中({selectedIds.size})</button>
-        )}
-
-        <button onClick={() => zoom(-0.02)} className="px-3 py-1.5 rounded bg-white/10 text-sm">−</button>
-        <span className="text-xs">{Math.round(scale * 100)}%</span>
-        <button onClick={() => zoom(0.02)} className="px-3 py-1.5 rounded bg-white/10 text-sm">＋</button>
-
-        <button onClick={exportPNG} className="px-3 py-1.5 rounded bg-emerald-500 text-sm font-bold">导出PNG</button>
-
-        {cloudOn ? (
-          <span className="px-2 py-1 rounded bg-green-500/30 text-green-200 text-xs">☁️ 已备份</span>
-        ) : (
-          <button onClick={() => cloudSignIn().catch((e) => setMsg(e.message))} className="px-3 py-1.5 rounded bg-white/10 text-xs">☁️ 云端备份</button>
-        )}
+        {/* 第二行：工具条（横向滚动，避免小屏折行堆叠） */}
+        <div className="flex items-center gap-1.5 mt-1.5">
+          <div className="flex gap-1 overflow-x-auto no-scrollbar shrink">
+            {([
+              ['pen', '画笔'], ['soft', '软边'], ['spray', '喷枪'], ['eraser', '橡皮'],
+              ['line', '直线'], ['rect', '矩形'], ['ellipse', '椭圆'], ['arrow', '箭头'],
+              ['text', '文字'], ['sticker', '贴图'], ['select', '选择'], ['pan', '平移'],
+            ] as [Tool, string][]).map(([k, label]) => (
+              <button key={k} onClick={() => setTool(k)} className={`px-2.5 py-1.5 rounded text-xs sm:text-sm whitespace-nowrap shrink-0 ${tool === k ? 'bg-yellow-400 text-green-900 font-bold' : 'bg-white/10'}`}>{label}</button>
+            ))}
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0 border-l border-white/10 pl-2">
+            <button onClick={() => setShowLayers(true)} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm md:hidden whitespace-nowrap">图层</button>
+            <input type="color" value={color} onChange={(e) => setColor(e.target.value)} className="w-7 h-7 sm:w-8 sm:h-8 rounded cursor-pointer shrink-0" title="颜色" />
+            <input type="range" min={1} max={50} value={brushWidth} onChange={(e) => setBrushWidth(Number(e.target.value))} title="粗细" className="w-16 sm:w-24" />
+            <span className="text-[10px] sm:text-xs whitespace-nowrap">粗{brushWidth}</span>
+            <input type="range" min={0.1} max={1} step={0.05} value={opacity} onChange={(e) => setOpacity(Number(e.target.value))} title="透明度" className="w-16 sm:w-24" />
+          </div>
+        </div>
       </header>
 
       <div className="flex-1 flex overflow-hidden">
@@ -679,7 +687,7 @@ export default function CanvasPage() {
           </svg>
         </div>
 
-        <div className="w-56 bg-black/30 border-l border-white/10 p-3 overflow-y-auto">
+        <div className="w-56 hidden md:block bg-black/30 border-l border-white/10 p-3 overflow-y-auto shrink-0">
           <div className="flex items-center justify-between mb-2">
             <span className="font-semibold text-sm">图层</span>
             <button onClick={addLayer} className="px-2 py-1 rounded bg-white/10 text-xs">＋新建</button>
@@ -700,6 +708,30 @@ export default function CanvasPage() {
 
       {msg && (
         <div className="fixed bottom-4 left-1/2 -translate-x-1/2 px-4 py-2 rounded bg-red-500/90 text-white text-sm z-50" onClick={() => setMsg('')}>{msg}</div>
+      )}
+
+      {/* 移动端图层面板 */}
+      {showLayers && (
+        <div className="fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 md:hidden" onClick={() => setShowLayers(false)}>
+          <div className="bg-green-900 rounded-2xl p-4 w-full max-w-sm shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between mb-3">
+              <span className="font-bold">图层</span>
+              <div className="flex items-center gap-2">
+                <button onClick={addLayer} className="px-2 py-1 rounded bg-white/10 text-xs">＋新建</button>
+                <button onClick={() => setShowLayers(false)} className="text-white/60 text-xl">×</button>
+              </div>
+            </div>
+            <div className="max-h-[50vh] overflow-y-auto space-y-1">
+              {layers.map((l) => (
+                <div key={l.id} onClick={() => setActiveLayer(l.id)} className={`p-2 rounded cursor-pointer text-sm flex items-center gap-2 ${activeLayer === l.id ? 'bg-yellow-400/20 ring-1 ring-yellow-400' : 'bg-white/5'}`}>
+                  <button onClick={(e) => { e.stopPropagation(); toggleLayerVisible(l); }} className="text-sm">{l.visible ? '👁' : '🚫'}</button>
+                  <span className="flex-1 truncate">{l.name}{l.locked ? ' 🔒' : ''}</span>
+                </div>
+              ))}
+              {layers.length === 0 && <div className="text-white/40 text-xs text-center py-2">默认图层</div>}
+            </div>
+          </div>
+        </div>
       )}
 
       {selectedOwner && (

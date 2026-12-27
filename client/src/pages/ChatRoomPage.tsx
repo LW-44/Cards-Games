@@ -41,6 +41,7 @@ export default function ChatRoomPage() {
   const [showGrant, setShowGrant] = useState(false);
   const [grantNickname, setGrantNickname] = useState('');
   const [grantAmount, setGrantAmount] = useState(1);
+  const [showRedpackList, setShowRedpackList] = useState(false);
 
   const listRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -149,20 +150,21 @@ export default function ChatRoomPage() {
 
   return (
     <div className="flex flex-col h-screen bg-neutral-900 text-white">
-      <header className="bg-black/40 px-3 py-2 flex items-center gap-3 flex-wrap">
-        <button onClick={() => navigate('/')} className="px-3 py-1.5 rounded bg-white/10 text-sm">← 返回</button>
-        <span className="font-bold">聊天房</span>
-        <span className="text-yellow-300 text-sm">💰 {user?.chips.toLocaleString()} 筹码</span>
-        <span className="text-cyan-300 text-sm">💎 {user?.diamonds ?? 0} 钻石</span>
-        {muted && <span className="px-2 py-0.5 rounded bg-red-500/40 text-xs">你已被禁言</span>}
-        {isAdmin && <span className="px-2 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
-        <button onClick={() => setShowOnline(!showOnline)} className="px-3 py-1.5 rounded bg-white/10 text-sm hover:bg-white/20">👥 在线 {onlineCount}</button>
+      <header className="bg-black/40 px-2 sm:px-3 py-2 flex items-center gap-1.5 sm:gap-3 flex-wrap">
+        <button onClick={() => navigate('/')} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm">←</button>
+        <span className="font-bold text-sm sm:text-base">聊天房</span>
+        <span className="text-yellow-300 text-xs sm:text-sm">💰 {user?.chips.toLocaleString()}</span>
+        <span className="text-cyan-300 text-xs sm:text-sm">💎 {user?.diamonds ?? 0}</span>
+        {muted && <span className="px-1.5 py-0.5 rounded bg-red-500/40 text-xs">禁言</span>}
+        {isAdmin && <span className="px-1.5 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
+        <button onClick={() => setShowOnline(!showOnline)} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm hover:bg-white/20">👥 {onlineCount}</button>
 
-        <div className="flex gap-2">
-          <button onClick={() => setShowRedpack(true)} className="px-3 py-1.5 rounded bg-red-500 text-sm font-bold">🧧 发红包</button>
-          <button onClick={() => setShowDiamond(true)} className="px-3 py-1.5 rounded bg-cyan-500 text-sm">💎 兑换</button>
-          {isAdmin && <button onClick={() => setShowGrant(true)} className="px-3 py-1.5 rounded bg-amber-500 text-sm">💎 发钻石</button>}
-          {isAdmin && <button onClick={() => setShowPin(true)} className="px-3 py-1.5 rounded bg-white/10 text-sm">📌 置顶</button>}
+        <div className="flex gap-1.5 sm:gap-2 ml-auto">
+          <button onClick={() => setShowRedpackList(true)} className="px-2.5 py-1.5 rounded bg-red-500/40 text-xs sm:text-sm font-bold md:hidden">🧧 抢({redpacks.length})</button>
+          <button onClick={() => setShowRedpack(true)} className="px-2.5 py-1.5 rounded bg-red-500 text-xs sm:text-sm font-bold">🧧 发红包</button>
+          <button onClick={() => setShowDiamond(true)} className="px-2.5 py-1.5 rounded bg-cyan-500 text-xs sm:text-sm">💎 兑换</button>
+          {isAdmin && <button onClick={() => setShowGrant(true)} className="px-2.5 py-1.5 rounded bg-amber-500 text-xs sm:text-sm">发钻石</button>}
+          {isAdmin && <button onClick={() => setShowPin(true)} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm">📌</button>}
         </div>
       </header>
 
@@ -235,8 +237,8 @@ export default function ChatRoomPage() {
           </div>
         </div>
 
-        {/* 红包侧栏 */}
-        <div className="w-64 bg-black/30 border-l border-white/10 p-3 overflow-y-auto">
+        {/* 红包侧栏（小屏隐藏，桌面显示） */}
+        <div className="w-64 hidden md:block bg-black/30 border-l border-white/10 p-3 overflow-y-auto shrink-0">
           <div className="font-semibold text-sm mb-2">🧧 可抢红包</div>
           {redpacks.map((r) => (
             <div key={r.id} className="bg-red-500/20 rounded-lg p-3 mb-2">
@@ -248,6 +250,22 @@ export default function ChatRoomPage() {
           {redpacks.length === 0 && <div className="text-white/40 text-xs">暂无红包</div>}
         </div>
       </div>
+
+      {/* 移动端红包列表弹窗 */}
+      {showRedpackList && (
+        <Modal title="🧧 可抢红包" onClose={() => setShowRedpackList(false)}>
+          <div className="space-y-2 max-h-[60vh] overflow-y-auto">
+            {redpacks.map((r) => (
+              <div key={r.id} className="bg-red-500/20 rounded-lg p-3">
+                <div className="text-sm font-semibold">{r.asset === 'chips' ? '💰' : '💎'} {r.kind === 'equal' ? '均分' : '拼手气'}红包</div>
+                <div className="text-xs text-white/60">剩余 {r.remaining_count}/{r.count} 个 · {r.remaining} {r.asset === 'chips' ? '筹码' : '钻石'}</div>
+                <button onClick={() => { grabRedpack(r.id); setShowRedpackList(false); }} className="mt-2 w-full py-1.5 rounded bg-red-500 text-white text-sm font-bold">抢红包</button>
+              </div>
+            ))}
+            {redpacks.length === 0 && <div className="text-white/40 text-sm text-center py-4">暂无红包</div>}
+          </div>
+        </Modal>
+      )}
 
       {/* 发红包弹窗 */}
       {showRedpack && (
