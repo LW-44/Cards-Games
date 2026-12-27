@@ -1,6 +1,8 @@
 import { Room } from './Room.js';
 import { TexasRoom } from './TexasRoom.js';
 import { DoudizhuRoom } from './DoudizhuRoom.js';
+import { BoardGameRoom } from './BoardGameRoom.js';
+import { xiangqiPlugin } from './rules/xiangqi.js';
 import { GameType } from './base.js';
 import { get, all, run, newId, genRoomCode } from '../db/db.js';
 import { Server } from 'socket.io';
@@ -24,6 +26,8 @@ export class RoomManager {
     password: string;
     gameType?: GameType;
     isFreeMode?: boolean;
+    allowSpectate?: boolean;
+    chipThreshold?: number;
   }): Promise<any> {
     const id = newId('room_');
     let code = genRoomCode();
@@ -35,6 +39,8 @@ export class RoomManager {
       room = new TexasRoom({ id, code, ...opts });
     } else if (gameType === 'doudizhu') {
       room = new DoudizhuRoom({ id, code, ...opts });
+    } else if (gameType === 'xiangqi') {
+      room = new BoardGameRoom({ id, code, ...opts, rule: xiangqiPlugin });
     } else {
       room = new Room({ id, code, ...opts });
     }

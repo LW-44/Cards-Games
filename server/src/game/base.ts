@@ -3,7 +3,7 @@
 
 import { Server } from 'socket.io';
 
-export type GameType = 'blackjack' | 'texas' | 'doudizhu';
+export type GameType = 'blackjack' | 'texas' | 'doudizhu' | 'xiangqi';
 
 export interface UserInfo {
   id: string;

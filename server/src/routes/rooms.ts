@@ -12,14 +12,14 @@ router.get('/rooms', authWithUser, async (req, res) => {
 
 // 创建房间
 router.post('/rooms', authWithUser, async (req, res) => {
-  const { name, minBet, maxBet, maxPlayers, isPrivate, password, gameType, isFreeMode } = req.body;
+  const { name, minBet, maxBet, maxPlayers, isPrivate, password, gameType, isFreeMode, allowSpectate, chipThreshold } = req.body;
   if (!name || typeof name !== 'string' || name.trim().length < 1 || name.trim().length > 30) {
     return res.status(400).json({ error: '房间名称为 1-30 个字符' });
   }
   const minB = Math.max(10, parseInt(minBet) || 10);
   const maxB = Math.min(100000, parseInt(maxBet) || 100000);
   const maxP = Math.min(6, Math.max(2, parseInt(maxPlayers) || 6));
-  const gt = (gameType === 'texas' || gameType === 'doudizhu' || gameType === 'blackjack') ? gameType : 'blackjack';
+  const gt = (gameType === 'texas' || gameType === 'doudizhu' || gameType === 'blackjack' || gameType === 'xiangqi') ? gameType : 'blackjack';
   const room = await roomManager.createRoom({
     hostId: req.user!.id,
     name: name.trim(),
@@ -30,6 +30,9 @@ router.post('/rooms', authWithUser, async (req, res) => {
     password: password || '',
     gameType: gt,
     isFreeMode: !!isFreeMode,
+    // 棋类专属参数（非棋类房间忽略）
+    allowSpectate: allowSpectate !== false,
+    chipThreshold: Math.max(0, parseInt(chipThreshold) || 0),
   });
   res.json({
     room: {

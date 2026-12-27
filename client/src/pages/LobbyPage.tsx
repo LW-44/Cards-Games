@@ -24,8 +24,9 @@ export default function LobbyPage() {
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState('');
-  const [gameType, setGameType] = useState<'blackjack' | 'texas' | 'doudizhu'>('blackjack');
+  const [gameType, setGameType] = useState<'blackjack' | 'texas' | 'doudizhu' | 'xiangqi'>('blackjack');
   const [isFreeMode, setIsFreeMode] = useState(false);
+  const [allowSpectate, setAllowSpectate] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -67,10 +68,10 @@ export default function LobbyPage() {
     try {
       const data = await apiFetch('/rooms', {
         method: 'POST',
-        body: JSON.stringify({ name: roomName || `${user?.nickname} 的房间`, minBet, maxBet, maxPlayers, isPrivate, password, gameType, isFreeMode }),
+        body: JSON.stringify({ name: roomName || `${user?.nickname} 的房间`, minBet, maxBet, maxPlayers, isPrivate, password, gameType, isFreeMode, allowSpectate }),
       });
       const res = await joinRoom({ roomId: data.room.id });
-      if (res.ok) navigate(`/game/${data.room.id}`);
+      if (res.ok) navigate(gameType === 'xiangqi' ? `/board/${data.room.id}` : `/game/${data.room.id}`);
       else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -86,7 +87,9 @@ export default function LobbyPage() {
       const res = await joinRoom({ code: joinCode.toUpperCase(), password: joinPassword });
       if (res.ok) {
         const roomId = useGame.getState().roomId;
-        navigate(`/game/${roomId}`);
+        const rooms = useGame.getState().roomList;
+        const r = rooms.find((x) => x.id === roomId);
+        navigate(r?.gameType === 'xiangqi' ? `/board/${roomId}` : `/game/${roomId}`);
       } else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -99,7 +102,7 @@ export default function LobbyPage() {
     setError('');
     try {
       const res = await joinRoom({ roomId: room.id });
-      if (res.ok) navigate(`/game/${room.id}`);
+      if (res.ok) navigate((room as any).gameType === 'xiangqi' ? `/board/${room.id}` : `/game/${room.id}`);
       else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -304,11 +307,12 @@ export default function LobbyPage() {
         <Modal title="创建房间" onClose={() => setShowCreate(false)}>
           <div className="space-y-3">
             <Field label="游戏类型">
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {[
                   { key: 'blackjack', label: '21 点' },
                   { key: 'texas', label: '德州扑克' },
                   { key: 'doudizhu', label: '斗地主' },
+                  { key: 'xiangqi', label: '中国象棋' },
                 ].map((g) => (
                   <button
                     key={g.key}
@@ -320,6 +324,12 @@ export default function LobbyPage() {
                 ))}
               </div>
             </Field>
+            {gameType === 'xiangqi' && (
+              <label className="flex items-center gap-2 text-sm">
+                <input type="checkbox" checked={allowSpectate} onChange={(e) => setAllowSpectate(e.target.checked)} />
+                允许观战
+              </label>
+            )}
             {gameType === 'doudizhu' && (
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={isFreeMode} onChange={(e) => setIsFreeMode(e.target.checked)} />
@@ -469,5 +479,6 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 function gameTypeLabel(gt?: string) {
   if (gt === 'texas') return '德州扑克';
   if (gt === 'doudizhu') return '斗地主';
+  if (gt === 'xiangqi') return '中国象棋';
   return '21 点';
 }

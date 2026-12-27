@@ -10,6 +10,7 @@ import ProfilePage from './pages/ProfilePage';
 import AdminPage from './pages/AdminPage';
 import CanvasPage from './pages/CanvasPage';
 import ChatRoomPage from './pages/ChatRoomPage';
+import BoardGamePage from './pages/BoardGamePage';
 
 function Protected({ children }: { children: React.ReactNode }) {
   const user = useAuth((s) => s.user);
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/" element={<Protected><LobbyPage /></Protected>} />
         <Route path="/game/:roomId" element={<Protected><GamePage /></Protected>} />
+        <Route path="/board/:roomId" element={<Protected><BoardGamePage /></Protected>} />
         <Route path="/canvas" element={<Protected><CanvasPage /></Protected>} />
         <Route path="/chatroom" element={<Protected><ChatRoomPage /></Protected>} />
         <Route path="/help" element={<Protected><HelpPage /></Protected>} />

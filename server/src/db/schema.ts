@@ -323,4 +323,35 @@ CREATE TABLE IF NOT EXISTS user_emoji_packs (
   purchased_at  TEXT NOT NULL DEFAULT (datetime('now')),
   PRIMARY KEY (user_id, pack_id)
 );
+
+-- ===== 棋类对战 =====
+
+-- 棋谱（每步走子记录，支持回放）
+CREATE TABLE IF NOT EXISTS board_game_moves (
+  id            TEXT PRIMARY KEY,
+  room_id       TEXT NOT NULL,
+  round_no      INTEGER NOT NULL DEFAULT 1,
+  player_id     TEXT DEFAULT '',
+  side          TEXT NOT NULL,                        -- red/black
+  from_row      INTEGER NOT NULL,
+  from_col      INTEGER NOT NULL,
+  to_row        INTEGER NOT NULL,
+  to_col        INTEGER NOT NULL,
+  captured      TEXT DEFAULT '',
+  move_time     TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 对局记录（每局结果，含下注结算）
+CREATE TABLE IF NOT EXISTS board_game_records (
+  id            TEXT PRIMARY KEY,
+  room_id       TEXT NOT NULL,
+  game_type     TEXT NOT NULL,
+  red_id        TEXT DEFAULT '',
+  black_id      TEXT DEFAULT '',
+  winner        TEXT DEFAULT '',
+  result        TEXT DEFAULT '',                      -- red_win/black_win/draw/...
+  bet           INTEGER NOT NULL DEFAULT 0,
+  started_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  ended_at      TEXT NOT NULL DEFAULT (datetime('now'))
+);
 `;

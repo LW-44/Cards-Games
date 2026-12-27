@@ -367,5 +367,97 @@ export function setupSocket(io: Server) {
       socket.to('canvas-room').emit('canvas:text:remove', { textId });
       ack?.({ ok: true });
     });
+
+    // ===== 棋类对战事件 =====
+    // 获取棋类房间状态
+    socket.on('board:getState', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      ack?.({ ok: true, state: room.getPublicState() });
+    });
+
+    // 提出下注（房主先提价）
+    socket.on('board:proposeBet', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.proposeBet) return ack?.({ ok: false, error: '该房间不支持下注' });
+      const res = room.proposeBet(userId, Number(payload?.amount));
+      ack?.(res);
+    });
+
+    // 同意下注
+    socket.on('board:agreeBet', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.agreeBet) return ack?.({ ok: false, error: '该房间不支持下注' });
+      const res = room.agreeBet(userId);
+      ack?.(res);
+    });
+
+    // 落子
+    socket.on('board:move', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.makeMove) return ack?.({ ok: false, error: '该房间不支持落子' });
+      const { from, to } = payload || {};
+      const res = room.makeMove(userId, from, to);
+      ack?.(res);
+    });
+
+    // 认输
+    socket.on('board:resign', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.resign) return ack?.({ ok: false, error: '该房间不支持认输' });
+      const res = room.resign(userId);
+      ack?.(res);
+    });
+
+    // 求和
+    socket.on('board:offerDraw', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.offerDraw) return ack?.({ ok: false, error: '该房间不支持求和' });
+      const res = room.offerDraw(userId);
+      ack?.(res);
+    });
+
+    // 踢观战者（房主/管理员）
+    socket.on('board:kick', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const user = await get<any>('SELECT role FROM users WHERE id = ?', [userId]);
+      if (room.hostId !== userId && user?.role !== 'admin') {
+        return ack?.({ ok: false, error: '只有房主或管理员能踢人' });
+      }
+      const res = room.kickSpectator(userId, payload?.targetId);
+      ack?.(res);
+    });
+
+    // 管理员终止/重置（记日志）
+    socket.on('board:adminAction', async (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const user = await get<any>('SELECT role FROM users WHERE id = ?', [userId]);
+      if (user?.role !== 'admin') return ack?.({ ok: false, error: '需要管理员权限' });
+      const res = room.adminTerminate(userId, payload?.action || 'terminate');
+      ack?.(res);
+    });
   });
 }
