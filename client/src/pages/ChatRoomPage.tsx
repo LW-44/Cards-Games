@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth';
+import { useGame } from '../store/game';
 import { apiFetch } from '../lib/api';
 
 interface Msg {
@@ -17,6 +18,8 @@ export default function ChatRoomPage() {
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
   const refresh = useAuth((s) => s.refresh);
+  const onlineUsers = useGame((s) => s.onlineUsers);
+  const onlineCount = useGame((s) => s.onlineCount);
 
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState('');
@@ -24,6 +27,7 @@ export default function ChatRoomPage() {
   const [muted, setMuted] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [msg, setMsg] = useState('');
+  const [showOnline, setShowOnline] = useState(false);
   const [redpacks, setRedpacks] = useState<Redpack[]>([]);
   const [showRedpack, setShowRedpack] = useState(false);
   const [rpKind, setRpKind] = useState<'equal' | 'lucky'>('equal');
@@ -152,6 +156,7 @@ export default function ChatRoomPage() {
         <span className="text-cyan-300 text-sm">💎 {user?.diamonds ?? 0} 钻石</span>
         {muted && <span className="px-2 py-0.5 rounded bg-red-500/40 text-xs">你已被禁言</span>}
         {isAdmin && <span className="px-2 py-0.5 rounded bg-purple-500/40 text-xs">管理员</span>}
+        <button onClick={() => setShowOnline(!showOnline)} className="px-3 py-1.5 rounded bg-white/10 text-sm hover:bg-white/20">👥 在线 {onlineCount}</button>
 
         <div className="flex gap-2">
           <button onClick={() => setShowRedpack(true)} className="px-3 py-1.5 rounded bg-red-500 text-sm font-bold">🧧 发红包</button>
@@ -160,6 +165,29 @@ export default function ChatRoomPage() {
           {isAdmin && <button onClick={() => setShowPin(true)} className="px-3 py-1.5 rounded bg-white/10 text-sm">📌 置顶</button>}
         </div>
       </header>
+
+      {/* 在线玩家列表 */}
+      {showOnline && (
+        <div className="bg-black/40 backdrop-blur border-b border-white/10">
+          <div className="max-w-4xl mx-auto px-4 py-3">
+            <div className="text-white/60 text-xs mb-2">在线玩家（{onlineCount}）</div>
+            {onlineUsers.length === 0 ? (
+              <div className="text-white/40 text-sm">暂无在线玩家</div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                {onlineUsers.map((u, i) => (
+                  <div key={i} className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-sm">
+                    <span>{u.avatar || '🙂'}</span>
+                    <span>{u.nickname}</span>
+                    {u.userId === user?.id && <span className="text-white/40 text-xs">（我）</span>}
+                    {u.roomId && <span className="text-green-400 text-xs">● 游戏中</span>}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex overflow-hidden">
         {/* 消息区 */}
