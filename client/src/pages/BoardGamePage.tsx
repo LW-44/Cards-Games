@@ -289,32 +289,23 @@ interface XiangqiBoardProps {
 }
 
 function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardProps) {
-  // 棋盘横线（10 行）
+  // 棋盘横线（10 条，全部完整贯穿左右；第 4、5 条之间即河界）
   const hLines = [];
   for (let r = 0; r < 10; r++) {
     const y = PAD + r * CELL;
-    // 河界（第 4-5 行之间，即 r=4 到 r=5 之间不画连续横线）
-    if (r === 4 || r === 5) {
-      // 上半段/下半段（留出河界缺口）
-      hLines.push(<line key={`h${r}-l`} x1={PAD} y1={y} x2={PAD + 4 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
-      hLines.push(<line key={`h${r}-r`} x1={PAD + 5 * CELL} y1={y} x2={PAD + 8 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
-    } else {
-      hLines.push(<line key={`h${r}`} x1={PAD} y1={y} x2={PAD + 8 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
-    }
+    hLines.push(<line key={`h${r}`} x1={PAD} y1={y} x2={PAD + 8 * CELL} y2={y} stroke="#6b4226" strokeWidth={1.2} />);
   }
-  // 棋盘竖线（9 列，中间两侧分上下段——中间第 5 列在河界断开）
+  // 棋盘竖线（9 条）：边线全高贯穿，其余 7 条在河界（第4-5横线之间）断开
   const vLines = [];
   for (let c = 0; c < 9; c++) {
     const x = PAD + c * CELL;
     if (c === 0 || c === 8) {
       // 边线全高
       vLines.push(<line key={`v${c}`} x1={x} y1={PAD} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
-    } else if (c === 4) {
-      // 中间线在河界断开（第 4、5 行之间）
+    } else {
+      // 其余竖线在河界断开（上段到第 4 横线，下段从第 5 横线开始）
       vLines.push(<line key={`v${c}-t`} x1={x} y1={PAD} x2={x} y2={PAD + 4 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
       vLines.push(<line key={`v${c}-b`} x1={x} y1={PAD + 5 * CELL} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
-    } else {
-      vLines.push(<line key={`v${c}`} x1={x} y1={PAD} x2={x} y2={PAD + 9 * CELL} stroke="#6b4226" strokeWidth={1.2} />);
     }
   }
   // 九宫斜线（左右两个九宫）
@@ -332,7 +323,8 @@ function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardPr
   // 楚河汉界：以中心竖线为界，左右两组独立绘制，留出明显空隙
   const riverY = PAD + 4.5 * CELL;
   const centerX = PAD + 4.5 * CELL;      // 棋盘中心竖线 x 坐标
-  const riverFontSize = Math.round(CELL * 0.5);  // 字号随格距自适应
+  const riverFontSize = Math.round(CELL * 0.68);  // 字号随格距自适应（接近河界高度）
+  const riverGap = CELL * 0.28;          // 组内两字间距偏移
 
   return (
     <svg
@@ -348,10 +340,10 @@ function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardPr
       {vLines}
       {diagonals}
       {/* 楚河汉界：左组(楚/河)与右组(汉/界)分居中心线两侧，相距 4 格距，禁止跨中心线 */}
-      <text x={centerX - 2 * CELL - CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚</text>
-      <text x={centerX - 2 * CELL + CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">河</text>
-      <text x={centerX + 2 * CELL - CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉</text>
-      <text x={centerX + 2 * CELL + CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">界</text>
+      <text x={centerX - 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚</text>
+      <text x={centerX - 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">河</text>
+      <text x={centerX + 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉</text>
+      <text x={centerX + 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">界</text>
 
       {/* 上一步标记（目标点：红色同心圆） */}
       {lastMove && (() => {
