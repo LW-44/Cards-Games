@@ -127,6 +127,16 @@ export default function ChatRoomPage() {
     } catch (e: any) { setMsg(e.message); }
   };
 
+  const buyAllEmojiPacks = async () => {
+    if (!confirm('确认用 5 钻石一键购买所有表情包吗？')) return;
+    try {
+      await apiFetch('/chatroom/emoji-packs/buy-all', { method: 'POST', body: '{}' });
+      setMsg('✅ 已解锁全部表情包');
+      refresh();
+      loadEmojiPacks();
+    } catch (e: any) { setMsg(e.message); }
+  };
+
   const grabRedpack = async (id: string) => {
     try {
       const r = await apiFetch(`/chatroom/redpacks/${id}/grab`, { method: 'POST', body: '{}' });
@@ -259,6 +269,11 @@ export default function ChatRoomPage() {
                       {p.name}{p.owned ? '' : ' 🔒'}
                     </button>
                   ))}
+                  {emojiPacks.some((p) => !p.owned) && (
+                    <button onClick={buyAllEmojiPacks} className="ml-auto px-2.5 py-1 rounded text-xs whitespace-nowrap shrink-0 bg-cyan-500/30 text-cyan-200 font-bold hover:bg-cyan-500/50">
+                      💎 5钻解锁全部
+                    </button>
+                  )}
                 </div>
 
                 {/* 表情网格 */}

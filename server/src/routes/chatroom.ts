@@ -429,4 +429,36 @@ router.post('/chatroom/emoji-packs/:packId/buy', async (req, res) => {
   }
 });
 
+// 一键购买所有表情包（扣 5 钻石，事务）
+router.post('/chatroom/emoji-packs/buy-all', async (req, res) => {
+  const { muted } = await isMuted(req.user!.id, req.user!.role);
+  if (muted) return res.status(403).json({ error: '你已被禁言，不能购买表情包' });
+  const ALL_COST_DIAMONDS = 5;
+  try {
+    await transaction(async () => {
+      const user = await get<any>('SELECT diamonds FROM users WHERE id = ?', [req.user!.id]);
+      if (user.diamonds < ALL_COST_DIAMONDS) {
+        const err: any = new Error('钻石不足'); err.code = 'INSUFFICIENT'; throw err;
+      }
+      const upd = await run('UPDATE users SET diamonds = diamonds - ? WHERE id = ? AND diamonds >= ?', [ALL_COST_DIAMONDS, req.user!.id, ALL_COST_DIAMONDS]);
+      if (!upd || upd.changes === 0) { const err: any = new Error('钻石不足'); err.code = 'INSUFFICIENT'; throw err; }
+      // 把所有未拥有的表情包标记为已购
+      const allPacks = await all('SELECT id FROM emoji_packs');
+      for (const p of allPacks) {
+        const owned = await get('SELECT user_id FROM user_emoji_packs WHERE user_id = ? AND pack_id = ?', [req.user!.id, p.id]);
+        if (!owned) {
+          await run('INSERT INTO user_emoji_packs (user_id, pack_id) VALUES (?,?)', [req.user!.id, p.id]);
+        }
+      }
+      const after = await get<any>('SELECT diamonds FROM users WHERE id = ?', [req.user!.id]);
+      await run('INSERT INTO diamond_ledger (id, user_id, change, reason, target_id, balance_after) VALUES (?,?,?,?,?,?)',
+        [newId('dl_'), req.user!.id, -ALL_COST_DIAMONDS, 'emoji_pack_all', '', after.diamonds]);
+    });
+    res.json({ ok: true, costDiamonds: ALL_COST_DIAMONDS });
+  } catch (e: any) {
+    if (e.code === 'INSUFFICIENT') return res.status(400).json({ error: `钻石不足，一键购买需 ${ALL_COST_DIAMONDS} 钻石` });
+    res.status(500).json({ error: '购买失败' });
+  }
+});
+
 export default router;
