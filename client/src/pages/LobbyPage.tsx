@@ -34,6 +34,7 @@ export default function LobbyPage() {
   const [grantPassword, setGrantPassword] = useState('');
   const [grantNickname, setGrantNickname] = useState('');
   const [grantAmount, setGrantAmount] = useState(1000);
+  const [grantAsset, setGrantAsset] = useState<'chips' | 'diamonds'>('chips');
   const [grantMsg, setGrantMsg] = useState('');
 
   // 救济
@@ -118,12 +119,18 @@ export default function LobbyPage() {
     try {
       const data = await apiFetch('/auth/admin-grant', {
         method: 'POST',
-        body: JSON.stringify({ password: grantPassword, targetNickname: grantNickname.trim(), amount: grantAmount }),
+        body: JSON.stringify({ password: grantPassword, targetNickname: grantNickname.trim(), amount: grantAmount, asset: grantAsset }),
       });
-      setGrantMsg(`充值成功：给「${data.target.nickname}」增加 ${data.amount} 筹码`);
+      const unit = data.asset === 'diamonds' ? '钻石' : '筹码';
+      setGrantMsg(`充值成功：给「${data.target.nickname}」增加 ${data.amount} ${unit}`);
       setGrantPassword('');
       setGrantNickname('');
       refresh();
+      // 充值成功后退出充值界面
+      setShowGrant(false);
+      // 显示成功提示
+      setError(`✅ 充值成功：给「${data.target.nickname}」增加 ${data.amount} ${unit}`);
+      setTimeout(() => setError(''), 3000);
     } catch (err: any) {
       setGrantMsg(err.message || '充值失败');
     }
@@ -372,12 +379,18 @@ export default function LobbyPage() {
       {showGrant && (
         <Modal title="💎 密码充值" onClose={() => setShowGrant(false)}>
           <div className="space-y-3">
-            <p className="text-sm text-white/70">输入密码后，给指定玩家充值指定金额筹码。</p>
+            <p className="text-sm text-white/70">输入密码后，给指定玩家充值指定金额。</p>
             <Field label="充值密码">
               <input type="password" value={grantPassword} onChange={(e) => setGrantPassword(e.target.value)} className="input" placeholder="请输入密码" />
             </Field>
             <Field label="目标玩家昵称（可以是自己）">
               <input value={grantNickname} onChange={(e) => setGrantNickname(e.target.value)} className="input" placeholder="输入玩家昵称" />
+            </Field>
+            <Field label="代币类型">
+              <div className="grid grid-cols-2 gap-2">
+                <button onClick={() => setGrantAsset('chips')} className={`py-2 rounded font-bold transition ${grantAsset === 'chips' ? 'bg-yellow-400 text-green-900' : 'bg-white/10 hover:bg-white/20'}`}>💰 筹码</button>
+                <button onClick={() => setGrantAsset('diamonds')} className={`py-2 rounded font-bold transition ${grantAsset === 'diamonds' ? 'bg-cyan-500 text-white' : 'bg-white/10 hover:bg-white/20'}`}>💎 钻石</button>
+              </div>
             </Field>
             <Field label="充值金额">
               <div className="flex flex-wrap gap-2">
@@ -391,7 +404,7 @@ export default function LobbyPage() {
             </Field>
             {grantMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{grantMsg}</div>}
             <button onClick={handleGrant} className="w-full py-3 rounded-lg bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition">
-              确认充值 +{grantAmount}
+              确认充值 +{grantAmount} {grantAsset === 'chips' ? '筹码' : '钻石'}
             </button>
           </div>
         </Modal>

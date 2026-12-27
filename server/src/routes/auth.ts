@@ -179,9 +179,9 @@ router.post('/become-admin', authWithUser, async (req, res) => {
   res.json({ user: publicUser(user) });
 });
 
-// 狼王管理员密码充值：输入密码 341144 给指定玩家（含自己）充值指定金额筹码
+// 狼王管理员密码充值：输入密码 341144 给指定玩家（含自己）充值指定金额筹码或钻石
 router.post('/admin-grant', authWithUser, async (req, res) => {
-  const { password, targetNickname } = req.body;
+  const { password, targetNickname, asset } = req.body;
   // 只允许管理员角色调用（狼王已设为 admin）
   if (req.user!.role !== 'admin') {
     return res.status(403).json({ error: '需要管理员权限' });
@@ -199,15 +199,22 @@ router.post('/admin-grant', authWithUser, async (req, res) => {
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1000000) {
     return res.status(400).json({ error: '充值金额无效（1 - 1000000）' });
   }
+  const a = asset === 'diamonds' ? 'diamonds' : 'chips';
 
-  await run('UPDATE users SET chips = chips + ? WHERE id = ?', [amount, target.id]);
+  await run(`UPDATE users SET ${a} = ${a} + ? WHERE id = ?`, [amount, target.id]);
+  // 钻石充值记钻石流水，筹码充值记审计
+  if (a === 'diamonds') {
+    const after = await get<any>('SELECT diamonds FROM users WHERE id = ?', [target.id]);
+    await run('INSERT INTO diamond_ledger (id, user_id, change, reason, target_id, balance_after) VALUES (?,?,?,?,?,?)',
+      [newId('dl_'), target.id, amount, 'admin_grant', '', after.diamonds]);
+  }
   await run(
     'INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
-    [newId('a_'), req.user!.id, 'admin_grant', 'user', target.id, `密码充值给 ${target.nickname} +${amount} 筹码`]
+    [newId('a_'), req.user!.id, 'admin_grant', 'user', target.id, `密码充值给 ${target.nickname} +${amount} ${a === 'chips' ? '筹码' : '钻石'}`]
   );
 
   const updated = await get<any>('SELECT * FROM users WHERE id = ?', [target.id]);
-  res.json({ ok: true, amount, target: publicUser(updated) });
+  res.json({ ok: true, amount, asset: a, target: publicUser(updated) });
 });
 
 // 救济申请：筹码为负时向系统申请 500 筹码，记录被救济次数
