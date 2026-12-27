@@ -17,6 +17,9 @@ interface EmojiPack {
   id: string; name: string; emojis: string[]; price: number; owned: boolean;
 }
 
+// 默认基础表情（初始自带，无需购买）
+const DEFAULT_EMOJIS = ['😀', '😂', '😍', '😎', '🤝', '👍', '🎉', '💰', '💎', '🃏', '🎨', '❤️'];
+
 export default function ChatRoomPage() {
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
@@ -48,7 +51,7 @@ export default function ChatRoomPage() {
   // 表情面板折叠/展开 + 表情包
   const [showEmojiPanel, setShowEmojiPanel] = useState(false);
   const [emojiPacks, setEmojiPacks] = useState<EmojiPack[]>([]);
-  const [activePackId, setActivePackId] = useState<string>('base'); // 'base' = 基础表情
+  const [activePackId, setActivePackId] = useState<string>('default'); // 'default' = 默认表情包
 
   const listRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -80,7 +83,9 @@ export default function ChatRoomPage() {
   const loadEmojiPacks = async () => {
     try {
       const data = await apiFetch('/chatroom/emoji-packs');
-      setEmojiPacks(data.packs);
+      // 默认表情作为一个独立表情包（永远已拥有），放在最前面
+      const defaultPack: EmojiPack = { id: 'default', name: '默认表情', emojis: DEFAULT_EMOJIS, price: 0, owned: true };
+      setEmojiPacks([defaultPack, ...data.packs]);
     } catch {}
   };
 
@@ -181,8 +186,6 @@ export default function ChatRoomPage() {
     } catch (e: any) { setMsg(e.message); }
   };
 
-  const emojis = ['😀', '😂', '😍', '😎', '🤝', '👍', '🎉', '💰', '💎', '🃏', '🎨', '❤️'];
-
   return (
     <div className="flex flex-col h-screen bg-neutral-900 text-white">
       <header className="bg-black/40 px-2 sm:px-3 py-2 flex items-center gap-1.5 sm:gap-3 flex-wrap">
@@ -261,9 +264,8 @@ export default function ChatRoomPage() {
             {/* 表情折叠面板（像微信：点开选表情，可收起） */}
             {showEmojiPanel && (
               <div className="mb-2 rounded-lg bg-black/40 border border-white/10 overflow-hidden">
-                {/* tab 栏 */}
+                {/* tab 栏（默认表情包 + 付费表情包） */}
                 <div className="flex items-center gap-1 px-2 py-1.5 overflow-x-auto no-scrollbar border-b border-white/10">
-                  <button onClick={() => setActivePackId('base')} className={`px-2 py-1 rounded text-xs whitespace-nowrap shrink-0 ${activePackId === 'base' ? 'bg-white/20' : 'bg-white/5'}`}>基础</button>
                   {emojiPacks.map((p) => (
                     <button key={p.id} onClick={() => setActivePackId(p.id)} className={`px-2 py-1 rounded text-xs whitespace-nowrap shrink-0 ${activePackId === p.id ? 'bg-white/20' : 'bg-white/5'}`}>
                       {p.name}{p.owned ? '' : ' 🔒'}
@@ -278,13 +280,7 @@ export default function ChatRoomPage() {
 
                 {/* 表情网格 */}
                 <div className="p-2 max-h-48 overflow-y-auto">
-                  {activePackId === 'base' ? (
-                    <div className="grid grid-cols-6 sm:grid-cols-8 gap-1">
-                      {emojis.map((e) => (
-                        <button key={e} onClick={() => sendEmoji(e)} className="text-2xl hover:bg-white/10 rounded p-1">{e}</button>
-                      ))}
-                    </div>
-                  ) : (() => {
+                  {(() => {
                     const pack = emojiPacks.find((p) => p.id === activePackId);
                     if (!pack) return null;
                     return (
