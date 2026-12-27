@@ -329,8 +329,10 @@ function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardPr
     diagonals.push(<line key={`d${p.r0}-1`} x1={tl.x} y1={tl.y} x2={br.x} y2={br.y} stroke="#6b4226" strokeWidth={1.2} />);
     diagonals.push(<line key={`d${p.r0}-2`} x1={tr.x} y1={tr.y} x2={bl.x} y2={bl.y} stroke="#6b4226" strokeWidth={1.2} />);
   }
-  // 楚河汉界
+  // 楚河汉界：以中心竖线为界，左右两组独立绘制，留出明显空隙
   const riverY = PAD + 4.5 * CELL;
+  const centerX = PAD + 4.5 * CELL;      // 棋盘中心竖线 x 坐标
+  const riverFontSize = Math.round(CELL * 0.5);  // 字号随格距自适应
 
   return (
     <svg
@@ -345,9 +347,11 @@ function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardPr
       {hLines}
       {vLines}
       {diagonals}
-      {/* 楚河汉界文字 */}
-      <text x={PAD + 4 * CELL} y={riverY} fontSize={20} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚 河</text>
-      <text x={PAD + 5 * CELL} y={riverY} fontSize={20} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉 界</text>
+      {/* 楚河汉界：左组(楚/河)与右组(汉/界)分居中心线两侧，相距 4 格距，禁止跨中心线 */}
+      <text x={centerX - 2 * CELL - CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚</text>
+      <text x={centerX - 2 * CELL + CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">河</text>
+      <text x={centerX + 2 * CELL - CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉</text>
+      <text x={centerX + 2 * CELL + CELL * 0.35} y={riverY} fontSize={riverFontSize} fill="#6b4226" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">界</text>
 
       {/* 上一步标记（目标点：红色同心圆） */}
       {lastMove && (() => {
