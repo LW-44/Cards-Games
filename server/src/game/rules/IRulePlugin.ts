@@ -40,6 +40,8 @@ export interface IRulePlugin {
   legalMoves?(board: BoardState, from: { row: number; col: number }, turn: string): { row: number; col: number }[];
   // 可选：克隆棋盘（默认 JSON 深拷贝即可，插件可覆盖）
   cloneBoard?(board: BoardState): BoardState;
+  // 可选：判断某方是否被将军（供走子音效/提示）
+  isInCheck?(board: BoardState, side: string): boolean;
 }
 
 export function cloneBoardDefault(board: BoardState): BoardState {

@@ -417,6 +417,18 @@ export function setupSocket(io: Server) {
       ack?.(res);
     });
 
+    // 获取棋子合法落点（绿点提示）
+    socket.on('board:getLegalMoves', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (!room.getLegalMoves) return ack?.({ ok: false, error: '该房间不支持查询落点' });
+      const { from } = payload || {};
+      const res = room.getLegalMoves(userId, from);
+      ack?.(res);
+    });
+
     // 落子
     socket.on('board:move', (payload, ack) => {
       const meta = socketMeta.get(socket.id);

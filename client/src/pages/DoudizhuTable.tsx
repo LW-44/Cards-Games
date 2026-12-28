@@ -2,6 +2,7 @@ import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import PlayingCard from '../components/PlayingCard';
+import { playCardPlay, playBomb, playDoubled, playClick } from '../lib/sound';
 
 // 斗地主的牌用通用 PlayingCard 渲染（rank 可能是小王/大王）
 function DdzCard({ card, selected, onClick }: { card: any; selected?: boolean; onClick?: () => void }) {
@@ -45,8 +46,10 @@ export default function DoudizhuTable({ game, me }: { game: any; me: any }) {
   }, [myCards, selected]);
 
   const handleBid = async (score: number) => {
+    playClick();
     const res = await bid(score);
     if (!res.ok) alert(res.error);
+    else if (score > 0) playDoubled();
   };
 
   const handlePlay = async () => {
@@ -56,10 +59,15 @@ export default function DoudizhuTable({ game, me }: { game: any; me: any }) {
     }
     const res = await play(selectedCards.map((c: any) => ({ suit: c.suit, rank: c.rank })));
     if (!res.ok) alert(res.error);
-    else setSelected(new Set());
+    else {
+      setSelected(new Set());
+      if ((res as any).isBomb) playBomb();
+      else playCardPlay();
+    }
   };
 
   const handlePass = async () => {
+    playClick();
     const res = await play([]);
     if (!res.ok) alert(res.error);
     else setSelected(new Set());

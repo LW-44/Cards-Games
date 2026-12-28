@@ -49,7 +49,7 @@ export default function LoginPage() {
         <div className="text-center mb-8">
           <div className="text-6xl mb-2">🃏</div>
           <h1 className="text-3xl font-bold">狼王的服务器</h1>
-          <p className="text-white/60 mt-1">狼王的棋牌乐园</p>
+          <p className="text-white/60 mt-1">狼王的共创社区</p>
         </div>
 
         <div className="bg-black/30 backdrop-blur rounded-2xl p-6 shadow-xl">

@@ -370,7 +370,7 @@ export class DoudizhuRoom {
   }
 
   // 出牌（cards 为空表示"过"）
-  async play(userId: string, cards: DdzCard[]): Promise<{ ok: boolean; reason?: string }> {
+  async play(userId: string, cards: DdzCard[]): Promise<{ ok: boolean; reason?: string; isBomb?: boolean }> {
     const g = this.game!;
     if (g.phase !== 'playing') return { ok: false, reason: '当前不在出牌阶段' };
     if (g.currentTurn !== userId) return { ok: false, reason: '还没轮到你出牌' };
@@ -416,7 +416,8 @@ export class DoudizhuRoom {
 
     // 炸弹/王炸翻倍
     const pat = identifyPattern(cards);
-    if (pat && (pat.type === 'bomb' || pat.type === 'rocket')) g.multiplier *= 2;
+    const isBomb = !!pat && (pat.type === 'bomb' || pat.type === 'rocket');
+    if (isBomb) g.multiplier *= 2;
 
     g.lastPlay = { userId, cards };
     g.passCount = 0;
@@ -424,14 +425,14 @@ export class DoudizhuRoom {
     // 判断胜负
     if (p.cards.length === 0) {
       this.settle(p);
-      return { ok: true };
+      return { ok: true, isBomb };
     }
 
     this.resetPassed();
     this.nextTurn(userId);
     this.broadcastState();
     this.scheduleAuto();
-    return { ok: true };
+    return { ok: true, isBomb };
   }
 
   private cardsInHand(p: DPlayer, cards: DdzCard[]): boolean {

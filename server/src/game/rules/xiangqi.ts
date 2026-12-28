@@ -301,6 +301,7 @@ export const xiangqiPlugin: IRulePlugin = {
   sides: ['red', 'black'],
   initialBoard: makeInitialBoard,
   cloneBoard: cloneBoardDefault,
+  isInCheck,
 
   validateMove(board: BoardState, move: Move, turn: string): { ok: boolean; reason?: string } {
     // 轮到校验由房间层做，这里做静态规则校验

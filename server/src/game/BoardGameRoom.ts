@@ -261,7 +261,30 @@ export class BoardGameRoom {
 
   // ===== 落子 =====
 
-  makeMove(userId: string, from: { row: number; col: number }, to: { row: number; col: number }): { ok: boolean; reason?: string } {
+  // 获取某棋子的合法落点（供前端显示绿点提示）
+  getLegalMoves(userId: string, from: { row: number; col: number }): { ok: boolean; reason?: string; moves?: { row: number; col: number }[] } {
+    if (this.status !== 'playing') return { ok: false, reason: '对局未开始' };
+    const seat = this.seats.find((s) => s.userId === userId);
+    if (!seat) return { ok: false, reason: '观战者或未入座，不能查看' };
+    if (seat.side !== this.turn) return { ok: false, reason: '还没轮到你走' };
+    const piece = this.board[from.row]?.[from.col];
+    if (!piece || piece.side !== this.turn) return { ok: false, reason: '不是你的棋子' };
+    if (this.rule.legalMoves) {
+      const moves = this.rule.legalMoves(this.board, from, this.turn);
+      return { ok: true, moves };
+    }
+    // 兜底：全盘暴力计算
+    const moves: { row: number; col: number }[] = [];
+    for (let r = 0; r < this.rule.rows; r++) {
+      for (let c = 0; c < this.rule.cols; c++) {
+        const move: Move = { from, to: { row: r, col: c }, side: this.turn };
+        if (this.rule.validateMove(this.board, move, this.turn).ok) moves.push({ row: r, col: c });
+      }
+    }
+    return { ok: true, moves };
+  }
+
+  makeMove(userId: string, from: { row: number; col: number }, to: { row: number; col: number }): { ok: boolean; reason?: string; captured?: boolean; isCheck?: boolean; over?: boolean } {
     if (this.status !== 'playing') return { ok: false, reason: '对局未开始' };
     const seat = this.seats.find((s) => s.userId === userId);
     if (!seat) return { ok: false, reason: '观战者或未入座，不能落子' };
@@ -281,13 +304,15 @@ export class BoardGameRoom {
     // 判断终局
     const nextTurn = this.turn === 'red' ? 'black' : 'red';
     const over = this.rule.checkGameOver(this.board, this.moveHistory, nextTurn);
+    const captured = !!move.captured;
+    const isCheck = !over.over && this.rule.isInCheck ? this.rule.isInCheck(this.board, nextTurn) : false;
     if (over.over) {
       this.finishGame(over.result || 'draw');
     } else {
       this.turn = nextTurn;
       this.broadcastState();
     }
-    return { ok: true };
+    return { ok: true, captured, isCheck, over: over.over };
   }
 
   private async persistMove(move: Move) {

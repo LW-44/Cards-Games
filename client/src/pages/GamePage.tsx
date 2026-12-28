@@ -7,7 +7,7 @@ import PlayingCard from '../components/PlayingCard';
 import TexasTable from './TexasTable';
 import DoudizhuTable from './DoudizhuTable';
 import { handValue, isBlackjack, resultText, resultColor } from '../lib/game';
-import { playDeal, playWin, playLose, playBust, playClick, playTurn } from '../lib/sound';
+import { playDeal, playWin, playLose, playBust, playClick, playTurn, playHit, playStand } from '../lib/sound';
 import { getSocket } from '../lib/socket';
 
 const QUICK_PHRASES = ['你好', '加油', '好牌', '再来一局', '👍', '😂', '😎', '🤝'];
@@ -72,7 +72,9 @@ export default function GamePage() {
   };
 
   const handleAction = async (a: string) => {
-    playClick();
+    if (a === 'hit') playHit();
+    else if (a === 'stand') playStand();
+    else playClick();
     const res = await action(a);
     if (!res.ok) alert(res.error);
   };

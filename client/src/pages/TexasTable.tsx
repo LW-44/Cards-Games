@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import PlayingCard from '../components/PlayingCard';
+import { playFold, playCheckTap, playChipBet, playRaise, playAllIn } from '../lib/sound';
 
 const SUITS = ['♠', '♥', '♦', '♣'];
 
@@ -17,6 +18,11 @@ export default function TexasTable({ game, me }: { game: any; me: any }) {
   const myHole = me?.hole || [];
 
   const handleAction = async (a: string, amount?: number) => {
+    if (a === 'fold') playFold();
+    else if (a === 'check') playCheckTap();
+    else if (a === 'call') playChipBet();
+    else if (a === 'raise') playRaise();
+    else if (a === 'allin') playAllIn();
     const res = await action(a, amount);
     if (!res.ok) alert(res.error);
   };

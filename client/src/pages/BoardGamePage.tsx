@@ -4,6 +4,7 @@ import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import { getSocket } from '../lib/socket';
 import { apiFetch } from '../lib/api';
+import { playXiangqiMove, playXiangqiCapture, playXiangqiCheck, playXiangqiWin } from '../lib/sound';
 
 // 棋子 Unicode 显示映射
 const PIECE_GLYPH: Record<string, string> = {
@@ -37,10 +38,34 @@ export default function BoardGamePage() {
   const [chatInput, setChatInput] = useState('');
 
   const chatRef = useRef<HTMLDivElement>(null);
+  const prevMoveLen = useRef(0);
+  const prevResult = useRef('');
 
   // 监听棋盘状态
   useEffect(() => {
-    const onState = (s: BoardState) => setState(s);
+    const onState = (s: BoardState) => {
+      setState(s);
+      // 检测对方走子（moveHistory 长度增加）→ 播放音效
+      const newLen = s.moveHistory?.length || 0;
+      if (newLen > prevMoveLen.current) {
+        const lastMove = s.moveHistory[newLen - 1];
+        // 判断是否是自己走的（自己走已在回调里播过，这里只播对方走）
+        // 简化：只要 moveHistory 增加且不是本回合刚触发，就播。用结果状态判断胜负。
+        if (s.status === 'finished' && s.result !== prevResult.current) {
+          playXiangqiWin();
+          prevResult.current = s.result;
+        } else if (lastMove?.captured) {
+          playXiangqiCapture();
+        } else {
+          playXiangqiMove();
+        }
+        prevMoveLen.current = newLen;
+      }
+      if (s.status === 'finished' && s.result && s.result !== prevResult.current) {
+        if (newLen === prevMoveLen.current) playXiangqiWin();
+        prevResult.current = s.result;
+      }
+    };
     const onChat = (m: any) => setChat((prev) => (prev.some((c) => c.id === m.id) ? prev : [...prev, m].slice(-100)));
     const onSystem = (m: any) => setSystemMessages((prev) => [...prev, m].slice(-50));
     socket.on('board:state', onState);
@@ -73,18 +98,28 @@ export default function BoardGamePage() {
     if (state.turn !== mySide) { setMsg('还没轮到你走'); return; }
 
     const piece = state.board[row][col];
-    // 选中己方棋子
+    // 点击己方棋子：请求合法落点并显示绿点
     if (piece && piece.side === mySide) {
       setSelected({ row, col });
-      // 请求合法落点（本地简化：不请求后端，直接高亮所有可能，实际由后端校验）
-      setLegalTargets([]);
+      socket.emit('board:getLegalMoves', { from: { row, col } }, (res: any) => {
+        if (res?.ok) {
+          setLegalTargets(res.moves || []);
+        } else {
+          setLegalTargets([]);
+          setMsg(res?.error || '无法查询走法');
+        }
+      });
       return;
     }
-    // 尝试落子
+    // 点击合法落点（绿点）或已选中状态下的目标：走子
     if (selected) {
       socket.emit('board:move', { from: selected, to: { row, col } }, (res: any) => {
-        if (!res?.ok) { setMsg(res?.error || '非法走子'); }
-        setSelected(null);
+        if (res?.ok) {
+          setSelected(null);
+          setLegalTargets([]);
+        } else {
+          setMsg(res?.error || '非法走子');
+        }
       });
     }
   };
@@ -164,6 +199,7 @@ export default function BoardGamePage() {
               <XiangqiBoard
                 board={state.board}
                 selected={selected}
+                legalTargets={legalTargets}
                 lastMove={state.moveHistory.length > 0 ? state.moveHistory[state.moveHistory.length - 1] : null}
                 onClickCell={onClickCell}
               />
@@ -284,11 +320,12 @@ function pos(row: number, col: number): { x: number; y: number } {
 interface XiangqiBoardProps {
   board: (any | null)[][];
   selected: { row: number; col: number } | null;
+  legalTargets: { row: number; col: number }[];
   lastMove: { from: { row: number; col: number }; to: { row: number; col: number } } | null;
   onClickCell: (row: number, col: number) => void;
 }
 
-function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardProps) {
+function XiangqiBoard({ board, selected, legalTargets, lastMove, onClickCell }: XiangqiBoardProps) {
   // 棋盘横线（10 条，全部完整贯穿左右；第 4、5 条之间即河界）
   const hLines = [];
   for (let r = 0; r < 10; r++) {
@@ -356,6 +393,22 @@ function XiangqiBoard({ board, selected, lastMove, onClickCell }: XiangqiBoardPr
         const s = pos(selected.row, selected.col);
         return <circle cx={s.x} cy={s.y} r={R + 3} fill="none" stroke="#ffd54f" strokeWidth={3} />;
       })()}
+
+      {/* 合法落点（绿色圆点提示） */}
+      {legalTargets.map((t, i) => {
+        const p = pos(t.row, t.col);
+        const hasPiece = !!board[t.row][t.col];
+        return (
+          <g key={`lt-${i}`} onClick={() => onClickCell(t.row, t.col)} style={{ cursor: 'pointer' }}>
+            {/* 吃子目标用绿色圆环，空格用绿色实心圆点 */}
+            {hasPiece ? (
+              <circle cx={p.x} cy={p.y} r={R + 2} fill="none" stroke="#4caf50" strokeWidth={3} />
+            ) : (
+              <circle cx={p.x} cy={p.y} r={7} fill="#4caf50" />
+            )}
+          </g>
+        );
+      })}
 
       {/* 棋子 */}
       {board.map((row, r) =>
