@@ -29,6 +29,7 @@ export default function LobbyPage() {
   const [allowSpectate, setAllowSpectate] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showLearningNotice, setShowLearningNotice] = useState(false);
 
   // 密码充值（狼王管理员）
   const [showGrant, setShowGrant] = useState(false);
@@ -250,6 +251,10 @@ export default function LobbyPage() {
           <button onClick={() => { if (user?.isGuest) { setError('游客请先注册/登录后再使用聊天房'); return; } navigate('/chatroom'); }} className="px-6 py-3 rounded-xl bg-pink-500 text-white font-bold hover:bg-pink-400 transition shadow-lg">
             💬 聊天房
           </button>
+          <button onClick={() => setShowLearningNotice(true)} className="relative px-6 py-3 rounded-xl bg-indigo-500/70 text-white font-bold hover:bg-indigo-400/70 transition shadow-lg cursor-not-allowed">
+            📚 学习空间
+            <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-green-900 text-xs font-bold shadow">开发 ing</span>
+          </button>
           {user?.role === 'admin' && (
             <button onClick={() => { setShowGrant(true); setGrantMsg(''); }} className="px-6 py-3 rounded-xl bg-emerald-500 text-white font-bold hover:bg-emerald-400 transition shadow-lg">
               💎 密码充值
@@ -429,6 +434,20 @@ export default function LobbyPage() {
             {reliefMsg && <div className="px-3 py-2 rounded bg-white/10 text-yellow-300 text-sm">{reliefMsg}</div>}
             <button onClick={handleRelief} className="w-full py-3 rounded-lg bg-orange-500 text-white font-bold hover:bg-orange-400 transition">
               确认申请救济（+500 筹码）
+            </button>
+          </div>
+        </Modal>
+      )}
+
+      {/* 学习空间开发中提示 */}
+      {showLearningNotice && (
+        <Modal title="📚 学习空间" onClose={() => setShowLearningNotice(false)}>
+          <div className="space-y-3 text-center">
+            <div className="text-5xl">🚧</div>
+            <p className="text-white/80 font-semibold">学习空间正在开发中</p>
+            <p className="text-white/60 text-sm">知识总结、测试网站、讲解教学等内容即将上线，敬请期待。</p>
+            <button onClick={() => setShowLearningNotice(false)} className="w-full py-3 rounded-lg bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300 transition">
+              我知道了
             </button>
           </div>
         </Modal>
