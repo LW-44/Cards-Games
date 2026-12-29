@@ -64,7 +64,9 @@ export default function InviteSystem() {
     socket.emit('invite:accept', { inviteId: invite.id }, (res: any) => {
       if (res?.ok) {
         setInvite(null);
-        navigate(`/game/${res.roomId}`);
+        // 根据房间类型导航：象棋房间走 /board，其它走 /game
+        const path = res.gameType === 'xiangqi' ? `/board/${res.roomId}` : `/game/${res.roomId}`;
+        navigate(path);
       } else {
         setNotice(res?.error || '加入失败');
         setInvite(null);

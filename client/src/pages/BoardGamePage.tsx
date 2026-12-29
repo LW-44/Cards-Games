@@ -36,6 +36,9 @@ export default function BoardGamePage() {
   const [chat, setChat] = useState<any[]>([]);
   const [systemMessages, setSystemMessages] = useState<any[]>([]);
   const [chatInput, setChatInput] = useState('');
+  const [showOnline, setShowOnline] = useState(false);
+  const [inviteMsg, setInviteMsg] = useState('');
+  const { onlineUsers, onlineCount } = useGame();
 
   const chatRef = useRef<HTMLDivElement>(null);
   const prevMoveLen = useRef(0);
@@ -195,6 +198,14 @@ export default function BoardGamePage() {
     setChatInput('');
   };
 
+  const sendInvite = (targetId: string) => {
+    socket.emit('invite:send', { inviteeId: targetId }, (res: any) => {
+      if (res?.ok) setInviteMsg('✅ 邀请已发送');
+      else setInviteMsg(res?.error || '邀请失败');
+      setTimeout(() => setInviteMsg(''), 3000);
+    });
+  };
+
   const handleLeave = () => {
     socket.emit('room:leave', {}, () => {});
     navigate('/');
@@ -220,7 +231,40 @@ export default function BoardGamePage() {
         {state.betAmount > 0 && <span className="text-yellow-300 text-xs">底注 {state.betAmount}</span>}
         {resultText && <span className="text-yellow-300 text-sm font-bold">🏆 {resultText}</span>}
         {state.spectators.length > 0 && <span className="text-white/60 text-xs">👁 {state.spectators.length} 观战</span>}
+        <button onClick={() => setShowOnline(!showOnline)} className="ml-auto text-white/60 hover:text-white text-sm">在线 {onlineCount}</button>
       </header>
+
+      {/* 在线玩家列表（含邀请按钮） */}
+      {showOnline && (
+        <div className="bg-black/40 backdrop-blur border-b border-white/10">
+          <div className="max-w-7xl mx-auto px-3 py-2">
+            <div className="text-white/60 text-xs mb-1">在线玩家（{onlineCount}）</div>
+            {inviteMsg && <div className="text-yellow-300 text-xs mb-1">{inviteMsg}</div>}
+            {onlineUsers && onlineUsers.length > 0 ? (
+              <div className="flex flex-wrap gap-1.5">
+                {onlineUsers.map((u, i) => {
+                  const isSelf = u.userId === user?.id;
+                  const inRoom = !!u.roomId;
+                  return (
+                    <span key={i} className="px-2.5 py-0.5 rounded-full bg-white/10 text-sm flex items-center gap-1.5">
+                      <span>{u.avatar || '🙂'} {u.nickname}</span>
+                      {isSelf ? (
+                        <span className="text-white/40 text-xs">（我）</span>
+                      ) : inRoom ? (
+                        <span className="text-orange-300 text-xs">在房间中</span>
+                      ) : (
+                        <button onClick={() => sendInvite(u.userId)} className="text-xs px-1.5 py-0.5 rounded bg-yellow-400 text-green-900 font-bold hover:bg-yellow-300">邀请</button>
+                      )}
+                    </span>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="text-white/40 text-sm">暂无在线玩家</div>
+            )}
+          </div>
+        </div>
+      )}
 
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden">
         {/* 棋盘区 */}

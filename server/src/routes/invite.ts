@@ -82,7 +82,7 @@ export default router;
 
 // ===== 核心业务函数（供 socket 事件复用） =====
 
-export interface InviteResult { ok: boolean; reason?: string; code?: number; invite?: any; roomId?: string; inviterId?: string; autoRejected?: boolean; }
+export interface InviteResult { ok: boolean; reason?: string; code?: number; invite?: any; roomId?: string; inviterId?: string; autoRejected?: boolean; gameType?: string; }
 
 export async function createInvite(user: any, inviteeId: string, roomId: string): Promise<InviteResult> {
   if (!inviteeId || !roomId) return { ok: false, reason: '参数缺失', code: 400 };
@@ -148,7 +148,7 @@ export async function acceptInvite(userId: string, inviteId: string): Promise<In
   const upd = await run(`UPDATE room_invites SET status = 'accepted' WHERE id = ? AND status = 'pending' AND expires_at > ?`, [inviteId, Date.now()]);
   if (!upd || upd.changes === 0) return { ok: false, reason: '邀请已失效', code: 400 };
   await logInvite(invite.inviter_id, invite.invitee_id, invite.room_id, 'accepted');
-  return { ok: true, roomId: invite.room_id, inviterId: invite.inviter_id };
+  return { ok: true, roomId: invite.room_id, inviterId: invite.inviter_id, gameType: room.gameType || 'blackjack' };
 }
 
 export async function rejectInvite(userId: string, inviteId: string, status: 'rejected' | 'blocked', doBlock = false): Promise<InviteResult> {

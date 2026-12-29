@@ -523,6 +523,24 @@ export function setupSocket(io: Server) {
     socket.on('invite:accept', async (payload, ack) => {
       const result = await acceptInvite(userId, payload?.inviteId);
       if (!result.ok) return ack?.({ ok: false, error: result.reason });
+      // 将被邀请者真正加入房间（此前只更新邀请状态，未入房，导致接受后看不到房间）
+      try {
+        const room = roomManager.getRoom(result.roomId!);
+        if (room) {
+          const user = await get<any>('SELECT * FROM users WHERE id = ?', [userId]);
+          if (user) {
+            room.setUserCache({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips });
+            room.addPlayer({ id: user.id, nickname: user.nickname, avatar: user.avatar, chips: user.chips }, socket.id, false);
+            socket.join(room.id);
+            socketMeta.set(socket.id, { userId, nickname: user.nickname, avatar: user.avatar, roomId: room.id });
+            room.broadcastState();
+            room.broadcast('system:message', { type: 'info', content: `${user.nickname} 接受邀请加入房间` });
+            setOnlineRoom(io, userId, room.id);
+          }
+        }
+      } catch (e: any) {
+        console.error('邀请接受后入房失败:', e);
+      }
       // 通知邀请者
       if (result.inviterId) {
         const inviterSockets = userSockets.get(result.inviterId);
@@ -532,7 +550,7 @@ export function setupSocket(io: Server) {
           }
         }
       }
-      ack?.({ ok: true, roomId: result.roomId });
+      ack?.({ ok: true, roomId: result.roomId, gameType: result.gameType });
     });
 
     // 拒绝邀请
