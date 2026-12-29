@@ -90,18 +90,24 @@ export default function BoardGamePage() {
   const isSpectator = !!user && !me && state?.spectators.some((s) => s.userId === user.id);
   const isHost = state?.hostId === user?.id;
   const mySide = me?.side;
+  // 黑方视角翻转：黑方玩家看到的棋盘要「上下颠倒」，让己方棋子在下
+  const flipBoard = mySide === 'black';
 
-  // 点击棋盘格
+  // 点击棋盘格（传入的是屏幕坐标；翻转视角时需映射回真实坐标）
   const onClickCell = (row: number, col: number) => {
+    // 翻转视角下，屏幕(row,col) 对应真实棋盘 (9-row, 8-col)
+    const realRow = flipBoard ? 9 - row : row;
+    const realCol = flipBoard ? 8 - col : col;
+
     if (state?.status !== 'playing') { setMsg('对局未开始'); return; }
     if (!me) { setMsg('观战者不能落子'); return; }
     if (state.turn !== mySide) { setMsg('还没轮到你走'); return; }
 
-    const piece = state.board[row][col];
+    const piece = state.board[realRow][realCol];
     // 点击己方棋子：请求合法落点并显示绿点
     if (piece && piece.side === mySide) {
-      setSelected({ row, col });
-      socket.emit('board:getLegalMoves', { from: { row, col } }, (res: any) => {
+      setSelected({ row: realRow, col: realCol });
+      socket.emit('board:getLegalMoves', { from: { row: realRow, col: realCol } }, (res: any) => {
         if (res?.ok) {
           setLegalTargets(res.moves || []);
         } else {
@@ -113,7 +119,7 @@ export default function BoardGamePage() {
     }
     // 点击合法落点（绿点）或已选中状态下的目标：走子
     if (selected) {
-      socket.emit('board:move', { from: selected, to: { row, col } }, (res: any) => {
+      socket.emit('board:move', { from: selected, to: { row: realRow, col: realCol } }, (res: any) => {
         if (res?.ok) {
           setSelected(null);
           setLegalTargets([]);
@@ -192,8 +198,8 @@ export default function BoardGamePage() {
         {/* 棋盘区 */}
         <div className="flex-1 flex items-center justify-center p-3 overflow-auto">
           <div className="flex flex-col items-center gap-3">
-            {/* 对手（黑方，上方） */}
-            <SeatBar side="black" seat={state.seats.find((s) => s.side === 'black')} turn={state.turn} />
+            {/* 对手（翻转视角时黑方在下方，故上方显示红方） */}
+            <SeatBar side={flipBoard ? 'red' : 'black'} seat={state.seats.find((s) => s.side === (flipBoard ? 'red' : 'black'))} turn={state.turn} />
             {/* 棋盘（SVG：标准中国象棋棋盘线 + 圆形棋子） */}
             <div className="bg-[#d9a45b] rounded-lg p-2 shadow-xl">
               <XiangqiBoard
@@ -202,10 +208,11 @@ export default function BoardGamePage() {
                 legalTargets={legalTargets}
                 lastMove={state.moveHistory.length > 0 ? state.moveHistory[state.moveHistory.length - 1] : null}
                 onClickCell={onClickCell}
+                flip={flipBoard}
               />
             </div>
-            {/* 自己（红方，下方） */}
-            <SeatBar side="red" seat={state.seats.find((s) => s.side === 'red')} turn={state.turn} />
+            {/* 自己（翻转视角时黑方在下方，故下方显示黑方） */}
+            <SeatBar side={flipBoard ? 'black' : 'red'} seat={state.seats.find((s) => s.side === (flipBoard ? 'black' : 'red'))} turn={state.turn} />
           </div>
         </div>
 
@@ -323,9 +330,16 @@ interface XiangqiBoardProps {
   legalTargets: { row: number; col: number }[];
   lastMove: { from: { row: number; col: number }; to: { row: number; col: number } } | null;
   onClickCell: (row: number, col: number) => void;
+  flip?: boolean;   // 黑方视角：棋盘上下翻转，让己方棋子在下
 }
 
-function XiangqiBoard({ board, selected, legalTargets, lastMove, onClickCell }: XiangqiBoardProps) {
+function XiangqiBoard({ board, selected, legalTargets, lastMove, onClickCell, flip = false }: XiangqiBoardProps) {
+  // 翻转视角：把真实坐标 (row, col) 映射到屏幕坐标（上下颠倒、左右镜像）
+  const screenPos = (row: number, col: number) => {
+    const sr = flip ? 9 - row : row;
+    const sc = flip ? 8 - col : col;
+    return pos(sr, sc);
+  };
   // 棋盘横线（10 条，全部完整贯穿左右；第 4、5 条之间即河界）
   const hLines = [];
   for (let r = 0; r < 10; r++) {
@@ -377,29 +391,33 @@ function XiangqiBoard({ board, selected, legalTargets, lastMove, onClickCell }: 
       {vLines}
       {diagonals}
       {/* 楚河汉界：左组(楚/河)与右组(汉/界)分居中心线两侧，相距 4 格距，禁止跨中心线 */}
-      <text x={centerX - 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">楚</text>
-      <text x={centerX - 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">河</text>
-      <text x={centerX + 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">汉</text>
-      <text x={centerX + 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">界</text>
+      {/* 翻转视角时左右互换，保证文字从己方视角正向阅读 */}
+      <text x={flip ? centerX + 2 * CELL - riverGap : centerX - 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">{flip ? '汉' : '楚'}</text>
+      <text x={flip ? centerX + 2 * CELL + riverGap : centerX - 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">{flip ? '界' : '河'}</text>
+      <text x={flip ? centerX - 2 * CELL - riverGap : centerX + 2 * CELL - riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">{flip ? '楚' : '汉'}</text>
+      <text x={flip ? centerX - 2 * CELL + riverGap : centerX + 2 * CELL + riverGap} y={riverY} fontSize={riverFontSize} fill="#5a3a1e" textAnchor="middle" dominantBaseline="middle" fontFamily="KaiTi, STKaiti, serif">{flip ? '河' : '界'}</text>
 
       {/* 上一步标记（目标点：红色同心圆） */}
       {lastMove && (() => {
-        const t = pos(lastMove.to.row, lastMove.to.col);
+        const t = screenPos(lastMove.to.row, lastMove.to.col);
         return <circle cx={t.x} cy={t.y} r={R + 3} fill="none" stroke="#e53935" strokeWidth={2} />;
       })()}
 
       {/* 选中标记（黄色同心圆光环） */}
       {selected && (() => {
-        const s = pos(selected.row, selected.col);
+        const s = screenPos(selected.row, selected.col);
         return <circle cx={s.x} cy={s.y} r={R + 3} fill="none" stroke="#ffd54f" strokeWidth={3} />;
       })()}
 
       {/* 合法落点（绿色圆点提示） */}
       {legalTargets.map((t, i) => {
-        const p = pos(t.row, t.col);
+        const p = screenPos(t.row, t.col);
         const hasPiece = !!board[t.row][t.col];
+        // 点击绿点时传入屏幕坐标（sr/sc），onClickCell 会映射回真实坐标
+        const sr = flip ? 9 - t.row : t.row;
+        const sc = flip ? 8 - t.col : t.col;
         return (
-          <g key={`lt-${i}`} onClick={() => onClickCell(t.row, t.col)} style={{ cursor: 'pointer' }}>
+          <g key={`lt-${i}`} onClick={() => onClickCell(sr, sc)} style={{ cursor: 'pointer' }}>
             {/* 吃子目标用绿色圆环，空格用绿色实心圆点 */}
             {hasPiece ? (
               <circle cx={p.x} cy={p.y} r={R + 2} fill="none" stroke="#4caf50" strokeWidth={3} />
@@ -414,14 +432,17 @@ function XiangqiBoard({ board, selected, legalTargets, lastMove, onClickCell }: 
       {board.map((row, r) =>
         row.map((cell, c) => {
           if (!cell) return null;
-          const p = pos(r, c);
+          const p = screenPos(r, c);
           const isRed = cell.side === 'red';
           const glyph = PIECE_GLYPH[`${cell.side}_${cell.type}`] || '?';
           const fill = isRed ? '#f7d9b8' : '#f5ead8';
           const stroke = isRed ? '#c0392b' : '#333333';
           const textColor = isRed ? '#c0392b' : '#222222';
+          // 点击棋子时传入屏幕坐标（sr/sc），onClickCell 会映射回真实坐标
+          const sr = flip ? 9 - r : r;
+          const sc = flip ? 8 - c : c;
           return (
-            <g key={`${r}-${c}`} onClick={() => onClickCell(r, c)} style={{ cursor: 'pointer' }}>
+            <g key={`${r}-${c}`} onClick={() => onClickCell(sr, sc)} style={{ cursor: 'pointer' }}>
               {/* 阴影 */}
               <circle cx={p.x + 1} cy={p.y + 2} r={R} fill="rgba(0,0,0,0.25)" />
               {/* 棋子主体（正圆） */}
