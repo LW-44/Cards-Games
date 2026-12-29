@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth';
+import logo from '../assets/logo.jpg';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -47,7 +48,7 @@ export default function LoginPage() {
     <div className="felt-bg min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-6xl mb-2">🃏</div>
+          <img src={logo} alt="狼王的服务器" className="w-28 h-28 rounded-full object-cover mx-auto mb-3 ring-4 ring-white/20 shadow-2xl" />
           <h1 className="text-3xl font-bold">狼王的服务器</h1>
           <p className="text-white/60 mt-1">狼王的共创社区</p>
         </div>
