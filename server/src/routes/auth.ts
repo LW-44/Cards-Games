@@ -166,6 +166,10 @@ router.post('/me/recharge', authWithUser, async (req, res) => {
 
 // 成为管理员：输入密码 341144，将当前用户设为管理员，头像改为狼 🐺
 router.post('/become-admin', authWithUser, async (req, res) => {
+  // 游客账号不能成为管理员（无密码登录的临时账号，禁止提权）
+  if (req.user!.isGuest) {
+    return res.status(403).json({ error: '游客账号不能成为管理员，请先注册/登录正式账号' });
+  }
   const { password } = req.body;
   if (password !== config.grantPassword) {
     return res.status(403).json({ error: '密码错误' });
