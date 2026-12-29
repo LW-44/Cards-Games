@@ -81,29 +81,41 @@ export function setupSocket(io: Server) {
 
     socket.on('disconnect', () => {
       const meta = socketMeta.get(socket.id);
-      if (meta?.roomId) {
-        const room = roomManager.getRoom(meta.roomId);
-        if (room) {
-          room.removePlayer(meta.userId!);
-          room.broadcastState();
-          room.broadcast('system:message', { type: 'info', content: `${meta.nickname || '玩家'} 已断开连接` });
-          // 最后一人断开即解散房间
-          roomManager.cleanupIfEmpty(meta.roomId);
-        }
-      }
-      // 画板房间：清理该用户未完成的预览笔迹/光标
-      if (meta?.userId) {
-        socket.to('canvas-room').emit('canvas:cursor:clear', { userId: meta.userId });
-      }
-      if (meta?.userId) onlineUsers.delete(meta.userId);
-      // 清理 userId -> socketId 集合
-      if (meta?.userId) {
-        const set = userSockets.get(meta.userId);
+      const userId = meta?.userId;
+      const roomId = meta?.roomId;
+
+      // 先清理 userId -> socketId 集合，并判断该用户是否还有其它存活连接
+      let hasOtherConnection = false;
+      if (userId) {
+        const set = userSockets.get(userId);
         if (set) {
           set.delete(socket.id);
-          if (set.size === 0) userSockets.delete(meta.userId);
+          if (set.size === 0) {
+            userSockets.delete(userId);
+          } else {
+            hasOtherConnection = true;
+          }
         }
       }
+
+      // 只有该用户所有连接都断开时，才真正处理「离开房间 / 下线」，
+      // 避免多标签页/刷新时一个连接断开就把玩家误判为下线、清空座位。
+      if (userId && !hasOtherConnection) {
+        if (roomId) {
+          const room = roomManager.getRoom(roomId);
+          if (room) {
+            room.removePlayer(userId);
+            room.broadcastState();
+            room.broadcast('system:message', { type: 'info', content: `${meta!.nickname || '玩家'} 已断开连接` });
+            // 最后一人断开即解散房间
+            roomManager.cleanupIfEmpty(roomId);
+          }
+        }
+        // 画板房间：清理该用户未完成的预览笔迹/光标
+        socket.to('canvas-room').emit('canvas:cursor:clear', { userId });
+        onlineUsers.delete(userId);
+      }
+
       broadcastOnline(io);
       socketMeta.delete(socket.id);
     });

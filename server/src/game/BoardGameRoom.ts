@@ -55,6 +55,8 @@ export class BoardGameRoom {
   private betProposal: BetProposal | null = null;
   private betAmount = 0;       // 已锁定的底注
   private result: string = ''; // 对局结果
+  // 断线座位延迟清理：等待阶段断线不立即清空座位，给瞬断重连留时间
+  private pendingSeatClear = new Map<string, NodeJS.Timeout>();
 
   constructor(opts: {
     id: string; code: string; name: string; hostId: string;
@@ -167,8 +169,21 @@ export class BoardGameRoom {
       if (this.status === 'playing' && this.turn === seat.side) {
         this.handleDisconnectPenalty(seat);
       } else if (this.status === 'waiting') {
-        // 等待阶段退出：清空座位
-        this.clearSeat(seat);
+        // 等待阶段断线：保留座位，延迟 30 秒再清空，给瞬断重连留时间
+        // （避免网络抖动导致玩家被立即踢出座位）
+        const existing = this.pendingSeatClear.get(userId);
+        if (existing) clearTimeout(existing);
+        const timer = setTimeout(() => {
+          const s = this.seats.find((x) => x.userId === userId);
+          // 若该座位仍处于断线状态，才清空
+          if (s && s.connected === false && this.status === 'waiting') {
+            this.clearSeat(s);
+            this.broadcastState();
+            this.broadcast('system:message', { type: 'info', content: `${s.nickname || '玩家'} 离开房间` });
+          }
+          this.pendingSeatClear.delete(userId);
+        }, 30000);
+        this.pendingSeatClear.set(userId, timer);
       }
     }
   }
@@ -185,6 +200,12 @@ export class BoardGameRoom {
 
   reconnect(userId: string, socketId: string): boolean {
     this.socketIds.set(userId, socketId);
+    // 取消该用户的延迟清座位定时器（重连成功）
+    const pending = this.pendingSeatClear.get(userId);
+    if (pending) {
+      clearTimeout(pending);
+      this.pendingSeatClear.delete(userId);
+    }
     const seat = this.seats.find((s) => s.userId === userId);
     if (seat) {
       seat.connected = true;

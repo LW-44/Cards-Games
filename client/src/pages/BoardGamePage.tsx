@@ -66,9 +66,22 @@ export default function BoardGamePage() {
         prevResult.current = s.result;
       }
     };
+    // 断线重连后恢复房间（避免网络瞬断后被当作离线清出座位）
+    const onConnect = () => {
+      if (roomId) {
+        socket.emit('room:reconnect', { roomId }, (res: any) => {
+          if (res?.ok) {
+            socket.emit('board:getState', {}, (r: any) => {
+              if (r?.ok) setState(r.state);
+            });
+          }
+        });
+      }
+    };
     const onChat = (m: any) => setChat((prev) => (prev.some((c) => c.id === m.id) ? prev : [...prev, m].slice(-100)));
     const onSystem = (m: any) => setSystemMessages((prev) => [...prev, m].slice(-50));
     socket.on('board:state', onState);
+    socket.on('connect', onConnect);
     socket.on('chat:message', onChat);
     socket.on('system:message', onSystem);
     // 主动拉一次状态
@@ -77,10 +90,11 @@ export default function BoardGamePage() {
     });
     return () => {
       socket.off('board:state', onState);
+      socket.off('connect', onConnect);
       socket.off('chat:message', onChat);
       socket.off('system:message', onSystem);
     };
-  }, [socket]);
+  }, [socket, roomId]);
 
   useEffect(() => {
     chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
