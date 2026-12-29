@@ -146,13 +146,27 @@ export default function BoardGamePage() {
 
   const proposeBet = () => {
     socket.emit('board:proposeBet', { amount: betInput }, (res: any) => {
-      if (!res?.ok) setMsg(res?.error || '提议失败');
+      if (!res?.ok) {
+        setMsg(res?.error || '提议失败');
+      } else {
+        // 乐观更新：立即刷新本地状态，避免依赖广播导致移动端"点没反应"
+        socket.emit('board:getState', {}, (r: any) => {
+          if (r?.ok) setState(r.state);
+        });
+      }
     });
   };
 
   const agreeBet = () => {
     socket.emit('board:agreeBet', {}, (res: any) => {
-      if (!res?.ok) setMsg(res?.error || '同意失败');
+      if (!res?.ok) {
+        setMsg(res?.error || '同意失败');
+      } else {
+        // 乐观更新：立即刷新本地状态
+        socket.emit('board:getState', {}, (r: any) => {
+          if (r?.ok) setState(r.state);
+        });
+      }
     });
   };
 
@@ -242,14 +256,14 @@ export default function BoardGamePage() {
                 {state.betProposal ? (
                   <div className="text-sm">
                     <div className="text-white/70">当前提议底注：<span className="text-yellow-300 font-bold">{state.betProposal.amount}</span> 筹码</div>
-                    {me && !me.betAgreed && <button onClick={agreeBet} className="w-full py-2 rounded bg-green-500 text-white font-bold text-sm">同意下注</button>}
+                    {me && !me.betAgreed && <button type="button" onClick={agreeBet} style={{ touchAction: 'manipulation' }} className="w-full py-3 rounded bg-green-500 text-white font-bold text-sm active:bg-green-600">同意下注</button>}
                     {state.seats.every((s) => s.betAgreed) && <div className="text-green-400 text-xs">双方已同意，等待开局</div>}
                   </div>
                 ) : (
                   me && (
                     <div className="space-y-2">
-                      <input type="number" value={betInput} onChange={(e) => setBetInput(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-white/10 text-sm" min={0} placeholder="下注金额（0=不赌）" />
-                      <button onClick={proposeBet} className="w-full py-2 rounded bg-amber-500 text-white font-bold text-sm">提出下注</button>
+                      <input type="number" inputMode="numeric" value={betInput} onChange={(e) => setBetInput(Number(e.target.value))} className="w-full px-2 py-1.5 rounded bg-white/10 text-sm" min={0} placeholder="下注金额（0=不赌）" />
+                      <button type="button" onClick={proposeBet} style={{ touchAction: 'manipulation' }} className="w-full py-3 rounded bg-amber-500 text-white font-bold text-sm active:bg-amber-600">提出下注</button>
                     </div>
                   )
                 )}

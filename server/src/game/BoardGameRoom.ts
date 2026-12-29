@@ -230,14 +230,15 @@ export class BoardGameRoom {
     return { ok: true };
   }
 
-  agreeBet(userId: string): { ok: boolean; reason?: string } {
+  async agreeBet(userId: string): Promise<{ ok: boolean; reason?: string }> {
     if (!this.betProposal) return { ok: false, reason: '尚未提出下注' };
     const seat = this.seats.find((s) => s.userId === userId);
     if (!seat) return { ok: false, reason: '你未入座' };
     seat.betAgreed = true;
-    // 双方都同意且两个座位都有人 → 开局
+    // 双方都同意且两个座位都有人 → 开局（await 等待扣费/开局完成，保证状态一致）
     if (this.seats.every((s) => s.userId && s.betAgreed)) {
-      this.startGame();
+      await this.startGame();
+      return { ok: true };
     }
     this.broadcastState();
     return { ok: true };

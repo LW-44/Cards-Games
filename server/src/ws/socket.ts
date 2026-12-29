@@ -419,13 +419,13 @@ export function setupSocket(io: Server) {
     });
 
     // 同意下注
-    socket.on('board:agreeBet', (payload, ack) => {
+    socket.on('board:agreeBet', async (payload, ack) => {
       const meta = socketMeta.get(socket.id);
       if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
       const room = roomManager.getRoom(meta.roomId);
       if (!room) return ack?.({ ok: false, error: '房间不存在' });
       if (!room.agreeBet) return ack?.({ ok: false, error: '该房间不支持下注' });
-      const res = room.agreeBet(userId);
+      const res = await room.agreeBet(userId);
       ack?.(res);
     });
 
