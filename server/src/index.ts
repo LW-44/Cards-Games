@@ -16,6 +16,7 @@ import chatroomRouter, { sweepExpiredRedpacks } from './routes/chatroom.js';
 import communityRouter from './routes/community.js';
 import inviteRouter, { sweepExpiredInvites } from './routes/invite.js';
 import walletRouter from './routes/wallet.js';
+import bugboxRouter from './routes/bugbox.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -54,6 +55,13 @@ async function main() {
   app.use('/api', communityRouter);
   app.use('/api', inviteRouter);
   app.use('/api', walletRouter);
+  app.use('/api', bugboxRouter);
+
+  // 静态托管上传的 Bug 附件图片/PDF
+  const uploadDir = path.resolve(__dirname, '../../..', 'data', 'uploads');
+  if (fs.existsSync(uploadDir)) {
+    app.use('/uploads', express.static(uploadDir));
+  }
 
   // 静态托管前端构建产物（生产部署时启用）
   const clientDist = path.resolve(__dirname, '../../client/dist');

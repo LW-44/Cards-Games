@@ -12,6 +12,7 @@ import CanvasPage from './pages/CanvasPage';
 import ChatRoomPage from './pages/ChatRoomPage';
 import BoardGamePage from './pages/BoardGamePage';
 import WalletPage from './pages/WalletPage';
+import BugBoxPage from './pages/BugBoxPage';
 import CommunityNotice from './components/CommunityNotice';
 import InviteSystem from './components/InviteSystem';
 
@@ -43,6 +44,7 @@ export default function App() {
         <Route path="/canvas" element={<Protected><CanvasPage /></Protected>} />
         <Route path="/chatroom" element={<Protected><ChatRoomPage /></Protected>} />
         <Route path="/wallet" element={<Protected><WalletPage /></Protected>} />
+        <Route path="/bugbox" element={<Protected><BugBoxPage /></Protected>} />
         <Route path="/help" element={<Protected><HelpPage /></Protected>} />
         <Route path="/profile" element={<Protected><ProfilePage /></Protected>} />
         <Route path="/admin" element={<Protected><AdminPage /></Protected>} />

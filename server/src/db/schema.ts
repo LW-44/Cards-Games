@@ -373,6 +373,46 @@ CREATE TABLE IF NOT EXISTS system_updates (
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- ===== Bug 留言箱 =====
+
+-- Bug 留言（玩家提交；附件最多 3 张，存 JSON 数组路径）
+CREATE TABLE IF NOT EXISTS bug_reports (
+  id            TEXT PRIMARY KEY,
+  title         TEXT NOT NULL,
+  description   TEXT NOT NULL,
+  repro_steps   TEXT DEFAULT '',
+  attachments   TEXT DEFAULT '[]',                 -- JSON: ["/uploads/xxx.png", ...]
+  author_id     TEXT NOT NULL,
+  author_nickname TEXT NOT NULL,
+  status        TEXT NOT NULL DEFAULT 'pending',   -- pending | processing | fixed | rejected | rewarded
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Bug 批注 + 状态变更日志（历史只增不删）
+CREATE TABLE IF NOT EXISTS bug_comments (
+  id            TEXT PRIMARY KEY,
+  bug_id        TEXT NOT NULL,
+  admin_id      TEXT NOT NULL,
+  admin_nickname TEXT NOT NULL,
+  content       TEXT DEFAULT '',
+  status_from   TEXT DEFAULT '',
+  status_to     TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Bug 奖励记录（含幂等键，防重复发奖）
+CREATE TABLE IF NOT EXISTS bug_rewards (
+  id            TEXT PRIMARY KEY,
+  bug_id        TEXT NOT NULL,
+  recipient_id  TEXT NOT NULL,
+  admin_id      TEXT NOT NULL,
+  admin_nickname TEXT NOT NULL,
+  asset         TEXT NOT NULL,                     -- chips | diamonds
+  amount        INTEGER NOT NULL,
+  idempotency_key TEXT NOT NULL UNIQUE,            -- 幂等键：bug_id + asset + 序号
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ===== 房间邀请 =====
 
 -- 邀请记录（状态机：pending→accepted/rejected/timeout/blocked/auto_rejected）

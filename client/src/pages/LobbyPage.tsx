@@ -255,6 +255,11 @@ export default function LobbyPage() {
           <button onClick={() => { if (user?.isGuest) { setError('游客请先注册/登录后再使用货币兑换'); return; } navigate('/wallet'); }} className="px-6 py-3 rounded-xl bg-cyan-500 text-white font-bold hover:bg-cyan-400 transition shadow-lg">
             💱 货币兑换
           </button>
+          {!user?.isGuest && (
+            <button onClick={() => navigate('/bugbox')} className="px-6 py-3 rounded-xl bg-orange-500 text-white font-bold hover:bg-orange-400 transition shadow-lg">
+              🐛 Bug 留言箱
+            </button>
+          )}
           <button onClick={() => setShowLearningNotice(true)} className="relative px-6 py-3 rounded-xl bg-indigo-500/70 text-white font-bold hover:bg-indigo-400/70 transition shadow-lg cursor-not-allowed">
             📚 学习空间
             <span className="absolute -top-2 -right-2 px-2 py-0.5 rounded-full bg-amber-400 text-green-900 text-xs font-bold shadow">开发 ing</span>
