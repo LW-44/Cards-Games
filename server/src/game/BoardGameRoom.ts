@@ -57,6 +57,9 @@ export class BoardGameRoom {
   private result: string = ''; // 对局结果
   // 断线座位延迟清理：等待阶段断线不立即清空座位，给瞬断重连留时间
   private pendingSeatClear = new Map<string, NodeJS.Timeout>();
+  // 对局中断线宽限期：30 秒内重连取消惩罚，超时才执行断线补偿
+  private disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private static readonly DISCONNECT_GRACE_MS = 30000;
 
   constructor(opts: {
     id: string; code: string; name: string; hostId: string;
@@ -165,9 +168,9 @@ export class BoardGameRoom {
     const seat = this.seats.find((s) => s.userId === userId);
     if (seat) {
       seat.connected = false;
-      // 对局中断线：扣 1000 赔偿对手 + 判负
       if (this.status === 'playing' && this.turn === seat.side) {
-        this.handleDisconnectPenalty(seat);
+        // 对局中断线：进入 30 秒宽限期，重连则继续，超时才扣 1000 赔偿对手 + 判负
+        this.scheduleDisconnectPenalty(seat);
       } else if (this.status === 'waiting') {
         // 等待阶段断线：保留座位，延迟 30 秒再清空，给瞬断重连留时间
         // （避免网络抖动导致玩家被立即踢出座位）
@@ -188,6 +191,23 @@ export class BoardGameRoom {
     }
   }
 
+  // 对局中断线宽限期：30 秒内重连则取消惩罚，超时才执行断线补偿
+  private scheduleDisconnectPenalty(seat: Seat) {
+    const userId = seat.userId;
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) clearTimeout(existing);
+    this.broadcast('system:message', { type: 'warning', content: `${seat.nickname || '玩家'} 断线，30 秒内可重连…` });
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(userId);
+      const s = this.seats.find((x) => x.userId === userId);
+      // 仍处于断线状态且对局进行中，才执行补偿
+      if (s && s.connected === false && this.status === 'playing') {
+        this.handleDisconnectPenalty(s);
+      }
+    }, BoardGameRoom.DISCONNECT_GRACE_MS);
+    this.disconnectTimers.set(userId, timer);
+  }
+
   private clearSeat(seat: Seat) {
     seat.userId = '';
     seat.nickname = '';
@@ -205,6 +225,12 @@ export class BoardGameRoom {
     if (pending) {
       clearTimeout(pending);
       this.pendingSeatClear.delete(userId);
+    }
+    // 取消对局中断线宽限定时器（重连成功）
+    const dt = this.disconnectTimers.get(userId);
+    if (dt) {
+      clearTimeout(dt);
+      this.disconnectTimers.delete(userId);
     }
     const seat = this.seats.find((s) => s.userId === userId);
     if (seat) {
@@ -544,6 +570,9 @@ export class BoardGameRoom {
   }
 
   destroy() {
-    // 无定时器需要清理
+    for (const t of this.pendingSeatClear.values()) clearTimeout(t);
+    for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    this.pendingSeatClear.clear();
+    this.disconnectTimers.clear();
   }
 }

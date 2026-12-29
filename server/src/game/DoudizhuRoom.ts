@@ -60,7 +60,7 @@ export class DoudizhuRoom {
   private actionTimer: NodeJS.Timeout | null = null;
   // 断线宽限计时器：userId -> timeout（宽限期内重连则取消惩罚）
   private disconnectTimers = new Map<string, NodeJS.Timeout>();
-  private static readonly DISCONNECT_GRACE_MS = 20000; // 断线宽限期 20 秒
+  private static readonly DISCONNECT_GRACE_MS = 30000; // 断线宽限期 30 秒
 
   constructor(opts: {
     id: string; code: string; name: string; hostId: string;
@@ -135,7 +135,7 @@ export class DoudizhuRoom {
     }
   }
 
-  // 断线宽限期：20 秒内重连则取消惩罚，超时则扣筹码结束对局
+  // 断线宽限期：30 秒内重连则取消惩罚，超时则扣筹码结束对局
   private scheduleDisconnectPenalty(userId: string) {
     // 若已有计时器则先清除，重新计时
     const existing = this.disconnectTimers.get(userId);

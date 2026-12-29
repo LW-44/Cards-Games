@@ -51,6 +51,9 @@ export class Room {
   private spectators: Set<string> = new Set(); // userId
   private turnTimer: NodeJS.Timeout | null = null;
   private betTimer: NodeJS.Timeout | null = null;
+  // 断线宽限期：30 秒内重连取消托管，超时才自动托管
+  private disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private static readonly DISCONNECT_GRACE_MS = 30000;
 
   constructor(opts: {
     id: string;
@@ -156,8 +159,31 @@ export class Room {
       // 若游戏未开始，直接移除；游戏中则保留（断线重连）
       if (this.game && this.game.phase === 'idle') {
         this.game.players = this.game.players.filter((p) => p.userId !== userId);
+      } else if (this.game && this.game.phase !== 'settlement') {
+        // 对局中断线：启动 30 秒宽限期，超时才自动托管
+        this.scheduleDisconnectAutoPlay(userId);
       }
     }
+  }
+
+  // 断线宽限期：30 秒内重连取消，超时自动托管（按基本策略）
+  private scheduleDisconnectAutoPlay(userId: string) {
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) clearTimeout(existing);
+    this.broadcast('system:message', { type: 'warning', content: '有玩家断线，30 秒内可重连…' });
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(userId);
+      const p = this.game?.players.find((x) => x.userId === userId);
+      // 仍断线且轮到该玩家行动 → 托管
+      if (p && p.connected === false && this.game && this.game.phase === 'acting' && this.game.currentTurn === userId) {
+        this.autoPlayDisconnected(p);
+        this.nextTurn();
+      } else if (p && p.connected === false && this.game && this.game.phase === 'acting') {
+        // 宽限结束但未轮到：标记，等 nextTurn 遇到时托管（nextTurn 会跳过宽限检查）
+        this.broadcastState();
+      }
+    }, Room.DISCONNECT_GRACE_MS);
+    this.disconnectTimers.set(userId, timer);
   }
 
   reconnect(userId: string, socketId: string): boolean {
@@ -167,6 +193,9 @@ export class Room {
       this.socketIds.set(userId, socketId);
       if (player) player.connected = true;
       this.spectators.delete(userId);
+      // 取消断线宽限定时器（重连成功）
+      const dt = this.disconnectTimers.get(userId);
+      if (dt) { clearTimeout(dt); this.disconnectTimers.delete(userId); }
       return true;
     }
     return false;
@@ -563,7 +592,15 @@ export class Room {
     const order = this.game!.players.filter((p) => !p.isSpectator).sort((a, b) => a.seatIndex - b.seatIndex);
     for (const p of order) {
       if (p.connected === false) {
-        // 断线玩家自动托管（按基本策略：值>=17停，否则要牌）
+        // 断线玩家：若仍在宽限期内，挂起等待重连；宽限结束后才托管
+        if (this.disconnectTimers.has(p.userId)) {
+          // 宽限期未结束：等待定时器回调推进，先广播提示并返回
+          this.game!.currentTurn = p.userId;
+          this.game!.turnDeadline = Date.now() + Room.DISCONNECT_GRACE_MS;
+          this.broadcastState();
+          return;
+        }
+        // 宽限期已结束：自动托管（按基本策略：值>=17停，否则要牌）
         this.autoPlayDisconnected(p);
         continue;
       }
@@ -1038,5 +1075,7 @@ export class Room {
   destroy() {
     if (this.turnTimer) clearTimeout(this.turnTimer);
     if (this.betTimer) clearTimeout(this.betTimer);
+    for (const t of this.disconnectTimers.values()) clearTimeout(t);
+    this.disconnectTimers.clear();
   }
 }

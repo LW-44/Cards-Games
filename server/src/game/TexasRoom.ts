@@ -60,6 +60,9 @@ export class TexasRoom {
   private spectators = new Set<string>();
   private userCache = new Map<string, UserInfo>();
   private actionTimer: NodeJS.Timeout | null = null;
+  // 断线宽限期：30 秒内重连取消惩罚，超时自动弃牌判负
+  private disconnectTimers = new Map<string, NodeJS.Timeout>();
+  private static readonly DISCONNECT_GRACE_MS = 30000;
 
   constructor(opts: {
     id: string; code: string; name: string; hostId: string;
@@ -126,8 +129,36 @@ export class TexasRoom {
     const p = this.game?.players.find((x) => x.userId === userId);
     if (p) {
       p.connected = false;
-      if (this.game && this.game.phase === 'idle') this.game.players = this.game.players.filter((x) => x.userId !== userId);
+      if (this.game && this.game.phase === 'idle') {
+        this.game.players = this.game.players.filter((x) => x.userId !== userId);
+      } else if (this.game && this.game.phase !== 'settlement') {
+        // 对局中断线：30 秒宽限期，重连则继续，超时自动弃牌判负
+        this.scheduleDisconnectFold(userId);
+      }
     }
+  }
+
+  // 断线宽限期：30 秒内重连取消，超时自动弃牌
+  private scheduleDisconnectFold(userId: string) {
+    const existing = this.disconnectTimers.get(userId);
+    if (existing) clearTimeout(existing);
+    this.broadcast('system:message', { type: 'warning', content: '有玩家断线，30 秒内可重连…' });
+    const timer = setTimeout(() => {
+      this.disconnectTimers.delete(userId);
+      const g = this.game;
+      const p = g?.players.find((x) => x.userId === userId);
+      if (p && p.connected === false && g && g.phase !== 'idle' && g.phase !== 'settlement' && !p.folded && !p.allIn) {
+        // 轮到该玩家则走 fold 流程；否则直接标记弃牌（回合推进时会自动跳过）
+        if (g.currentTurn === userId) {
+          this.playerAction(userId, 'fold');
+        } else {
+          p.folded = true;
+          p.lastAction = 'fold';
+          this.broadcastState();
+        }
+      }
+    }, TexasRoom.DISCONNECT_GRACE_MS);
+    this.disconnectTimers.set(userId, timer);
   }
 
   reconnect(userId: string, socketId: string): boolean {
@@ -137,6 +168,9 @@ export class TexasRoom {
       this.socketIds.set(userId, socketId);
       if (p) p.connected = true;
       this.spectators.delete(userId);
+      // 取消断线宽限定时器
+      const dt = this.disconnectTimers.get(userId);
+      if (dt) { clearTimeout(dt); this.disconnectTimers.delete(userId); }
       return true;
     }
     return false;
@@ -187,7 +221,7 @@ export class TexasRoom {
     this.broadcast('chat:message', msg);
   }
 
-  destroy() { if (this.actionTimer) clearTimeout(this.actionTimer); }
+  destroy() { if (this.actionTimer) clearTimeout(this.actionTimer); for (const t of this.disconnectTimers.values()) clearTimeout(t); this.disconnectTimers.clear(); }
 
   // ===== 游戏流程 =====
   startGame() {
