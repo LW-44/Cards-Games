@@ -164,7 +164,24 @@ export async function runMigrations() {
     await exec(stmt);
   }
   await migrateColumns();
+  await migrateSystemUpdates();
   await seedStaticData();
+}
+
+// 迁移旧版 system_update 单条公告到新的 system_updates 更新日志表（只搬一次）
+async function migrateSystemUpdates() {
+  try {
+    // 若 system_updates 表为空，且有旧版 system_update 内容，则搬过去
+    const count = await get<any>('SELECT COUNT(*) as c FROM system_updates');
+    if (count.c > 0) return;
+    const old = await get<any>("SELECT content, updated_by, updated_at FROM community_announcements WHERE id = 'system_update'");
+    if (old && old.content && old.content.trim() && old.content !== '欢迎来到狼王的服务器！') {
+      await run('INSERT INTO system_updates (id, content, updated_by) VALUES (?,?,?)',
+        [newId('su_'), old.content, old.updated_by || '']);
+    }
+  } catch (e) {
+    console.warn('[migrate] migrateSystemUpdates 失败:', (e as any)?.message);
+  }
 }
 
 // 增量迁移：为已存在的表补齐后加的字段（CREATE TABLE IF NOT EXISTS 不会更新旧表）

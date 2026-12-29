@@ -365,6 +365,14 @@ CREATE TABLE IF NOT EXISTS community_announcements (
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+-- 系统更新日志（每次更新追加一条，累积展示）
+CREATE TABLE IF NOT EXISTS system_updates (
+  id            TEXT PRIMARY KEY,
+  content       TEXT NOT NULL DEFAULT '',
+  updated_by    TEXT DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 -- ===== 房间邀请 =====
 
 -- 邀请记录（状态机：pending→accepted/rejected/timeout/blocked/auto_rejected）
