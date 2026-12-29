@@ -40,13 +40,8 @@ export default function ChatRoomPage() {
   const [rpAsset, setRpAsset] = useState<'chips' | 'diamonds'>('chips');
   const [rpTotal, setRpTotal] = useState(100);
   const [rpCount, setRpCount] = useState(5);
-  const [showDiamond, setShowDiamond] = useState(false);
-  const [exchCount, setExchCount] = useState(1);
   const [showPin, setShowPin] = useState(false);
   const [pinContent, setPinContent] = useState('');
-  const [showGrant, setShowGrant] = useState(false);
-  const [grantNickname, setGrantNickname] = useState('');
-  const [grantAmount, setGrantAmount] = useState(1);
   const [showRedpackList, setShowRedpackList] = useState(false);
   // 表情面板折叠/展开 + 表情包
   const [showEmojiPanel, setShowEmojiPanel] = useState(false);
@@ -160,29 +155,12 @@ export default function ChatRoomPage() {
     } catch (e: any) { setMsg(e.message); }
   };
 
-  const exchangeDiamond = async () => {
-    try {
-      const r = await apiFetch('/chatroom/diamonds/exchange', { method: 'POST', body: JSON.stringify({ count: exchCount }) });
-      setMsg(`兑换成功：${r.exchanged} 钻石 → ${r.chips} 筹码`);
-      setShowDiamond(false);
-      refresh();
-    } catch (e: any) { setMsg(e.message); }
-  };
-
   const setPinMsg = async () => {
     try {
       await apiFetch('/chatroom/pin', { method: 'POST', body: JSON.stringify({ content: pinContent }) });
       setShowPin(false);
       setPinContent('');
       load();
-    } catch (e: any) { setMsg(e.message); }
-  };
-
-  const grantDiamond = async () => {
-    try {
-      await apiFetch('/chatroom/diamonds/grant', { method: 'POST', body: JSON.stringify({ targetNickname: grantNickname, amount: grantAmount }) });
-      setMsg(`已发放 ${grantAmount} 钻石给 ${grantNickname}`);
-      setShowGrant(false);
     } catch (e: any) { setMsg(e.message); }
   };
 
@@ -200,8 +178,6 @@ export default function ChatRoomPage() {
         <div className="flex gap-1.5 sm:gap-2 ml-auto">
           <button onClick={() => setShowRedpackList(true)} className="px-2.5 py-1.5 rounded bg-red-500/40 text-xs sm:text-sm font-bold md:hidden">🧧 抢({redpacks.length})</button>
           <button onClick={() => setShowRedpack(true)} className="px-2.5 py-1.5 rounded bg-red-500 text-xs sm:text-sm font-bold">🧧 发红包</button>
-          <button onClick={() => setShowDiamond(true)} className="px-2.5 py-1.5 rounded bg-cyan-500 text-xs sm:text-sm">💎 兑换</button>
-          {isAdmin && <button onClick={() => setShowGrant(true)} className="px-2.5 py-1.5 rounded bg-amber-500 text-xs sm:text-sm">发钻石</button>}
           {isAdmin && <button onClick={() => setShowPin(true)} className="px-2.5 py-1.5 rounded bg-white/10 text-xs sm:text-sm">📌</button>}
         </div>
       </header>
@@ -358,29 +334,6 @@ export default function ChatRoomPage() {
             <Field label={`总金额（${rpAsset === 'chips' ? '筹码' : '钻石'}）`}><input type="number" value={rpTotal} onChange={(e) => setRpTotal(Number(e.target.value))} className="input" min={1} /></Field>
             <Field label="红包个数"><input type="number" value={rpCount} onChange={(e) => setRpCount(Number(e.target.value))} className="input" min={1} /></Field>
             <button onClick={sendRedpack} className="w-full py-3 rounded-lg bg-red-500 text-white font-bold">发红包</button>
-          </div>
-        </Modal>
-      )}
-
-      {/* 兑换钻石弹窗 */}
-      {showDiamond && (
-        <Modal title="💎 钻石兑换筹码" onClose={() => setShowDiamond(false)}>
-          <div className="space-y-3">
-            <p className="text-sm text-white/70">1 钻石 = 5000 筹码，你有 {user?.diamonds ?? 0} 钻石</p>
-            <Field label="兑换钻石数量"><input type="number" value={exchCount} onChange={(e) => setExchCount(Number(e.target.value))} className="input" min={1} /></Field>
-            <div className="text-sm text-yellow-300">将获得 {exchCount * 5000} 筹码</div>
-            <button onClick={exchangeDiamond} className="w-full py-3 rounded-lg bg-cyan-500 text-white font-bold">确认兑换</button>
-          </div>
-        </Modal>
-      )}
-
-      {/* 发钻石弹窗（管理员） */}
-      {showGrant && (
-        <Modal title="💎 发放钻石" onClose={() => setShowGrant(false)}>
-          <div className="space-y-3">
-            <Field label="目标玩家昵称"><input value={grantNickname} onChange={(e) => setGrantNickname(e.target.value)} className="input" /></Field>
-            <Field label="钻石数量"><input type="number" value={grantAmount} onChange={(e) => setGrantAmount(Number(e.target.value))} className="input" min={1} /></Field>
-            <button onClick={grantDiamond} className="w-full py-3 rounded-lg bg-amber-500 text-white font-bold">发放</button>
           </div>
         </Modal>
       )}

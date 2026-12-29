@@ -15,6 +15,7 @@ import canvasRouter from './routes/canvas.js';
 import chatroomRouter, { sweepExpiredRedpacks } from './routes/chatroom.js';
 import communityRouter from './routes/community.js';
 import inviteRouter, { sweepExpiredInvites } from './routes/invite.js';
+import walletRouter from './routes/wallet.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -52,6 +53,7 @@ async function main() {
   app.use('/api', chatroomRouter);
   app.use('/api', communityRouter);
   app.use('/api', inviteRouter);
+  app.use('/api', walletRouter);
 
   // 静态托管前端构建产物（生产部署时启用）
   const clientDist = path.resolve(__dirname, '../../client/dist');
