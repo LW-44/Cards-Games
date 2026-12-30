@@ -13,6 +13,9 @@ import ChatRoomPage from './pages/ChatRoomPage';
 import BoardGamePage from './pages/BoardGamePage';
 import WalletPage from './pages/WalletPage';
 import BugBoxPage from './pages/BugBoxPage';
+import LearningSpacePage from './pages/LearningSpacePage';
+import BusinessStudyPage from './pages/BusinessStudyPage';
+import BusinessQuizPage from './pages/BusinessQuizPage';
 import CommunityNotice from './components/CommunityNotice';
 import InviteSystem from './components/InviteSystem';
 
@@ -45,6 +48,9 @@ export default function App() {
         <Route path="/chatroom" element={<Protected><ChatRoomPage /></Protected>} />
         <Route path="/wallet" element={<Protected><WalletPage /></Protected>} />
         <Route path="/bugbox" element={<Protected><BugBoxPage /></Protected>} />
+        <Route path="/learning" element={<Protected><LearningSpacePage /></Protected>} />
+        <Route path="/learning/:subjectId" element={<Protected><BusinessStudyPage /></Protected>} />
+        <Route path="/learning/:subjectId/quiz" element={<Protected><BusinessQuizPage /></Protected>} />
         <Route path="/help" element={<Protected><HelpPage /></Protected>} />
         <Route path="/profile" element={<Protected><ProfilePage /></Protected>} />
         <Route path="/admin" element={<Protected><AdminPage /></Protected>} />

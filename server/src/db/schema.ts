@@ -442,4 +442,68 @@ CREATE TABLE IF NOT EXISTS invite_logs (
   result        TEXT NOT NULL DEFAULT '',             -- sent/accepted/rejected/timeout/blocked/auto_rejected
   created_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ===== 学习空间 =====
+
+-- 学科（可配置扩展）
+CREATE TABLE IF NOT EXISTS ls_subjects (
+  id            TEXT PRIMARY KEY,                     -- 'business' | 'chinese' | ...
+  name          TEXT NOT NULL,                        -- 商管 / 语文 / ...
+  sort_order    INTEGER NOT NULL DEFAULT 0,
+  status        TEXT NOT NULL DEFAULT 'developing',   -- active | developing
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 程序登记（商管测试网站这类 HTML 程序）
+CREATE TABLE IF NOT EXISTS ls_programs (
+  id            TEXT PRIMARY KEY,
+  subject_id    TEXT NOT NULL,
+  name          TEXT NOT NULL,
+  entry_path    TEXT NOT NULL DEFAULT '',             -- 入口相对路径
+  category      TEXT NOT NULL DEFAULT '2-测试网站',    -- 1-知识总结 | 2-测试网站 | 3-讲解教学
+  importer_id   TEXT DEFAULT '',
+  importer_nickname TEXT DEFAULT '',
+  status        TEXT NOT NULL DEFAULT 'enabled',      -- enabled | disabled
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 资料清单（PDF 等，manifest 镜像）
+CREATE TABLE IF NOT EXISTS ls_materials (
+  id            TEXT PRIMARY KEY,
+  subject_id    TEXT NOT NULL,
+  name          TEXT NOT NULL,
+  path          TEXT NOT NULL DEFAULT '',             -- 相对 data/learning-space 的路径
+  size          INTEGER NOT NULL DEFAULT 0,
+  type          TEXT NOT NULL DEFAULT '',             -- pdf | docx | ...
+  category      TEXT NOT NULL DEFAULT '3-讲解教学',
+  importer_id   TEXT DEFAULT '',
+  importer_nickname TEXT DEFAULT '',
+  status        TEXT NOT NULL DEFAULT 'enabled',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 做题进度（登录用户）
+CREATE TABLE IF NOT EXISTS ls_progress (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  subject_id    TEXT NOT NULL,
+  quiz_id       TEXT NOT NULL,
+  completed     INTEGER NOT NULL DEFAULT 0,
+  total         INTEGER NOT NULL DEFAULT 0,
+  correct       INTEGER NOT NULL DEFAULT 0,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, quiz_id)
+);
+
+-- 错题本（登录用户）
+CREATE TABLE IF NOT EXISTS ls_wrong (
+  id            TEXT PRIMARY KEY,
+  user_id       TEXT NOT NULL,
+  subject_id    TEXT NOT NULL,
+  question_id   TEXT NOT NULL,
+  chosen        INTEGER DEFAULT -1,
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(user_id, question_id)
+);
 `;

@@ -17,6 +17,7 @@ import communityRouter from './routes/community.js';
 import inviteRouter, { sweepExpiredInvites } from './routes/invite.js';
 import walletRouter from './routes/wallet.js';
 import bugboxRouter from './routes/bugbox.js';
+import learningSpaceRouter, { learningSpaceRoot } from './routes/learningSpace.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -56,6 +57,12 @@ async function main() {
   app.use('/api', inviteRouter);
   app.use('/api', walletRouter);
   app.use('/api', bugboxRouter);
+  app.use('/api', learningSpaceRouter);
+
+  // 静态托管学习空间文件（HTML程序/资料/题库）
+  if (fs.existsSync(learningSpaceRoot)) {
+    app.use('/learning-space-files', express.static(learningSpaceRoot));
+  }
 
   // 静态托管上传的 Bug 附件图片/PDF
   const uploadDir = path.resolve(__dirname, '../../..', 'data', 'uploads');
