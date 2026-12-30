@@ -3,7 +3,10 @@
     {
       "id": "real-exam-bi",
       "source": "IB Business Management Paper 2 · 24EP (8825-5019)",
-      "title": { "en": "Books to improve (BI)", "zh": "改善阅读（BI）" },
+      "title": {
+        "en": "Books to improve (BI)",
+        "zh": "改善阅读（BI）"
+      },
       "file": "real-exam-bi.json",
       "parts": 5,
       "totalMarks": 20
@@ -11,7 +14,10 @@
     {
       "id": "real-exam-wel-wh",
       "source": "IB Business Management Paper 2 · 20EP (2224-5007)",
-      "title": { "en": "Wetlands Eco Lodge (WEL) & Wafukho Hardware (WH)", "zh": "湿地生态旅馆（WEL）与 Wafukho 五金店（WH）" },
+      "title": {
+        "en": "Wetlands Eco Lodge (WEL) & Wafukho Hardware (WH)",
+        "zh": "湿地生态旅馆（WEL）与 Wafukho 五金店（WH）"
+      },
       "file": "real-exam-wel-wh.json",
       "parts": 12,
       "totalMarks": 40
@@ -19,7 +25,10 @@
     {
       "id": "real-exam-ef",
       "source": "Exams Pack · Unit 4 Marketing · Evergreen Furniture",
-      "title": { "en": "Evergreen Furniture (EF)", "zh": "常青家具（EF）" },
+      "title": {
+        "en": "Evergreen Furniture (EF)",
+        "zh": "常青家具（EF）"
+      },
       "file": "real-exam-ef.json",
       "parts": 4,
       "totalMarks": 20
@@ -27,7 +36,10 @@
     {
       "id": "real-exam-src",
       "source": "Worksheet 43 · Unit 4.5 The Seven Ps · Simply Rock Café",
-      "title": { "en": "Simply Rock Café (SRC)", "zh": "纯摇滚咖啡馆（SRC）" },
+      "title": {
+        "en": "Simply Rock Café (SRC)",
+        "zh": "纯摇滚咖啡馆（SRC）"
+      },
       "file": "real-exam-src.json",
       "parts": 4,
       "totalMarks": 10
@@ -35,7 +47,10 @@
     {
       "id": "real-exam-msl",
       "source": "IB Business Management Paper 2 · 24EP · Mdas Ltd",
-      "title": { "en": "Mdas Ltd (MSL)", "zh": "Mdas 有限公司（MSL）" },
+      "title": {
+        "en": "Mdas Ltd (MSL)",
+        "zh": "Mdas 有限公司（MSL）"
+      },
       "file": "real-exam-msl.json",
       "parts": 4,
       "totalMarks": 10
@@ -43,7 +58,10 @@
     {
       "id": "real-exam-bl",
       "source": "Exams Pack · Unit 4 Marketing · Bounce Limit",
-      "title": { "en": "Bounce Limit (BL)", "zh": "弹跳极限（BL）" },
+      "title": {
+        "en": "Bounce Limit (BL)",
+        "zh": "弹跳极限（BL）"
+      },
       "file": "real-exam-bl.json",
       "parts": 5,
       "totalMarks": 20
@@ -51,7 +69,10 @@
     {
       "id": "real-exam-mc",
       "source": "Worksheet 44 · Unit 4.5 The Seven Ps · Marwan's Confectionery",
-      "title": { "en": "Marwan's Confectionery (MC)", "zh": "Marwan 糖果（MC）" },
+      "title": {
+        "en": "Marwan's Confectionery (MC)",
+        "zh": "Marwan 糖果（MC）"
+      },
       "file": "real-exam-mc.json",
       "parts": 3,
       "totalMarks": 10
@@ -59,7 +80,10 @@
     {
       "id": "real-exam-aa",
       "source": "Exams Pack · Aura Audio (AA)",
-      "title": { "en": "Aura Audio (AA)", "zh": "光环音响（AA）" },
+      "title": {
+        "en": "Aura Audio (AA)",
+        "zh": "光环音响（AA）"
+      },
       "file": "real-exam-aa.json",
       "parts": 2,
       "totalMarks": 6
@@ -67,7 +91,10 @@
     {
       "id": "real-exam-rc",
       "source": "Exams Pack · Unit 4 Marketing · Roundabout Café",
-      "title": { "en": "Roundabout Café (RC)", "zh": "环岛咖啡馆（RC）" },
+      "title": {
+        "en": "Roundabout Café (RC)",
+        "zh": "环岛咖啡馆（RC）"
+      },
       "file": "real-exam-rc.json",
       "parts": 1,
       "totalMarks": 10
@@ -75,7 +102,10 @@
     {
       "id": "real-exam-ib1-unit-test",
       "source": "IB1 Unit Test · HT",
-      "title": { "en": "IB1 Unit Test (HT)", "zh": "IB1 单元测试（HT）" },
+      "title": {
+        "en": "IB1 Unit Test (HT)",
+        "zh": "IB1 单元测试（HT）"
+      },
       "file": "real-exam-ib1-unit-test.json",
       "parts": 2,
       "totalMarks": 6
@@ -83,7 +113,10 @@
     {
       "id": "real-exam-ff",
       "source": "IB Business Management Paper · 8824-5007 · Friya (FF)",
-      "title": { "en": "Friya (FF)", "zh": "Friya（FF）" },
+      "title": {
+        "en": "Friya (FF)",
+        "zh": "Friya（FF）"
+      },
       "file": "real-exam-ff.json",
       "parts": 3,
       "totalMarks": 10
@@ -91,10 +124,68 @@
     {
       "id": "real-exam-msc-fy",
       "source": "IB Business Management Paper · 2225-5019 · MSC & FY",
-      "title": { "en": "Migrieve Sales Cars (MSC) & Fruity Yogurt (FY)", "zh": "Migrieve 汽车（MSC）与 Fruity 酸奶（FY）" },
+      "title": {
+        "en": "Migrieve Sales Cars (MSC) & Fruity Yogurt (FY)",
+        "zh": "Migrieve 汽车（MSC）与 Fruity 酸奶（FY）"
+      },
       "file": "real-exam-msc-fy.json",
       "parts": 9,
       "totalMarks": 20
+    },
+    {
+      "id": "real-exam-airbnb",
+      "source": "Worksheet 38 · Unit 4.5 · Social Media Marketing",
+      "title": {
+        "en": "Airbnb, Inc.",
+        "zh": "Airbnb（爱彼迎）"
+      },
+      "file": "real-exam-airbnb.json",
+      "parts": 3,
+      "totalMarks": 10
+    },
+    {
+      "id": "real-exam-sc",
+      "source": "Worksheet 28 · Unit 4.5 · Product Case Study",
+      "title": {
+        "en": "Sweet Confectionery (SC)",
+        "zh": "甜蜜糖果（SC）"
+      },
+      "file": "real-exam-sc.json",
+      "parts": 3,
+      "totalMarks": 14
+    },
+    {
+      "id": "real-exam-intro-finance",
+      "source": "Worksheet 1 · Unit 3.1 Introduction to Finance",
+      "title": {
+        "en": "Introduction to Finance",
+        "zh": "金融入门"
+      },
+      "file": "real-exam-intro-finance.json",
+      "parts": 4,
+      "totalMarks": 21
+    },
+    {
+      "id": "real-exam-source-finance",
+      "source": "Worksheet 5 · Unit 3.2 Sources of Finance",
+      "title": {
+        "en": "Sources of Finance",
+        "zh": "融资来源"
+      },
+      "file": "real-exam-source-finance.json",
+      "parts": 5,
+      "totalMarks": 12
+    },
+    {
+      "id": "real-exam-bcg",
+      "source": "Business Management Toolkit · BCG Matrix",
+      "title": {
+        "en": "BCG Matrix",
+        "zh": "BCG 矩阵"
+      },
+      "file": "real-exam-bcg.json",
+      "parts": 4,
+      "totalMarks": 22
     }
   ]
 }

@@ -1,0 +1,62 @@
+{
+  "id": "real-exam-sc",
+  "source": "Worksheet 28 · Unit 4.5 The Seven Ps · Product Case Study (SC)",
+  "title": { "en": "Sweet Confectionery (SC)", "zh": "甜蜜糖果（SC）" },
+  "caseIntro": {
+    "en": "Sweet Confectionery (SC) produces confectionery and traditional sweets, with a product portfolio including Healthy Bites (its newest launch targeting health-conscious customers) and Trendies (popular among teenagers thanks to packaging featuring famous pop stars). The questions examine the product life cycle, brand loyalty vs brand development, and the importance of a broad product portfolio.",
+    "zh": "甜蜜糖果（SC）生产糖果和传统甜食，产品组合包括 Healthy Bites（最新推出、面向健康意识顾客）和 Trendies（因包装印有知名流行歌手而在青少年中广受欢迎）。题目考察产品生命周期、品牌忠诚与品牌发展、以及宽产品组合的重要性。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 4,
+      "type": "outline",
+      "prompt": { "en": "In the context of SC, outline any two stages in a typical product life cycle.", "zh": "结合 SC 的情况，概述典型产品生命周期中的任意两个阶段。" },
+      "answer": {
+        "en": "Introduction — the product has just been launched after development and testing; customers are not yet fully aware of it, so sales are low. Healthy Bites is in this stage as SC's newest launch, needing marketing to attract health-conscious customers. Growth — sales increase rapidly, profits start rising and cash flow turns positive. Trendies is in the growth stage as its sales are increasing and it is popular among teenagers thanks to packaging featuring famous pop stars.",
+        "zh": "导入期——产品经过开发和测试刚刚上市，顾客还不完全了解，销量较低。Healthy Bites 就处于这一阶段，作为 SC 的最新产品需要营销来吸引健康意识顾客。成长期——销量快速增长，利润开始上升、现金流转正。Trendies 处于成长期，其销量在增长，并因印有知名歌手的包装在青少年中受欢迎。"
+      },
+      "plainExplain": {
+        "zh": "产品生命周期四阶段：导入（销量低、顾客不了解）、成长（销量快速增长）、成熟（销量达峰）、衰退（销量下降）。SC 的 Healthy Bites 在导入期、Trendies 在成长期。概述两个阶段 + 联系 SC 的产品，各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [2] per stage, for outlining the stage and applying it to SC's products.",
+        "zh": "每个阶段概述 + 联系 SC 产品得 2 分，共 4 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain the difference between brand loyalty and brand development.", "zh": "解释品牌忠诚与品牌发展之间的区别。" },
+      "answer": {
+        "en": "Brand loyalty refers to customers' repeated purchases and favourable recommendations to others — loyal customers prefer the same brand over rivals (e.g. customers prefer buying SC's confectionery over other suppliers). Brand development is a long-term product strategy that strengthens a brand's name and image to attract customers and increase sales (e.g. SC identifying competitors and building marketing around its name, logo, design and social media to reinforce brand identity, which in turn enhances loyalty).",
+        "zh": "品牌忠诚指顾客的重复购买和向他人正面推荐——忠诚顾客偏好同一品牌而非竞争对手（如顾客偏好从 SC 而非其他供应商购买糖果）。品牌发展是一种长期产品战略，通过强化品牌名称和形象来吸引顾客、增加销售（如 SC 识别竞争对手，围绕名称、logo、设计、社交媒体建立营销来强化品牌形象，进而增强忠诚度）。"
+      },
+      "plainExplain": {
+        "zh": "品牌忠诚 = 顾客已经爱上你、反复买（是结果/状态）；品牌发展 = 企业主动打造品牌形象以吸引顾客（是过程/战略）。区别在于：忠诚是顾客行为，发展是企业战略。解释两者 + 分别联系 SC，各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: each term explained with application to SC.",
+        "zh": "按 2+2 给分：两个术语各解释并联系 SC。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 6,
+      "type": "examine",
+      "prompt": { "en": "Examine the importance of a broad product portfolio for the success of SC.", "zh": "分析宽产品组合对 SC 成功的重要性。" },
+      "answer": {
+        "en": "A broad product portfolio lets SC diversify risk across products and cater to different customer segments (teenagers and older groups), increasing market share. It strengthens SC's brand name and reputation and improves cash flow — a decline in one product (e.g. Sweet Candies) can be offset by strong sales of another (e.g. Simply Dark). However, a broad and varied range is harder to manage, and negative publicity for any single product can harm SC's other products.",
+        "zh": "宽产品组合让 SC 能在不同产品间分散风险、服务不同顾客群（青少年和年长群体）、提升市场份额。它强化 SC 的品牌声誉并改善现金流——某一产品（如 Sweet Candies）的销量下滑可被另一产品（如 Simply Dark）的强劲销售弥补。然而，宽而多样的产品线更难管理，且任何单一产品的负面宣传都可能反过来损害 SC 的其他产品。"
+      },
+      "plainExplain": {
+        "zh": "宽产品组合的「重要性」要两面看：好处（分散风险、覆盖多客群、现金流互补、强化品牌）+ 坏处（管理更难、一损俱损）。6 分题要「examine」= 分析两面 + 下结论。SC 的 Sweet Candies 下滑、Simply Dark 强劲正是「互补」的例子。"
+      },
+      "marksScheme": {
+        "en": "Awarded for a balanced examination (benefits and drawbacks) with application to SC.",
+        "zh": "平衡分析（好处与坏处）并联系 SC 给分。"
+      }
+    }
+  ]
+}

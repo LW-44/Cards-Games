@@ -1,0 +1,62 @@
+{
+  "id": "real-exam-airbnb",
+  "source": "Worksheet 38 · Unit 4.5 The Seven Ps · Social Media Marketing",
+  "title": { "en": "Airbnb, Inc.", "zh": "Airbnb（爱彼迎）" },
+  "caseIntro": {
+    "en": "Airbnb is an American company founded in 2008, operating an online marketplace for short-term accommodation. It does not own any of the accommodations but acts as an intermediary between guests and owners, charging a commission per booking. It has grown to over 150 million users, 2.9 million hosts and over 7 million listings across 220 countries. Airbnb uses social media marketing (SMM) across Twitter, Facebook, Instagram and YouTube, with posts receiving high engagement (4,000–16,000 likes each).",
+    "zh": "Airbnb 是一家 2008 年成立的美国公司，运营短期住宿的在线市场。它不拥有任何房源，而是作为房客与房东之间的中介，每次预订收取佣金。它已发展到 1.5 亿用户、290 万房东、遍布 220 个国家的 700 多万个房源。Airbnb 通过 Twitter、Facebook、Instagram 和 YouTube 开展社交媒体营销（SMM），帖子互动量很高（每条 4,000–16,000 个赞）。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term social media marketing.", "zh": "定义「社交媒体营销」这一术语。" },
+      "answer": {
+        "en": "Social media marketing (SMM) is the use of social media platforms and social networks to promote a firm's goods and services, facilitating customer engagement and helping customers understand the brand and product better.",
+        "zh": "社交媒体营销（SMM）是指利用社交媒体平台和社交网络来推广企业的商品和服务，促进顾客互动，帮助顾客更好地理解品牌和产品。"
+      },
+      "plainExplain": {
+        "zh": "社交媒体营销 = 用抖音/微博/Instagram 这类社交平台打广告、和顾客互动。核心两点：①用社交平台推广产品；②促进互动、让顾客更了解品牌。定义要把这两点都涵盖。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for a partial definition and [2] for a complete definition covering both promotion and engagement.",
+        "zh": "部分定义 1 分，涵盖推广与互动的完整定义 2 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain two benefits of using social media sites for Airbnb.", "zh": "解释 Airbnb 使用社交媒体网站的两个好处。" },
+      "answer": {
+        "en": "Two benefits: (1) It increases brand awareness — SMM boosts visibility and brand recognition, helping Airbnb expand across its 220 countries. (2) It attracts more customers — SMM provides more sales opportunities through a larger customer base; Instagram posts with 4,000–16,000 likes each increase the chance of attracting more people. (A third: it improves brand loyalty — sharing personal experiences on YouTube strengthens the customer-brand relationship and encourages recommendations.)",
+        "zh": "两个好处：(1) 提升品牌知名度——SMM 提高曝光度和品牌认知，帮助 Airbnb 扩展到其 220 个国家。(2) 吸引更多顾客——SMM 通过更大的顾客群提供更多销售机会；每条 4,000–16,000 赞的 Instagram 帖子增加了吸引更多人的可能。（第三个：提升品牌忠诚——在 YouTube 分享个人体验强化了顾客与品牌的关系、促进推荐。）"
+      },
+      "plainExplain": {
+        "zh": "SMM 的好处：①提升知名度（曝光、认知）；②吸引顾客（顾客群大、销售机会多）；③提升忠诚（分享体验、促进推荐）。Airbnb 的数据（220 国家、4000-16000 赞）正好用来佐证。两个好处各 2 分，都要联系 Airbnb。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: two benefits, each explained with application to Airbnb.",
+        "zh": "按 2+2 给分：两个好处，各需解释并联系 Airbnb。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 4,
+      "type": "outline",
+      "prompt": { "en": "Outline two possible problems of using social media marketing for Airbnb.", "zh": "概述 Airbnb 使用社交媒体营销可能遇到的两个问题。" },
+      "answer": {
+        "en": "Two problems: (1) It is time-consuming — the marketing team must constantly create regular posts and videos, requiring ongoing research, resources and effort. (2) Results are difficult to measure — 16 million likes on Facebook does not mean customers will book accommodation or generate profits; it is hard to know which platform or metric (likes, comments, retweets, followers) actually works. (A third: security and privacy concerns — personal information disclosed on social platforms carries high risk.)",
+        "zh": "两个问题：(1) 耗时——营销团队需持续制作常规帖子和视频，需要不断研究、资源和精力。(2) 效果难以衡量——Facebook 上 1600 万赞并不意味着顾客会预订房源或产生利润；很难知道哪个平台、哪个指标（赞、评论、转发、粉丝）真正有效。（第三个：安全与隐私——在社交平台披露个人信息风险很高。）"
+      },
+      "plainExplain": {
+        "zh": "SMM 的问题：①耗时（要持续产出内容）；②效果难衡量（赞多≠预订多，难判断哪个指标有效）；③隐私风险。选两个 + 联系 Airbnb 展开（如 1600 万赞≠预订），各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: two problems, each outlined with application.",
+        "zh": "按 2+2 给分：两个问题，各需概述并联系材料。"
+      }
+    }
+  ]
+}

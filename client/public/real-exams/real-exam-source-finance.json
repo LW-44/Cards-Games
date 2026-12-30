@@ -1,0 +1,96 @@
+{
+  "id": "real-exam-source-finance",
+  "source": "Worksheet 5 · Unit 3.2 Sources of Finance",
+  "title": { "en": "Sources of Finance", "zh": "融资来源" },
+  "caseIntro": {
+    "en": "A worksheet examining factors affecting the choice of finance source, and matching appropriate sources of finance to different business situations (retaining control, high-growth start-ups, cash-flow issues, and STEEPLE factors).",
+    "zh": "一份练习，考察影响融资来源选择的因素，以及为不同企业情境（保留控制权、高增长初创、现金流问题、STEEPLE 因素）匹配合适的融资来源。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain two factors that may affect an organization's decision on which source of finance to pursue.", "zh": "解释可能影响企业选择融资来源的两个因素。" },
+      "answer": {
+        "en": "Two factors: (1) The purpose of the finance — capital expenditure (large sums) may require long-term sources (loan capital, leasing), while short-term needs suit short-term sources. (2) The type of organization (size and legal status) — sole traders and partnerships have limited access due to small scale, while large public companies can access more sources thanks to their reputation and economies of scale.",
+        "zh": "两个因素：(1) 融资目的——资本支出（大额）可能需要长期来源（贷款、租赁），而短期需求适合短期来源。(2) 企业类型（规模和法人地位）——个体户和合伙企业因规模小而融资渠道有限，而大型上市公司凭借声誉和规模经济能获得更多来源。"
+      },
+      "plainExplain": {
+        "zh": "选融资来源看什么？①用途（长期投资用长期融资、短期周转用短期融资）；②企业类型（大公司渠道多、小企业渠道少）。还有其他因素如成本、风险、控制权。两个因素各 2 分，需解释。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: two factors, each explained.",
+        "zh": "按 2+2 给分：两个因素各解释。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 2,
+      "type": "describe",
+      "prompt": { "en": "Describe one source of finance which is not advisable for business owners who would like to retain decision-making power and control.", "zh": "描述一种不适合希望保留决策权和控制权的企业主的融资来源。" },
+      "answer": {
+        "en": "Share capital (issuing/selling shares) is not advisable for owners who want to retain control, because issuing shares dilutes ownership and control. If new shareholders accumulate a majority stake, they can gain overall control of the business.",
+        "zh": "发行股票（出售股份）不适合想保留控制权的企业主，因为发股会稀释所有权和控制权。若新股东积累到多数股权，就可能取得企业的整体控制权。"
+      },
+      "plainExplain": {
+        "zh": "想保住控制权，就别发股票——发股等于把公司「分」给别人，新股东多了可能反过来掌控公司。所以「股权融资」会稀释控制权，而「债务融资」（贷款）则不影响控制权。描述来源 + 说明为何稀释控制权，得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying the source and [1] for explaining the loss of control.",
+        "zh": "指出来源 1 分，解释控制权流失 1 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 2,
+      "type": "describe",
+      "prompt": { "en": "Describe one source of finance that is available for a small start-up company with high growth potential.", "zh": "描述一种适合高增长潜力小型初创公司的融资来源。" },
+      "answer": {
+        "en": "A business angel — a wealthy individual who invests in business ventures (especially risky ones with high growth potential). This allows the start-up to launch without going through the difficult, lengthy bank-loan application process. (Alternatively, venture capital.)",
+        "zh": "天使投资人——投资商业项目（尤其是高风险高增长项目）的富人。这让初创公司无需经历繁琐漫长的银行贷款申请即可启动。（或风险投资。）"
+      },
+      "plainExplain": {
+        "zh": "高增长初创公司适合「股权类」融资：天使投资人或风险投资。他们愿意承担高风险、换股权。相比银行贷款（要抵押、审批慢），天使投资更适合初创。描述来源 + 说明为何适合，得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying the source and [1] for explaining its suitability.",
+        "zh": "指出来源 1 分，说明其适配性 1 分。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 2,
+      "type": "describe",
+      "prompt": { "en": "A business has a cash flow issue and needs to repay suppliers within the next month. Describe one source of finance that is appropriate for this situation.", "zh": "某企业遇到现金流问题，需在下个月内偿还供应商。描述一种适合此情况的融资来源。" },
+      "answer": {
+        "en": "An overdraft — a short-term source of finance that lets a business draw more than it has deposited, often at a high interest rate. It is flexible, making it ideal for an urgent short-term cash need like repaying suppliers quickly.",
+        "zh": "透支——一种短期融资来源，允许企业支取超过其存款的金额（通常利率较高）。它灵活，非常适合偿还供应商这种紧急的短期现金需求。"
+      },
+      "plainExplain": {
+        "zh": "短期、紧急的现金需求 → 用「透支」。透支灵活、随借随还，适合周转。相比长期贷款（慢、手续多），透支能快速解决短期缺口。描述来源 + 说明为何适合（灵活、短期），得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying the source and [1] for explaining its appropriateness.",
+        "zh": "指出来源 1 分，说明其适配性 1 分。"
+      }
+    },
+    {
+      "letter": "e",
+      "marks": 2,
+      "type": "outline",
+      "prompt": { "en": "Outline one source of finance that may be affected by economic or technological factors within the STEEPLE analysis framework.", "zh": "概述一种可能受 STEEPLE 分析框架中经济或技术因素影响的融资来源。" },
+      "answer": {
+        "en": "Overdrafts or loan capital — if interest rates change (due to the business cycle), these external sources become more expensive, so the business pays higher interest. Alternatively, crowdfunding — technological changes (e.g. new social media apps) affect its accessibility, since crowdfunding relies on internet and social-media platforms.",
+        "zh": "透支或贷款资本——若利率变化（因商业周期），这些外部来源会变得更贵，企业需支付更高利息。或者：众筹——技术变化（如新社交媒体 App）影响其可及性，因为众筹依赖互联网和社交媒体平台。"
+      },
+      "plainExplain": {
+        "zh": "STEEPLE 里的 E（经济）影响贷款利率（利率上升→贷款更贵）；T（技术）影响众筹（新社交平台→众筹更方便/更难）。选一个来源 + 说明受哪种因素影响，得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for the source and [1] for linking it to an economic or technological factor.",
+        "zh": "指出来源 1 分，联系经济或技术因素 1 分。"
+      }
+    }
+  ]
+}

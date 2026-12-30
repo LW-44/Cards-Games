@@ -1,0 +1,79 @@
+{
+  "id": "real-exam-bcg",
+  "source": "Business Management Toolkit Workbook · BCG Matrix",
+  "title": { "en": "Boston Consulting Group (BCG) Matrix", "zh": "波士顿咨询集团（BCG）矩阵" },
+  "caseIntro": {
+    "en": "A toolkit worksheet on the BCG matrix — a management tool used to examine a business's product portfolio by analysing each product's market share and market growth. Products are classified into four categories: cash cows, stars, question marks and dogs.",
+    "zh": "一份关于 BCG 矩阵的工具练习——BCG 矩阵是用于审视企业产品组合的管理工具，通过分析每个产品的市场份额和市场增长率，将产品分为四类：现金牛、明星、问题儿童和瘦狗。"
+  },
+  "parts": [
+    {
+      "letter": "1a",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the Boston Consulting Group (BCG) matrix.", "zh": "定义波士顿咨询集团（BCG）矩阵。" },
+      "answer": {
+        "en": "The BCG matrix is a management tool used to examine a business's product portfolio, analysing the market share of each product and whether market growth is high or low, to help the business decide how to allocate resources across its products.",
+        "zh": "BCG 矩阵是一种管理工具，用于审视企业的产品组合，通过分析每个产品的市场份额以及市场增长率的高低，帮助企业决定如何在各产品之间分配资源。"
+      },
+      "plainExplain": {
+        "zh": "BCG 矩阵 = 用「市场份额」和「市场增长率」两个维度，把产品分成四类（明星/现金牛/问题儿童/瘦狗），帮企业决定重点投入哪些产品。定义要点出「分析产品组合」和「市场份额+市场增长」两个维度。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for limited understanding and [2] for a clear, accurate definition.",
+        "zh": "部分理解 1 分，清晰准确的定义 2 分。"
+      }
+    },
+    {
+      "letter": "2",
+      "marks": 8,
+      "type": "define",
+      "prompt": { "en": "Define the four categories of the BCG matrix: cash cows, dogs, stars and question marks.", "zh": "定义 BCG 矩阵的四类产品：现金牛、瘦狗、明星和问题儿童。" },
+      "answer": {
+        "en": "Cash cows — high market share in a slow-growing market; market leaders in mature markets that generate steady cash. Dogs — low market share in a slow-growing market; often divested unless a product-extension strategy can revive them. Stars — large share of a rapidly growing market; high potential but expensive to support (need marketing investment). Question marks — small market share in a fast-growing market; uncertain future — may succeed or fail.",
+        "zh": "现金牛——在低增长市场中拥有高份额，是成熟市场的领导者，能稳定产生现金。瘦狗——在低增长市场中份额低，通常会被剥离，除非产品延伸战略能盘活。明星——在快速增长市场中拥有大份额，潜力巨大但支持成本高（需营销投入）。问题儿童——在快速增长市场中份额小，前景不确定——可能成功也可能失败。"
+      },
+      "plainExplain": {
+        "zh": "四类记法：现金牛（高份额+低增长，赚钱的成熟产品）、明星（高份额+高增长，有潜力但烧钱）、问题儿童（低份额+高增长，前景未知）、瘦狗（低份额+低增长，该淘汰）。每类定义各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [2] per clear, accurate definition of each category (total [8]).",
+        "zh": "每类清晰准确的定义 2 分，共 8 分。"
+      }
+    },
+    {
+      "letter": "3",
+      "marks": 8,
+      "type": "state",
+      "prompt": { "en": "State the characteristics of question marks, stars, cash cows and dogs.", "zh": "说出问题儿童、明星、现金牛和瘦狗的特征。" },
+      "answer": {
+        "en": "Question marks: low market share, high market growth, not well established, need cash to develop/promote, may provide significant future income. Stars: high market share, high market growth, may be cash-neutral, doing well in fast-growing markets, may need further investment (from cash cows). Cash cows: high market share, low market growth, well established, generate revenue without heavy promotion investment, fund other products. Dogs: low market share, low market growth, unlikely to generate much cash, may need revival or discontinuation.",
+        "zh": "问题儿童：份额低、增长高、未站稳、需现金开发推广、未来可能带来可观收入。明星：份额高、增长高、可能现金中性、在快速增长市场表现好、可能需要进一步投入（来自现金牛）。现金牛：份额高、增长低、已成熟、无需大量推广投入即可产生收入、为其他产品提供资金。瘦狗：份额低、增长低、难产生现金、可能需盘活或停产。"
+      },
+      "plainExplain": {
+        "zh": "每类的特征就是「市场份额」+「市场增长」+「资金需求」的组合。问题儿童要烧钱、明星要投资但高增长、现金牛赚钱供血、瘦狗该淘汰。每类特征 1+1 给分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 1+1 per category; [1] per appropriate characteristic.",
+        "zh": "每类按 1+1 给分，每个恰当特征 1 分。"
+      }
+    },
+    {
+      "letter": "5",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain the usefulness of the BCG matrix for a business managing a diverse product portfolio.", "zh": "解释 BCG 矩阵对管理多样化产品组合的企业的作用。" },
+      "answer": {
+        "en": "The BCG matrix helps a business managing a diverse product range by visualising each product's position (market share vs growth), enabling it to decide where to invest, hold, harvest or divest. It clarifies which products (cash cows) generate funds and which (question marks/stars) need investment, supporting balanced resource allocation across the portfolio.",
+        "zh": "BCG 矩阵通过可视化每个产品的位置（市场份额 vs 增长），帮助企业决定对每个产品是投资、维持、收割还是剥离，从而管理多样化的产品线。它明确了哪些产品（现金牛）产生资金、哪些（问题儿童/明星）需要投资，支持在产品组合间平衡分配资源。"
+      },
+      "plainExplain": {
+        "zh": "BCG 矩阵的作用：①可视化产品组合，看清每个产品的位置；②指导资源分配（现金牛供血、明星/问题儿童投钱、瘦狗淘汰）；③帮助企业做「投/留/割/弃」决策。要解释作用 + 联系「多样化产品组合」，得 4 分。"
+      },
+      "marksScheme": {
+        "en": "Awarded for explaining how the matrix aids resource allocation across a diverse portfolio.",
+        "zh": "解释矩阵如何帮助在多样化产品组合间分配资源给分。"
+      }
+    }
+  ]
+}

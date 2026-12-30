@@ -1,0 +1,79 @@
+{
+  "id": "real-exam-intro-finance",
+  "source": "Worksheet 1 · Unit 3.1 Introduction to Finance",
+  "title": { "en": "Introduction to Finance (Capital vs Revenue Expenditure)", "zh": "金融入门（资本支出 vs 收益支出）" },
+  "caseIntro": {
+    "en": "An introduction to finance covering the reasons businesses need finance, the distinction between capital expenditure and revenue expenditure, and a classification exercise.",
+    "zh": "金融入门，涵盖企业需要融资的原因、资本支出与收益支出的区别，以及分类练习。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "list",
+      "prompt": { "en": "List two reasons why a business needs finance.", "zh": "列出企业需要融资的两个原因。" },
+      "answer": {
+        "en": "Any two of: to set up a new business; to maintain day-to-day operations (pay utilities, buy raw materials); to expand and grow (open new branches/stores); to develop new products through R&D.",
+        "zh": "任选两个：创办新企业；维持日常运营（支付水电费、采购原材料）；扩张和发展（开新分店）；通过研发开发新产品。"
+      },
+      "plainExplain": {
+        "zh": "企业要钱的理由：开办、日常运营、扩张、研发。这是 AO1 的「list」命令词，简单列两个即可，各 1 分，无需展开。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per correct reason, up to [2]. Simple bullet points acceptable.",
+        "zh": "每个正确原因 1 分，最多 2 分。简单列举即可。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term capital expenditure.", "zh": "定义「资本支出」这一术语。" },
+      "answer": {
+        "en": "Capital expenditure is spending on non-current (fixed) assets that the business intends to use for more than one year, aimed at the long term (e.g. purchasing equipment to produce goods).",
+        "zh": "资本支出是指企业在非流动（固定）资产上的支出，目的是使用这些资产超过一年、着眼于长期（如购买用于生产商品的设备）。"
+      },
+      "plainExplain": {
+        "zh": "资本支出 = 买「能用很久的资产」（设备、房产、专利），是长期投资。关键词：非流动资产、使用超过一年、长期目的。定义不用举例。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for partial definition and [2] for complete (non-current assets, >1 year, long-term).",
+        "zh": "部分定义 1 分，完整（非流动资产、超一年、长期）2 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term revenue expenditure.", "zh": "定义「收益支出」这一术语。" },
+      "answer": {
+        "en": "Revenue expenditure is spending to support the business's day-to-day operations, aimed at meeting short-term obligations (e.g. paying wages and salaries).",
+        "zh": "收益支出是指企业为支持日常运营的支出，目的是满足短期义务（如支付工资）。"
+      },
+      "plainExplain": {
+        "zh": "收益支出 = 日常运营的花销（工资、租金、水电、原材料），是短期、当期费用。与资本支出的区别：资本支出买长期资产，收益支出付日常开销。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for partial definition and [2] for complete (day-to-day operations, short-term).",
+        "zh": "部分定义 1 分，完整（日常运营、短期）2 分。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 15,
+      "type": "classify",
+      "prompt": { "en": "Given the following examples, identify whether each is capital or revenue expenditure.", "zh": "对以下例子，判断各属于资本支出还是收益支出。" },
+      "answer": {
+        "en": "1 Purchase of new MacBook computers for a school → Capital. 2 Rent payment → Revenue. 3 Delivery costs → Revenue. 4 R&D on new COVID-19 vaccines → Capital. 5 Tables and chairs for new office → Capital. 6 Bakery buying flour → Revenue. 7 Insurance premium for company car → Revenue. 8 Refuelling rental vehicles → Revenue. 9 Public company acquiring another company → Capital. 10 Interest on bank loan → Revenue. 11 Mortgage payment on a building → Revenue. 12 Telephone bills for directors → Revenue. 13 Billboards to promote new product → Revenue. 14 Acquiring copyright for a textbook → Capital. 15 Purchasing a new IT system → Capital.",
+        "zh": "1 学校购买新 MacBook 电脑 → 资本。2 租金 → 收益。3 配送成本 → 收益。4 新疫苗研发 → 资本。5 新办公室桌椅 → 资本。6 面包店买面粉 → 收益。7 公司车保险费 → 收益。8 租赁车辆加油 → 收益。9 上市公司收购另一公司 → 资本。10 银行贷款利息 → 收益。11 大楼抵押还款 → 收益。12 董事电话费 → 收益。13 新品发布广告牌 → 收益。14 购买教材版权 → 资本。15 购买新 IT 系统 → 资本。"
+      },
+      "plainExplain": {
+        "zh": "判断口诀：买「能长期使用的资产」（电脑、设备、房产、专利、收购公司、版权、IT系统、研发）= 资本支出；付「日常开销」（租金、工资、水电、原材料、保险、加油、利息、广告、电话费）= 收益支出。注意：广告费、利息、电话费这些虽是「支出」但属于当期日常费用，是收益支出；而研发、版权、专利是长期资产，是资本支出。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per correct classification, up to [15].",
+        "zh": "每个正确分类 1 分，最多 15 分。"
+      }
+    }
+  ]
+}
