@@ -1,0 +1,62 @@
+{
+  "id": "real-exam-mc",
+  "source": "Worksheet 44 · Unit 4.5 The Seven Ps · Marwan's Confectionery",
+  "title": { "en": "Marwan's Confectionery (MC)", "zh": "Marwan 糖果（MC）" },
+  "caseIntro": {
+    "en": "Marwan's Confectionery (MC) manufactures a range of chocolate bars in India, Sri Lanka and Bangladesh, with just four brands in its portfolio: Mehres (the first and most popular, a rich dark chocolate with nuts, high sales that finance other products); Buddies (the latest, targeting teenagers with colourful packaging and competitive pricing, sales rising steadily); Goodies (customized mixed chocolates, high competition but rising profits); and Healthy Bars (oats, nuts and honey for health-conscious customers — popular at first but now declining due to high prices and lack of loyalty). The marketing manager's secondary research found the protein-chocolate market is growing, suggesting MC should invest in whey-protein dark chocolates.",
+    "zh": "Marwan 糖果（MC）在印度、斯里兰卡和孟加拉国生产一系列巧克力棒，产品组合只有四个品牌：Mehres（最早也最受欢迎，含坚果的浓郁黑巧克力，销量很高、为其他产品提供资金）；Buddies（最新产品，以彩色包装和竞争性定价瞄准青少年，销量稳步上升）；Goodies（按顾客要求定制的混合巧克力，竞争激烈但利润上升）；Healthy Bars（燕麦、坚果和蜂蜜，面向健康意识顾客——起初很受欢迎，但因价格高、缺乏忠诚度而销量下滑）。市场经理的二手研究发现蛋白巧克力市场正在增长，建议 MC 投资富含乳清蛋白的黑巧克力。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term product life cycle.", "zh": "定义「产品生命周期」这一术语。" },
+      "answer": {
+        "en": "The product life cycle is a model showing the stages a product passes through from its introduction to its eventual decline — typically introduction, growth, maturity and decline — reflecting how sales change over time.",
+        "zh": "产品生命周期是描述产品从上市到最终退出市场所经历阶段的模型——通常包括导入期、成长期、成熟期和衰退期，反映销量随时间的变化。"
+      },
+      "plainExplain": {
+        "zh": "产品生命周期就是「产品的一生」：导入→成长→成熟→衰退四个阶段。MC 的四个产品正好对应不同阶段：Mehres 在成熟期、Buddies 在成长期、Healthy Bars 在衰退期。定义要点出「阶段」和「销量随时间变化」。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for partial definition and [2] for a complete definition naming the stages.",
+        "zh": "部分定义得 1 分，完整列出各阶段得 2 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage and one disadvantage of MC conducting secondary research.", "zh": "解释 MC 开展二手研究的一个优点和一个缺点。" },
+      "answer": {
+        "en": "Advantage: secondary research is cheaper and faster than primary research, and MC's manager completed it in under a month, quickly identifying the growing protein-chocolate market to inform strategy. Disadvantage: the data is not collected specifically for MC, so it may be too general, possibly outdated, or not fully relevant to MC's exact product range and target markets in India, Sri Lanka and Bangladesh.",
+        "zh": "优点：二手研究比一手研究更便宜、更快，MC 经理不到一个月就完成了，迅速识别出增长的蛋白巧克力市场来指导战略。缺点：数据并非专门为 MC 收集，可能过于笼统、可能过时、或与 MC 在印度、斯里兰卡、孟加拉的特定产品线和目标市场不完全相关。"
+      },
+      "plainExplain": {
+        "zh": "二手研究 = 用别人已收集好的现成资料。优点：省钱省时（MC 不到一个月就完成）；缺点：数据不专属、可能不精准、不贴合 MC 的具体市场。结合材料里的「不到一个月完成」和「三个国家的市场」来说明，各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: one advantage and one disadvantage, each explained with application.",
+        "zh": "按 2+2 给分：一个优点 + 一个缺点，各需解释并联系材料。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain two extension strategies that MC can use to increase sales of Healthy Bars.", "zh": "解释 MC 可以采用的、用来提升 Healthy Bars 销量的两个扩展策略。" },
+      "answer": {
+        "en": "Two extension strategies: (1) Product modification / repositioning — reformulate or rebrand Healthy Bars (e.g. adjust pricing since customers complain about high prices, or add new flavours) to renew appeal. (2) Promotion / price adjustment — reduce the price or run promotional offers to win back price-sensitive health-conscious customers and regain retailer interest, addressing the two stated problems (high price and lack of loyalty).",
+        "zh": "两个扩展策略：(1) 产品改良/重新定位——改进配方或重塑品牌（如因顾客抱怨价格高而调整定价，或增加新口味）以重获吸引力。(2) 促销/价格调整——降价或推出促销活动，重新赢回对价格敏感的健康意识顾客、重获零售商兴趣，直接针对材料中指出的两大问题（价格高、缺忠诚）。"
+      },
+      "plainExplain": {
+        "zh": "扩展策略 = 在衰退期想办法延长产品寿命。Healthy Bars 的问题是「价格高 + 无忠诚」，所以策略要针对这两点：要么改产品（新口味/新配方/重新定位），要么调价格和促销（降价、促销活动）。两个策略各 2 分，都要结合 Healthy Bars 的具体问题。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: two extension strategies, each explained with application to Healthy Bars.",
+        "zh": "按 2+2 给分：两个扩展策略，各需解释并联系 Healthy Bars。"
+      }
+    }
+  ]
+}

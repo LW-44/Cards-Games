@@ -47,6 +47,14 @@
       "file": "real-exam-bl.json",
       "parts": 5,
       "totalMarks": 20
+    },
+    {
+      "id": "real-exam-mc",
+      "source": "Worksheet 44 · Unit 4.5 The Seven Ps · Marwan's Confectionery",
+      "title": { "en": "Marwan's Confectionery (MC)", "zh": "Marwan 糖果（MC）" },
+      "file": "real-exam-mc.json",
+      "parts": 3,
+      "totalMarks": 10
     }
   ]
 }
