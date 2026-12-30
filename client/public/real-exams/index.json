@@ -1,0 +1,12 @@
+{
+  "realExams": [
+    {
+      "id": "real-exam-bi",
+      "source": "IB Business Management Paper 2 · 24EP (8825-5019)",
+      "title": { "en": "Books to improve (BI)", "zh": "改善阅读（BI）" },
+      "file": "real-exam-bi.json",
+      "parts": 5,
+      "totalMarks": 20
+    }
+  ]
+}

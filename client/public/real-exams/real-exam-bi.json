@@ -1,0 +1,112 @@
+{
+  "id": "real-exam-bi",
+  "source": "IB Business Management Paper 2 · 24EP (8825-5019)",
+  "title": { "en": "Books to improve (BI)", "zh": "改善阅读（BI）" },
+  "caseIntro": {
+    "en": "In 2022, Adriana Garcia founded Books to improve (BI), a non-profit social enterprise that accepts donated books, restores them, and then sends the books to community centres in low-income areas. For start-up capital, Adriana used crowdfunding.",
+    "zh": "2022 年，Adriana Garcia 创立了「改善阅读（BI）」——一家非营利性社会企业，接受捐赠的书籍、修复后送往低收入地区的社区中心。启动资金方面，Adriana 采用了众筹。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "describe",
+      "prompt": {
+        "en": "Describe one advantage of crowdfunding as a source of finance.",
+        "zh": "描述众筹作为融资来源的一个优点。"
+      },
+      "answer": {
+        "en": "Crowdfunding avoids interest payments and repayment obligations, so it does not create long-term liabilities and eases cash-flow pressure. It also does not dilute ownership or control (unlike equity finance), and it can raise awareness of the product or service, reducing future marketing costs.",
+        "zh": "众筹无需支付利息、也无需偿还，因此不会形成长期负债，能缓解现金流压力；同时不会像股权融资那样稀释所有权或控制权；此外还能提升产品或服务的知名度，降低未来的营销成本。"
+      },
+      "plainExplain": {
+        "zh": "众筹就是向很多人「众筹」一笔钱。它的最大好处是：这笔钱是捐赠或预售性质，不像银行贷款那样要还利息、不像股权融资那样要分股份。所以创业者既保住了控制权，又不背债务，还能顺便打个广告。答题时先说优点（1分），再解释它如何帮企业省钱或保住控制权（再1分）。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying an advantage (no development). Award [2] if the description clarifies how it benefits the business financially or why it is advantageous compared to other sources of finance.",
+        "zh": "指出优点得 1 分；若能进一步说明该优点如何为企业带来财务好处、或相比其他融资方式的优势，得 2 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 2,
+      "type": "explain",
+      "prompt": {
+        "en": "Using Figure 2, explain the relationship between literacy levels and mean annual salary in Country X.",
+        "zh": "根据图 2，解释 X 国识字水平与平均年薪之间的关系。"
+      },
+      "answer": {
+        "en": "There is a clear positive correlation between literacy level and mean annual salary. As literacy level rises, the mean annual salary increases steadily — roughly USD 3,000–4,000 per literacy level, from about USD 19,000–20,000 at Level 1 to around USD 34,000–36,000 at Level 4/5.",
+        "zh": "识字水平与平均年薪之间存在明显的正相关关系：识字水平越高，平均年薪越高。每提升一个识字等级，平均年薪大约增加 3,000–4,000 美元——从 Level 1 的约 19,000–20,000 美元，上升到 Level 4/5 的约 34,000–36,000 美元。"
+      },
+      "plainExplain": {
+        "zh": "这类「看图解释关系」的题，核心是两点：①说出趋势（正相关/负相关/无关）；②用图中的具体数字佐证。只讲趋势不引用数据只得 1 分，引用至少一个准确数据（比如「从1.9万升到3.4万」）才能拿满 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying a trend without reference to data. Award [2] for a developed explanation supported by at least one accurate reference to the figure (e.g. each rise in literacy level corresponds to an increase of ~USD 3,000–4,000).",
+        "zh": "只说明趋势（未引用数据）得 1 分；结合至少一个准确数据做出完整解释得 2 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": {
+        "en": "Using Table 3, calculate the mean annual salary for literacy levels 1–3 (show all your working).",
+        "zh": "根据表 3，计算识字水平 1–3 的平均年薪（写出全部计算过程）。"
+      },
+      "answer": {
+        "en": "$18,000 + $25,000 + $29,000 = $72,000; then $72,000 ÷ 3 = $24,000. Mean annual salary = $24,000.",
+        "zh": "$18,000 + $25,000 + $29,000 = $72,000；再 $72,000 ÷ 3 = $24,000。平均年薪 = 24,000 美元。"
+      },
+      "plainExplain": {
+        "zh": "求平均就是把三个数加起来再除以个数。这里的考点是「写出过程」和「带美元符号」。过程对、答案对各占 1 分；如果计算过程对但最后答案错一个小地方，按 OFR（错误结果跟随）规则还能拿 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for correct working and [1] for correct answer with $ sign. Allow OFR (own-figure rule) and award [1] if there is one error in a calculation.",
+        "zh": "正确过程得 1 分，带 $ 符号的正确答案得 1 分。允许 OFR：若计算中只有一处错误，可得 1 分。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 4,
+      "type": "construct",
+      "prompt": {
+        "en": "Using Table 4, construct a fully labelled decision tree for both options and identify whether Option 1 or Option 2 is best for BI (show all your working).",
+        "zh": "根据表 4，为两个选项构建完整标注的决策树，并判断 Option 1 还是 Option 2 对 BI 更有利（写出全部计算过程）。"
+      },
+      "answer": {
+        "en": "Draw a decision tree with a decision point, two chance nodes, a key, all figures, and the rejected option marked. EV for Option 1 = (0.5 × $12,000 + 0.5 × −$6,000) − $10,000 = −$7,000. EV for Option 2 = (0.7 × $120,000 + 0.3 × $80,000) − $100,000 = $8,000. Option 2 has the higher (positive) expected value, so Option 2 is best.",
+        "zh": "画出包含决策点、两个机会节点、图例、全部数据、并标注被否决选项的决策树。Option 1 期望值 = (0.5×$12,000 + 0.5×−$6,000) − $10,000 = −$7,000；Option 2 期望值 = (0.7×$120,000 + 0.3×$80,000) − $100,000 = $8,000。Option 2 期望值更高（且为正），所以 Option 2 更优。"
+      },
+      "plainExplain": {
+        "zh": "决策树题分三步：①画树（决策点→两个分支→机会节点→概率和结果，要有图例和标注被否掉的分支，占 2 分）；②算期望值 EV = 各结果×概率之和 − 成本（占 1 分）；③说哪个更好（占 1 分）。OFR 规则：即使 EV 算错，只要逻辑对，后面还能得分。"
+      },
+      "marksScheme": {
+        "en": "[2] for the decision-tree diagram (decision point, 2 chance nodes, key, rejected option, all figures). [1] for two correct EV calculations with working. [1] for stating the better option (OFR applies if EV calculations are incorrect).",
+        "zh": "决策树图 2 分（决策点、2 个机会节点、图例、被否决选项、全部数据）；两个正确的 EV 计算（含过程）1 分；指出更优选项 1 分（若 EV 计算错误适用 OFR）。"
+      }
+    },
+    {
+      "letter": "e",
+      "marks": 10,
+      "type": "evaluate",
+      "prompt": {
+        "en": "Using your answer to part (d) and information in the stimulus, recommend whether Adriana should implement Option 1 or Option 2 to solve BI's cash-flow problems.",
+        "zh": "结合你对 (d) 的回答和材料中的信息，建议 Adriana 应该采用 Option 1 还是 Option 2 来解决 BI 的现金流问题。"
+      },
+      "answer": {
+        "en": "Option 1 (promotional campaign) — for: low initial investment ($10,000), mission alignment, brand visibility, low operational risk. Against: negative EV (−$7,000), ethical concerns/donor fatigue, intangible benefits, dependence on donor response. Option 2 (retail outlet) — for: positive EV ($8,000), directly addresses cash-flow via new revenue stream, can double as storage/distribution hub, market exposure. Against: high start-up cost ($100,000), managerial complexity, mission-drift risk, high fixed costs/operational risk. Conclusion: Option 2 offers stronger financial prospects but requires investment and managerial capacity Adriana may lack; Option 1 is safer and mission-consistent but has a negative EV. A balanced recommendation should weigh these and consider qualitative factors (ethics, reputation, long-term feasibility) that the decision tree omits. If external funding and experienced management can be secured, Option 2 is more viable long-term; otherwise Option 1 preserves liquidity and mission integrity.",
+        "zh": "Option 1（宣传推广）支持点：初始投入低（$10,000）、契合使命、提升知名度、运营风险低；反对点：期望值为负（−$7,000）、道德顾虑与捐赠疲劳、收益难量化、依赖公众响应。Option 2（开零售店）支持点：期望值为正（$8,000）、通过新收入流直接解决现金流、可兼作仓储/配送枢纽、扩大市场曝光；反对点：启动成本高（$100,000）、管理复杂、可能偏离使命、固定成本与运营风险高。结论：Option 2 财务前景更好但需要 Adriana 可能不具备的资金和管理能力；Option 1 更稳妥、更契合使命但期望值为负。平衡的建议应权衡这些并考虑决策树未覆盖的定性因素（道德、声誉、长期可行性）。若能获得外部资金和经验丰富的管理，Option 2 长期更可行；否则 Option 1 更能保住流动性与使命。"
+      },
+      "plainExplain": {
+        "zh": "10 分评估大题是 IB 的重头戏，套路是「正方 + 反方 + 结论」。两个选项各列出几条支持和反对的理由（每条要解释为什么，不能只喊口号），最后给出带条件的平衡结论——「在什么情况下选 A，什么情况下选 B」。高分关键：①理由要结合材料里的具体数字（$10,000 vs $100,000、EV −7000 vs +8000）；②要指出决策树只算了短期财务、漏掉了道德/声誉/长期可行性等定性因素；③结论要「有条件」而非一边倒。"
+      },
+      "marksScheme": {
+        "en": "Marks awarded according to the IB markbands (CUEGIS/balanced evaluation). A balanced option must have at least one advantage and one disadvantage, each explained (not merely stated). Strong evaluation recognises limitations of the decision tree (omits qualitative aspects) and considers long-term feasibility.",
+        "zh": "按 IB 评分档次给分。平衡的论证需每个选项至少各有一条优点和缺点，且都要解释（不能只陈述）。高分需指出决策树的局限（忽略定性因素）并考虑长期可行性。"
+      }
+    }
+  ]
+}
