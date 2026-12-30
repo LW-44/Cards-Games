@@ -15,6 +15,22 @@
       "file": "real-exam-wel-wh.json",
       "parts": 12,
       "totalMarks": 40
+    },
+    {
+      "id": "real-exam-ef",
+      "source": "Exams Pack · Unit 4 Marketing · Evergreen Furniture",
+      "title": { "en": "Evergreen Furniture (EF)", "zh": "常青家具（EF）" },
+      "file": "real-exam-ef.json",
+      "parts": 4,
+      "totalMarks": 20
+    },
+    {
+      "id": "real-exam-src",
+      "source": "Worksheet 43 · Unit 4.5 The Seven Ps · Simply Rock Café",
+      "title": { "en": "Simply Rock Café (SRC)", "zh": "纯摇滚咖啡馆（SRC）" },
+      "file": "real-exam-src.json",
+      "parts": 4,
+      "totalMarks": 10
     }
   ]
 }

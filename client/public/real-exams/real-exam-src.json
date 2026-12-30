@@ -1,0 +1,79 @@
+{
+  "id": "real-exam-src",
+  "source": "Worksheet 43 · Unit 4.5 The Seven Ps · Simply Rock Café (SRC)",
+  "title": { "en": "Simply Rock Café (SRC)", "zh": "纯摇滚咖啡馆（SRC）" },
+  "caseIntro": {
+    "en": "Simply Rock Café (SRC) is located in a western suburb of Mumbai, India, known for its great food and entertainment. Social media reviews praise its 'live music, beautiful ambiance, varied menu, and courteous staff with excellent service', attracting many local customers and overseas tourists. The menu offers a wide range of food and drinks; the walls display authentic musical instruments played by music legends, which are a tourist attraction in their own right. SRC also sells customized souvenirs and merchandise, accepts bookings by phone, app or website, runs Happy Hour offers, has introduced a delivery service, and gives employees many training and development opportunities.",
+    "zh": "纯摇滚咖啡馆（SRC）位于印度孟买西部郊区，以美食和娱乐闻名。社交媒体好评称赞其「现场音乐、优美氛围、丰富菜单、服务周到的礼貌员工」，吸引了许多本地顾客和海外游客。菜单提供丰富多样的餐饮；墙上陈列着音乐传奇人物演奏过的真实乐器，本身就是旅游景点。SRC 还出售定制纪念品和周边，支持电话、App 或网站预订，推出 Happy Hour 特惠，新增了外送服务，并为员工提供大量培训和发展机会。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "identify",
+      "prompt": { "en": "Identify two elements of the extended marketing mix.", "zh": "指出扩展营销组合（7P）中的两个要素。" },
+      "answer": {
+        "en": "Any two of: People, Processes, Physical evidence (the three extra Ps beyond the traditional 4Ps of Product, Price, Place, Promotion).",
+        "zh": "以下任选两个：人员（People）、流程（Process）、有形展示（Physical evidence）——即传统 4P（产品、价格、渠道、促销）之外的三个扩展 P。"
+      },
+      "plainExplain": {
+        "zh": "7P = 传统 4P（Product产品、Price价格、Place渠道、Promotion促销）+ 3P（People人员、Process流程、Physical evidence有形展示）。这题只要写出其中两个扩展 P 即可，各 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per correct element, up to [2].",
+        "zh": "每个正确要素 1 分，最多 2 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 2,
+      "type": "outline",
+      "prompt": { "en": "Outline why people are considered important as part of the marketing mix at SRC.", "zh": "概述为什么「人员」在 SRC 的营销组合中被认为很重要。" },
+      "answer": {
+        "en": "People (staff) directly shape the customer experience, especially for a service business like SRC where 'courteous staff with excellent service' is a key source of positive reviews. Well-trained, friendly staff create the atmosphere and satisfaction that attract and retain customers, so investing in employee training (which SRC provides) directly strengthens its competitive advantage.",
+        "zh": "人员（员工）直接塑造顾客体验，尤其对 SRC 这样的服务型企业，『礼貌周到的员工』是好评的关键来源。训练有素、友善的员工营造氛围和满意度，吸引并留住顾客，因此 SRC 为员工提供培训，直接强化了其竞争优势。"
+      },
+      "plainExplain": {
+        "zh": "服务业里「人」就是产品本身。SRC 的好评里专门提到「礼貌员工、优质服务」，说明员工是核心卖点。答题要点出：员工塑造体验 + SRC 提供培训强化这点，得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for outlining the role of people and [1] for application to SRC.",
+        "zh": "概述人员的作用得 1 分，联系 SRC 得 1 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 2,
+      "type": "outline",
+      "prompt": { "en": "Outline why physical evidence is an important aspect in the marketing of services.", "zh": "概述为什么「有形展示」在服务营销中很重要。" },
+      "answer": {
+        "en": "Services are intangible, so physical evidence (the café's ambiance, the music-instrument wall displays, the décor) makes the service tangible and helps customers judge quality before and during the experience. It reassures customers, reinforces the brand, and can itself become an attraction (SRC's wall displays are a tourist attraction).",
+        "zh": "服务是无形的，因此有形展示（咖啡馆的氛围、乐器墙陈列、装潢）让服务变得可感知，帮助顾客在体验前后判断质量。它能增强顾客信心、强化品牌，本身还能成为吸引力（SRC 的墙面陈列就是旅游景点）。"
+      },
+      "plainExplain": {
+        "zh": "服务摸不着、看不见，所以要靠「有形展示」来让顾客感受到质量。SRC 的乐器墙就是典型的有形展示——既是氛围营造，又成了旅游卖点。答题点出「服务无形 → 有形展示让质量可见」，得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for outlining why physical evidence matters and [1] for development.",
+        "zh": "概述有形展示的重要性得 1 分，展开说明得 1 分。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 4,
+      "type": "describe",
+      "prompt": { "en": "Describe the importance of process in the marketing of services at SRC.", "zh": "描述「流程」在 SRC 服务营销中的重要性。" },
+      "answer": {
+        "en": "Process refers to how the service is delivered. For SRC, smooth processes matter across the whole customer journey: efficient ordering and delivery, convenient booking (by phone, app or website), and well-run Happy Hour promotions all ensure a consistent, high-quality experience. Good processes reduce waiting times and errors, improve customer satisfaction, and support SRC's reputation for 'excellent service', which in turn drives repeat visits and positive word-of-mouth.",
+        "zh": "流程指的是服务如何被交付。对 SRC 而言，顺畅的流程贯穿整个顾客旅程：高效的点单和外送、便捷的预订（电话、App 或网站）、以及运作良好的 Happy Hour 促销，都能确保一致的高质量体验。良好的流程减少等待和差错、提升顾客满意度，支撑 SRC「优质服务」的口碑，进而促进回头客和良好口碑。"
+      },
+      "plainExplain": {
+        "zh": "流程 = 服务怎么一步步交付。SRC 的预订方式多（电话/App/网站）、有外送、有 Happy Hour，这些都是「流程」的体现。答题要：①解释流程是什么；②结合 SRC 的具体流程（预订、外送、促销）；③说明好流程带来的好处（满意度、口碑）。4 分题要写得比 2 分更充分。"
+      },
+      "marksScheme": {
+        "en": "Award [1-2] for describing the importance of process, [3-4] for developed explanation with application to SRC.",
+        "zh": "描述流程的重要性得 1-2 分，结合 SRC 深入解释得 3-4 分。"
+      }
+    }
+  ]
+}

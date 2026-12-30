@@ -1,0 +1,79 @@
+{
+  "id": "real-exam-ef",
+  "source": "Exams Pack · Unit 4 Marketing · Evergreen Furniture (EF)",
+  "title": { "en": "Evergreen Furniture (EF)", "zh": "常青家具（EF）" },
+  "caseIntro": {
+    "en": "Evergreen Furniture (EF) is a wooden furniture manufacturer and retailer whose owner, Melissa Chen, believes in producing furniture through sustainable processes and practices, in line with corporate social responsibility (CSR) and the triple bottom line (social, ecological, economic sustainability). EF has built strong brand awareness and loyalty over 10 years, obtained a trademark for its green logo, and outsourced some designs to low-income local designers.",
+    "zh": "常青家具（EF）是一家木制家具制造商和零售商，其老板 Melissa Chen 坚信应通过可持续的流程和实践生产家具，符合企业社会责任（CSR）和「三重底线」（社会、生态、经济可持续）。EF 用 10 年时间建立了强大的品牌知名度和忠诚度，为其绿色 logo 注册了商标，并将部分设计外包给低收入的本地设计师。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "describe",
+      "prompt": { "en": "Describe one role of a marketing plan for EF.", "zh": "描述营销计划对 EF 的一个作用。" },
+      "answer": {
+        "en": "A marketing plan sets out EF's marketing objectives and the strategies to achieve them, helping EF coordinate its activities around its sustainable positioning. It provides a roadmap for decisions on product, pricing, promotion and place, ensuring resources are used efficiently and performance can be measured against targets.",
+        "zh": "营销计划列出 EF 的营销目标及实现这些目标的策略，帮助 EF 围绕其「可持续」定位统筹各项活动。它为产品、定价、促销、渠道等决策提供路线图，确保资源高效利用，并能对照目标衡量业绩。"
+      },
+      "plainExplain": {
+        "zh": "营销计划就是企业的「营销路线图」。作用是：定目标、定策略、统筹 4P、便于考核。答题时结合 EF 的「可持续定位」说一个具体作用即可，得 2 分（描述作用 + 联系 EF）。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for describing a role of a marketing plan and [1] for application to EF.",
+        "zh": "描述营销计划的作用得 1 分，联系 EF 得 1 分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain two reasons why branding is important to EF.", "zh": "解释品牌对 EF 重要的两个原因。" },
+      "answer": {
+        "en": "Branding differentiates EF from competitors: the green logo and trademark let customers instantly recognise EF as a sustainable, high-quality brand, giving it a competitive edge. Branding also builds customer loyalty and trust, encouraging repeat purchases and positive word-of-mouth, which in turn supports EF's ability to expand its product range (closets, bed frames, sofas) and charge premium prices.",
+        "zh": "品牌让 EF 与竞争者区分开来：绿色 logo 和商标使顾客能立刻认出 EF 是可持续、高品质的品牌，形成竞争优势。品牌还能建立顾客忠诚与信任，促进重复购买和良好口碑，进而支撑 EF 扩展产品线（衣柜、床架、沙发）并收取溢价。"
+      },
+      "plainExplain": {
+        "zh": "品牌的重要性两大方向：①差异化（让顾客一眼认出你、区别于对手）；②忠诚度（带来重复购买、口碑、还能支撑扩展和溢价）。EF 的绿色 logo + 商标是差异化，顾客认可高品质带来的扩展是忠诚度。每个原因说清楚 + 联系 EF，各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: two reasons, each explained with application to EF.",
+        "zh": "按 2+2 给分：两个原因，各需解释并联系 EF。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage and one disadvantage for EF of using secondary research.", "zh": "解释 EF 使用二手（次级）研究的一个优点和一个缺点。" },
+      "answer": {
+        "en": "Advantage: secondary research is cheaper and faster than primary research, and it gives EF quick access to broad market data (e.g. second-hand furniture trends, smaller homes) to inform decisions. Disadvantage: the data may be outdated (e.g. emigration data is three years old), not specific to EF's exact needs, or less reliable, so it may not accurately reflect EF's current market.",
+        "zh": "优点：二手研究比一手研究更便宜、更快，能让 EF 快速获得广泛的市场数据（如二手家具趋势、小户型需求）来辅助决策。缺点：数据可能过时（如三年前的移民数据）、不完全贴合 EF 的具体需求、或可靠性较低，可能无法准确反映 EF 当前的市场。"
+      },
+      "plainExplain": {
+        "zh": "二手研究就是「用别人已经收集好的资料」。优点：省钱省时、数据广；缺点：可能过时、不精准、不专属。EF 材料里明确提到「三年前的移民数据」，正好是「数据过时」的现成例子，答题一定要用上。优点 + 缺点各 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: one advantage and one disadvantage, each explained with application.",
+        "zh": "按 2+2 给分：一个优点 + 一个缺点，各需解释并联系材料。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 10,
+      "type": "recommend",
+      "prompt": { "en": "Using information in the stimulus, recommend either Option 1 or Option 2 as an extension strategy for EF.", "zh": "结合材料信息，推荐 Option 1 或 Option 2 作为 EF 的扩展战略。" },
+      "answer": {
+        "en": "Option 1 (expand to an overseas market) — for: the Marketing Director is familiar with the target market; there is a lack of sustainable furniture manufacturers there, giving EF a first-mover advantage; premium pricing suits EF's high-quality, sustainable brand; it spreads risk across markets. Against: entering a foreign market carries cultural, legal and logistical risks; premium pricing may limit demand in an unfamiliar market; it requires significant investment and time (an extra year of planning). Option 2 (circular supply model) — for: aligns strongly with EF's CSR and sustainability identity; the 20% discount encourages repeat purchases and customer loyalty; reduces waste and lowers material costs over time; differentiates EF in an increasingly eco-conscious market. Against: requires new reverse-logistics and processing capabilities; the discount reduces short-term margins; may not generate the rapid growth of market expansion. On balance, Option 2 is the better strategic fit because it reinforces EF's core sustainable brand identity, builds loyalty and is more consistent with its triple-bottom-line philosophy, whereas Option 1's premium-priced overseas entry carries higher risk. However, if EF seeks faster revenue growth and can manage the risks, Option 1 offers a larger new market.",
+        "zh": "Option 1（拓展海外市场）支持点：市场总监熟悉目标市场；当地缺乏可持续家具制造商，EF 可获先发优势；溢价定价契合 EF 高品质、可持续的品牌；可分散市场风险。反对点：进入海外市场有文化、法律和物流风险；溢价定价在陌生市场可能限制需求；需大量投入和时间（额外一年规划）。Option 2（循环供应链模式）支持点：高度契合 EF 的 CSR 与可持续形象；20% 折扣促进重复购买和顾客忠诚；减少浪费、长期降低材料成本；在日益注重环保的市场中实现差异化。反对点：需要新的逆向物流和处理能力；折扣降低短期利润；可能不如市场扩张增长快。总体而言，Option 2 是更好的战略选择，因为它强化 EF 核心的可持续品牌形象、建立忠诚、更契合三重底线理念；而 Option 1 的溢价海外扩张风险更高。不过若 EF 追求更快收入增长且能管理风险，Option 1 能提供更大的新市场。"
+      },
+      "plainExplain": {
+        "zh": "10 分推荐题套路：两个选项各列支持/反对理由（结合材料：Option1 靠市场总监熟悉+缺竞争者+溢价；Option2 靠 CSR 契合+折扣+循环），再给平衡结论。高分关键：①结论要呼应 EF 的「可持续品牌」核心身份——Option 2 更契合；②要提 Option1 的风险（陌生市场+溢价+额外一年）；③有条件地权衡（追求增长选1，稳品牌选2）。"
+      },
+      "marksScheme": {
+        "en": "Marked on IB markbands; requires balanced evaluation of both options and a justified recommendation.",
+        "zh": "按 IB 评分档次给分；需对两个选项做平衡评估并给出有依据的推荐。"
+      }
+    }
+  ]
+}
