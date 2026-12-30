@@ -1,0 +1,28 @@
+{
+  "id": "real-exam-rc",
+  "source": "Exams Pack · Unit 4 Marketing · Roundabout Café (RC)",
+  "title": { "en": "Roundabout Café (RC)", "zh": "环岛咖啡馆（RC）" },
+  "caseIntro": {
+    "en": "Roundabout Café (RC) faces intense competition in Hong Kong, where at least two coffee shops open per week and a major rival (Slash) already has a large, loyal customer base. Matthew (the owner) received two suggestions: Option 1 — a membership scheme (HK$100 annual fee, 30% discount, priority seating); Option 2 — adapt drink recipes to lower sweetness and cater to local tastes, especially Hong Kong's prominent tea culture. A focus group was suggested before deciding.",
+    "zh": "环岛咖啡馆（RC）在香港面临激烈竞争——每周至少新开两家咖啡店，主要对手（Slash）已拥有庞大忠实的顾客群。老板 Matthew 收到两个建议：Option 1——会员制（年费 HK$100、全场 7 折、优先座位）；Option 2——调整饮品配方降低甜度、迎合本地口味，尤其是香港浓厚的茶文化。建议在决策前先做焦点小组调研。"
+  },
+  "parts": [
+    {
+      "letter": "d",
+      "marks": 10,
+      "type": "recommend",
+      "prompt": { "en": "Recommend whether RC should choose Option 1 or Option 2.", "zh": "推荐 RC 应该选择 Option 1 还是 Option 2。" },
+      "answer": {
+        "en": "Option 1 (membership scheme) — for: discounts attract and retain price-sensitive customers, keeping RC competitive; membership gives a sense of exclusivity (priority seating) that can enhance a premium image; it lowers brand switching in a market with 2+ new coffee shops per week. Against: discounts may harm RC's premium image; negative social-media reviews make it hard to attract members unless the menu/service improves first; the annual fee may discourage customers; discounts threaten profit margins; non-members may see priority seating as unfair and switch to competitors; and Slash already has a large loyal base, making brand switching hard to encourage. Option 2 (adapt recipes) — for: catering to local tastes reduces negative reviews and encourages repeat purchases; tea recipes appeal to locals and enhance RC's unique selling point of 'recipes from around the world'; tea is highly popular in Hong Kong, so it meets local needs. Against: needs a focus group to determine tastes (adding cost/time); short-run costs rise; and RC's product range is still limited (drinks only) while rivals offer food and personalized drinks. Judgement: since customers' core complaint is about drink taste, Option 2 addresses the root problem first — improving the product to win back customers — whereas a membership scheme (Option 1) may be poorly received while the product itself remains unchanged. A balanced recommendation therefore favours Option 2 in the short run, with Option 1 as a possible later step once the menu and service are improved.",
+        "zh": "Option 1（会员制）支持点：折扣能吸引并留住价格敏感顾客、保持竞争力；会员制带来专属感（优先座位）可提升高端形象；在每周新增 2 家以上咖啡店的市场里降低品牌转移。反对点：折扣可能损害 RC 的高端形象；社交媒体差评使其在菜单/服务未改善前难以吸引会员；年费可能劝退顾客；折扣威胁利润率；非会员可能觉得优先座位不公平而转向竞争者；且 Slash 已有庞大忠实客群，难鼓励品牌转移。Option 2（调整配方）支持点：迎合本地口味减少差评、促进回头客；茶饮配方吸引本地人、强化 RC「世界风味」的独特卖点；茶在香港极受欢迎，能满足本地需求。反对点：需焦点小组确定口味（增加成本/时间）；短期成本上升；且 RC 产品范围仍有限（仅饮品），而对手提供食品和个性化饮品。判断：由于顾客的核心抱怨是饮品口味，Option 2 先解决根本问题——改进产品赢回顾客——而在产品未改时推行会员制（Option 1）可能不被市场接受。因此平衡的建议是：短期选 Option 2，待菜单和服务改进后再考虑 Option 1。"
+      },
+      "plainExplain": {
+        "zh": "这道 10 分题的判断关键：顾客不满的根源是「饮品口味」，不是「缺会员优惠」。Option 2 直接改产品、治本；Option 1 只是营销手段、治标。所以推荐 Option 2。评分关键：①两个选项都要各列至少 2 优点 + 2 缺点（平衡）；②结论要基于前面的分析（不能凭空下结论）；③要提材料局限（如产品种类少、对手个性化）才能冲 9-10 分档。"
+      },
+      "marksScheme": {
+        "en": "Balanced response (≥2 advantages and ≥2 disadvantages for both options) with substantiated judgement. One-sided answers cap at [4]; no substantiated judgement caps at [6]; considering limitations of the stimulus is needed for [9-10].",
+        "zh": "平衡作答（两选项各至少 2 优点+2 缺点）且有依据的判断。一边倒最多 4 分；无依据判断最多 6 分；考虑材料局限才能拿 9-10 分。"
+      }
+    }
+  ]
+}

@@ -55,6 +55,46 @@
       "file": "real-exam-mc.json",
       "parts": 3,
       "totalMarks": 10
+    },
+    {
+      "id": "real-exam-aa",
+      "source": "Exams Pack · Aura Audio (AA)",
+      "title": { "en": "Aura Audio (AA)", "zh": "光环音响（AA）" },
+      "file": "real-exam-aa.json",
+      "parts": 2,
+      "totalMarks": 6
+    },
+    {
+      "id": "real-exam-rc",
+      "source": "Exams Pack · Unit 4 Marketing · Roundabout Café",
+      "title": { "en": "Roundabout Café (RC)", "zh": "环岛咖啡馆（RC）" },
+      "file": "real-exam-rc.json",
+      "parts": 1,
+      "totalMarks": 10
+    },
+    {
+      "id": "real-exam-ib1-unit-test",
+      "source": "IB1 Unit Test · HT",
+      "title": { "en": "IB1 Unit Test (HT)", "zh": "IB1 单元测试（HT）" },
+      "file": "real-exam-ib1-unit-test.json",
+      "parts": 2,
+      "totalMarks": 6
+    },
+    {
+      "id": "real-exam-ff",
+      "source": "IB Business Management Paper · 8824-5007 · Friya (FF)",
+      "title": { "en": "Friya (FF)", "zh": "Friya（FF）" },
+      "file": "real-exam-ff.json",
+      "parts": 3,
+      "totalMarks": 10
+    },
+    {
+      "id": "real-exam-msc-fy",
+      "source": "IB Business Management Paper · 2225-5019 · MSC & FY",
+      "title": { "en": "Migrieve Sales Cars (MSC) & Fruity Yogurt (FY)", "zh": "Migrieve 汽车（MSC）与 Fruity 酸奶（FY）" },
+      "file": "real-exam-msc-fy.json",
+      "parts": 9,
+      "totalMarks": 20
     }
   ]
 }

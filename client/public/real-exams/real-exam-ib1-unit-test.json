@@ -1,0 +1,46 @@
+{
+  "id": "real-exam-ib1-unit-test",
+  "source": "IB1 Unit Test · HT",
+  "title": { "en": "IB1 Unit Test (HT)", "zh": "IB1 单元测试（HT）" },
+  "caseIntro": {
+    "en": "An IB1 unit test examining brand value and the preparation of a statement of profit or loss for a business (HT). HT sells 4,500 units at $2,100 each, with cost of sales of $1,475 per unit.",
+    "zh": "一份 IB1 单元测试，考察品牌价值和企业（HT）损益表的编制。HT 以每件 $2,100 售出 4,500 件，单位销售成本为 $1,475。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "state",
+      "prompt": { "en": "State two features of strong brand value.", "zh": "说出强大品牌价值的两个特征。" },
+      "answer": {
+        "en": "Any two of: high customer loyalty / repeat purchasing; strong brand recognition; the ability to charge premium prices; being a competitive advantage; easier brand extensions/new product launches; lower marketing costs; adding financial value (brand equity as an intangible asset); an emotional connection with customers.",
+        "zh": "任选两个：高顾客忠诚/重复购买；强品牌认知；能收取溢价；形成竞争优势；更容易做品牌延伸/推新品；营销成本更低；为企业增加财务价值（品牌权益作为无形资产）；与顾客建立情感连接。"
+      },
+      "plainExplain": {
+        "zh": "品牌价值 = 品牌本身带来的无形好处。特征可从顾客角度（忠诚、愿意付高价）或企业角度（竞争优势、营销成本低、易延伸）答。注意：不提「利润」「股东」「市场份额」这些不给分。列两个即可，各 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per relevant feature, up to [2]. References to profits/shareholders/market share are not credited.",
+        "zh": "每个相关特征 1 分，最多 2 分。提到利润/股东/市场份额不给分。"
+      }
+    },
+    {
+      "letter": "b(i)",
+      "marks": 4,
+      "type": "construct",
+      "isCalculation": true,
+      "prompt": { "en": "Construct a statement of profit or loss for HT for the year ended 31 December 2024 (show all your working).", "zh": "为 HT 编制截至 2024 年 12 月 31 日年度的损益表（写出全部计算过程）。" },
+      "answer": {
+        "en": "Sales revenue = 4,500 × $2,100 = $9,450,000. Cost of sales = 4,500 × $1,475 = $6,637,500. Gross profit = $2,812,500. Expenses = $1,650,000. Profit before interest and tax = $1,162,500. Interest = $0. Profit before tax = $1,162,500. Tax = $1,162,500 × 25% = $290,625. Profit for period = $871,875. Dividends = $375,000. Retained profit = $496,875.",
+        "zh": "销售收入 = 4,500 × $2,100 = $9,450,000。销售成本 = 4,500 × $1,475 = $6,637,500。毛利 = $2,812,500。费用 = $1,650,000。息税前利润 = $1,162,500。利息 = $0。税前利润 = $1,162,500。税 = $1,162,500 × 25% = $290,625。当期利润 = $871,875。股息 = $375,000。留存利润 = $496,875。"
+      },
+      "plainExplain": {
+        "zh": "损益表流程：收入−成本=毛利，毛利−费用=息税前利润，减利息=税前利润，减税=当期利润，减股息=留存利润。关键计算：收入=4500×2100，成本=4500×1475，税=税前利润×25%。评分：全对 4 分，错一处 3 分，错两三处 2 分。要写标题、日期、$ 符号和完整过程。"
+      },
+      "marksScheme": {
+        "en": "[4] fully correct in IB format (title/date/$) with all workings. [3] one error (missing title, no working, one math error, one labelling error). [2] two or three errors.",
+        "zh": "完全正确（含标题/日期/$）且过程完整 4 分；一处错误 3 分；两三处错误 2 分。"
+      }
+    }
+  ]
+}

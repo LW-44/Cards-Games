@@ -1,0 +1,151 @@
+{
+  "id": "real-exam-msc-fy",
+  "source": "IB Business Management Paper · 2225-5019 · MSC & FY",
+  "title": { "en": "Migrieve Sales Cars (MSC) & Fruity Yogurt (FY)", "zh": "Migrieve 汽车销售（MSC）与 Fruity 酸奶（FY）" },
+  "caseIntro": {
+    "en": "Section A with two cases: MSC (a car dealership preparing a cash-flow forecast for June–September 2025, facing a forecast rise in interest rates) and FY (a yogurt business evaluating brand loyalty, payback period, ARR and market research for its Yoghurt A and Yoghurt B products).",
+    "zh": "Section A 含两个案例：MSC（一家汽车经销商，编制 2025 年 6-9 月的现金流预测，面临利率上升的预测）和 FY（一家酸奶企业，评估其 Yoghurt A 和 Yoghurt B 的品牌忠诚、回收期、平均收益率和市场研究）。"
+  },
+  "parts": [
+    {
+      "letter": "MSC-a",
+      "marks": 2,
+      "type": "state",
+      "prompt": { "en": "State two features of an overdraft.", "zh": "说出透支（overdraft）的两个特征。" },
+      "answer": {
+        "en": "Any two of: an unsecured loan; has a set limit; interest is payable / high interest rate; interest only on the amount used; can be recalled at short notice; flexible/revolving; an external source of finance; a short-term source of finance.",
+        "zh": "任选两个：无担保贷款；有设定限额；需支付利息/利率高；只对已用金额计息；可被随时要求偿还；灵活/循环；外部融资来源；短期融资来源。"
+      },
+      "plainExplain": {
+        "zh": "透支 = 银行允许你账户透支一定额度。特征：有额度上限、按已用金额计息、利率较高、可随时收回、灵活循环。注意不要说「可以取超过余额的钱」（那是描述不是特征），也不要说「让你负债」。列两个即可。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per relevant feature, up to [2]. Descriptions (not features) are not credited.",
+        "zh": "每个相关特征 1 分，最多 2 分。描述而非特征不给分。"
+      }
+    },
+    {
+      "letter": "MSC-b",
+      "marks": 6,
+      "type": "construct",
+      "isCalculation": true,
+      "prompt": { "en": "Using information in Table 1, prepare a cash-flow forecast for MSC for June–September 2025.", "zh": "根据表 1 的信息，为 MSC 编制 2025 年 6-9 月的现金流预测。" },
+      "answer": {
+        "en": "Cash-flow forecast (figures in $): June–September. Opening balance: 5,000 / 8,200 / 12,700 / 15,700. Cash inflow (cash sales revenue): 50,000 / 51,000 / 48,000 / 46,000. Cash outflows: Rent 10,000; Salary 8,000; Electricity 800; Advertising 3,000; Purchases 25,000 / 25,500 / 24,000 / 23,000. Total outflows: 46,800 / 46,500 / 45,000 / 44,800. Net cash flow: 3,200 / 4,500 / 3,000 / 1,200. Closing balance: 8,200 / 12,700 / 15,700 / 16,900.",
+        "zh": "现金流预测（单位 $）：6-9 月。期初余额：5,000 / 8,200 / 12,700 / 15,700。现金流入（现金销售收入）：50,000 / 51,000 / 48,000 / 46,000。现金流出：租金 10,000；工资 8,000；电费 800；广告 3,000；采购 25,000 / 25,500 / 24,000 / 23,000。总流出：46,800 / 46,500 / 45,000 / 44,800。净现金流：3,200 / 4,500 / 3,000 / 1,200。期末余额：8,200 / 12,700 / 15,700 / 16,900。"
+      },
+      "plainExplain": {
+        "zh": "现金流预测表要逐月算：期初余额 + 净现金流 = 期末余额，本月的期末就是下月的期初。净现金流 = 总流入 − 总流出。常见失分点：漏掉采购行、把工资算成流入、数学错误、格式错误（缺标题/缺合计/术语错）。正确完整得 6 分，错一处 5 分，错误多则递减。"
+      },
+      "marksScheme": {
+        "en": "[6] accurate, neat, error-free forecast. [5] one error; [4] two errors; [2-3] forecast drawn but with 3+ errors or poor format. OFR applies.",
+        "zh": "准确、整洁、无误 6 分；一处错误 5 分；两处 4 分；有预测但错误多或格式差 2-3 分。适用 OFR。"
+      }
+    },
+    {
+      "letter": "MSC-c",
+      "marks": 2,
+      "type": "comment",
+      "prompt": { "en": "Comment on one possible impact on MSC's cash flow if interest rates rise in July 2025.", "zh": "评论若 2025 年 7 月利率上升，对 MSC 现金流可能产生的一个影响。" },
+      "answer": {
+        "en": "Cash flow will worsen / cash outflows will increase because the rise in interest rates raises the cost of MSC's overdraft (higher interest payments). Alternatively, cash inflows will decrease because higher interest rates cause car sales to fall, as most of MSC's customers use bank loans to buy cars.",
+        "zh": "现金流会恶化/现金流出增加，因为利率上升提高了 MSC 透支的成本（更高的利息支出）。或者：现金流入会减少，因为利率上升导致汽车销量下降——MSC 的大多数顾客用银行贷款买车。"
+      },
+      "plainExplain": {
+        "zh": "利率上升对现金流的影响有两面：①MSC 自己的透支/借款利息变高 → 现金流出增加；②顾客贷款买车成本变高 → 买车的人少了 → 现金流入减少。任选一个方向，但必须用「现金流/流入/流出」术语 + 联系 MSC，才能拿满 2 分。"
+      },
+      "marksScheme": {
+        "en": "[1] for stating cash flow worsens and [1] for application to MSC using cash-flow terms. Max [1] if 'cash flow' is not mentioned.",
+        "zh": "说现金流恶化 1 分，用现金流术语联系 MSC 1 分。未提「现金流」最多 1 分。"
+      }
+    },
+    {
+      "letter": "FY-a",
+      "marks": 2,
+      "type": "state",
+      "prompt": { "en": "State two features of brand loyalty.", "zh": "说出品牌忠诚的两个特征。" },
+      "answer": {
+        "en": "Any two of: customers repeat-purchase the brands they are loyal to; they promote the brand by word of mouth; they feel a sense of community; they are willing to pay higher prices / less price-sensitive; they buy other products from the same business; they have an emotional connection / relationship with the brand. From the business side: reduced need for marketing / lower marketing costs.",
+        "zh": "任选两个：顾客会重复购买其忠诚的品牌；通过口碑宣传品牌；有社群归属感；愿意付更高价格/对价格不敏感；购买同企业的其他产品；与品牌有情感连接。从企业角度：营销需求降低/营销成本下降。"
+      },
+      "plainExplain": {
+        "zh": "品牌忠诚 = 顾客认准你的牌子、反复买、还帮你宣传、愿意多付钱。可从顾客角度（重复购买、口碑、愿付高价）或企业角度（营销成本低）答。列两个即可，各 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per correct feature, up to [2].",
+        "zh": "每个正确特征 1 分，最多 2 分。"
+      }
+    },
+    {
+      "letter": "FY-b(i)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Calculate the forecasted payback period for the cost of bringing Yoghurt B to market, X (show all your working).", "zh": "计算 Yoghurt B 上市成本的预测回收期 X（写出全部计算过程）。" },
+      "answer": {
+        "en": "Cost is $7 million. Revenue is $5m in Year 1 and $4m in Year 2. Cumulative: after Year 1 = $5m (still $2m short); the remaining $2m is recovered partway through Year 2. Payback = 1 year + ($2m/$4m) year = 1 year and 6 months (or 1.5 years / 18 months).",
+        "zh": "成本为 $700 万。第 1 年收入 $500 万，第 2 年 $400 万。累计：第 1 年末 $500 万（还差 $200 万）；剩下的 $200 万在第 2 年中途收回。回收期 = 1 年 + ($200万/$400万) 年 = 1 年 6 个月（或 1.5 年 / 18 个月）。"
+      },
+      "plainExplain": {
+        "zh": "回收期 = 收回初始投资所需时间。第 1 年回 $5m，离 $7m 还差 $2m；第 2 年共回 $4m，所以 $2m 占第 2 年的一半，即 1.5 年 = 1 年 6 个月。过程 1 分、答案（带单位）1 分。"
+      },
+      "marksScheme": {
+        "en": "[1] for working and [1] for the correct answer with units (years and months).",
+        "zh": "过程 1 分，带单位（年/月）的正确答案 1 分。"
+      }
+    },
+    {
+      "letter": "FY-b(ii)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Calculate the forecasted average rate of return (ARR) for Yoghurt A, Y (show all your working).", "zh": "计算 Yoghurt A 的预测平均收益率（ARR）Y（写出全部计算过程）。" },
+      "answer": {
+        "en": "Total returns = $1m + $2m + $4m + $6m = $13m. Average annual profit = ($13m − $5m) / 4 = $8m / 4 = $2m. ARR = Average annual profit / Capital cost = $2m / $5m = 0.4 = 40%.",
+        "zh": "总回报 = $1m + $2m + $4m + $6m = $13m。平均年利润 = ($13m − $5m) / 4 = $8m / 4 = $2m。ARR = 平均年利润 / 资本成本 = $2m / $5m = 0.4 = 40%。"
+      },
+      "plainExplain": {
+        "zh": "ARR（平均收益率）= 平均年利润 ÷ 初始投资。先算总回报减资本成本得总利润 $8m，除以 4 年得年均利润 $2m，再除以资本成本 $5m 得 40%。注意：答案是 0.4 只给 1 分，写 40%（带 % 号）才给满 2 分。"
+      },
+      "marksScheme": {
+        "en": "[1] for working and [1] for the correct answer with % sign. Answer '0.4' only → [1].",
+        "zh": "过程 1 分，带 % 号的正确答案 1 分。只写 0.4 得 1 分。"
+      }
+    },
+    {
+      "letter": "FY-b(iii)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Calculate the mean value of Yoghurt A's forecasted returns once on market (years 1–4) (show all your working).", "zh": "计算 Yoghurt A 上市后（第 1-4 年）预测回报的平均值（写出全部计算过程）。" },
+      "answer": {
+        "en": "Mean = ($1m + $2m + $4m + $6m) / 4 = $13m / 4 = $3.25 million.",
+        "zh": "平均值 = ($1m + $2m + $4m + $6m) / 4 = $13m / 4 = $3.25 百万美元。"
+      },
+      "plainExplain": {
+        "zh": "求平均：四个数相加除以 4。$13m ÷ 4 = $3.25m。答案要带 $ 符号，否则最多 1 分。"
+      },
+      "marksScheme": {
+        "en": "[1] for correct answer and [1] for correct working; a $ symbol must appear. Accept $3.25.",
+        "zh": "正确答案 1 分、正确过程 1 分；答案须含 $ 符号。接受 $3.25。"
+      }
+    },
+    {
+      "letter": "FY-c",
+      "marks": 2,
+      "type": "explain",
+      "prompt": { "en": "Explain one reason why FY should carry out market research into Yoghurt B.", "zh": "解释 FY 应该对 Yoghurt B 开展市场研究的一个原因。" },
+      "answer": {
+        "en": "FY should research Yoghurt B to find out why its forecasted returns start high but fall each year (and why its ARR is much lower than Yoghurt A's). Market research provides valuable information on the target market and helps FY make informed decisions, stay competitive, and improve the product.",
+        "zh": "FY 应研究 Yoghurt B，以查明为何其预测回报逐年下降（且 ARR 远低于 Yoghurt A）。市场研究能提供目标市场的有价值信息，帮助 FY 做出明智决策、保持竞争力、改进产品。"
+      },
+      "plainExplain": {
+        "zh": "Yoghurt B 的数据「奇怪」——回报逐年下降、ARR 远低于 A，所以需要市场研究查明原因。答案要点：①说出市场研究的作用（获取信息、辅助决策、改进产品）；②联系 FY 的具体问题（B 回报下降、ARR 低）。各 1 分。"
+      },
+      "marksScheme": {
+        "en": "[1] for explaining a reason and [1] for application from the stimulus.",
+        "zh": "解释原因 1 分，联系材料 1 分。"
+      }
+    }
+  ]
+}

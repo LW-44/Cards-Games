@@ -1,0 +1,63 @@
+{
+  "id": "real-exam-ff",
+  "source": "IB Business Management Paper · 8824-5007 · Friya (FF)",
+  "title": { "en": "Friya (FF)", "zh": "Friya（FF）" },
+  "caseIntro": {
+    "en": "Friya (FF) is a business examined on brand loyalty and decision-making using decision trees. The questions cover the advantages of high brand loyalty, constructing a decision tree with expected-value calculations, and the advantages of using a decision tree.",
+    "zh": "Friya（FF）是一道关于品牌忠诚和决策树决策的考题。题目涵盖高品牌忠诚的优点、构建决策树并计算期望值、以及使用决策树的优点。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "state",
+      "prompt": { "en": "State two advantages for a business of having customers with high brand loyalty.", "zh": "说出顾客高品牌忠诚度给企业带来的两个优点。" },
+      "answer": {
+        "en": "Any two of: loyal customers repeatedly purchase the product, raising sales revenue and profits; they make favourable word-of-mouth recommendations, expanding the customer base; deeper relationships and trust support new product launches; loyalty strengthens the employer brand and employee satisfaction; it gives a strong reputation / competitive advantage.",
+        "zh": "任选两个：忠诚顾客会重复购买，提升销售收入和利润；他们向他人正面推荐，扩大顾客群；更深的关系和信任有助于推出新产品；忠诚强化雇主品牌、提升员工满意度；它带来良好声誉/竞争优势。"
+      },
+      "plainExplain": {
+        "zh": "品牌忠诚 = 顾客反复买你的产品、还帮你宣传。优点可从「重复购买→收入增加」「口碑→顾客群扩大」「信任→好推新品」等角度答。列出两个即可，各 1 分，无需展开。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per relevant advantage, up to [2]. No description required.",
+        "zh": "每个相关优点 1 分，最多 2 分，无需展开。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 6,
+      "type": "construct",
+      "isCalculation": true,
+      "prompt": { "en": "Using Table 2, construct a fully labelled decision tree and identify the best option for FF (show all your working).", "zh": "根据表 2，构建完整标注的决策树，并判断 FF 的最佳选项（写出全部计算过程）。" },
+      "answer": {
+        "en": "Draw a decision tree with a decision point, chance nodes, a key, and the rejected options marked. EV Option 1 = (0.7 × $80,000 + 0.3 × $20,000) − $35,000 = ($56,000 + $6,000) − $35,000 = $27,000. EV Option 2 = (0.7 × $200,000 + 0.3 × $50,000) − $150,000 = ($140,000 + $15,000) − $150,000 = $5,000. EV Option 3 = $49,000 (highest). Option 3 (invest in a new restaurant and develop a new product range) is best because it has the highest expected value of $49,000.",
+        "zh": "画出含决策点、机会节点、图例、并标注被否决选项的决策树。Option 1 期望值 = (0.7×$80,000 + 0.3×$20,000) − $35,000 = ($56,000 + $6,000) − $35,000 = $27,000。Option 2 期望值 = (0.7×$200,000 + 0.3×$50,000) − $150,000 = ($140,000 + $15,000) − $150,000 = $5,000。Option 3 期望值 = $49,000（最高）。Option 3（投资新餐厅并开发新产品线）最优，因其期望值最高（$49,000）。"
+      },
+      "plainExplain": {
+        "zh": "决策树题：画树（决策点、机会节点、图例、标注被否决项）占 2 分，三个 EV 计算 + 指出最优项占 3 分，正确过程/被否决项/图例占 1 分。EV = 各结果×概率之和 − 成本。三个选项都算出来对比，选期望值最高的（Option 3，$49,000）。"
+      },
+      "marksScheme": {
+        "en": "[2] for an accurately constructed decision tree; [3] for three correct EV calculations plus stated best option (OFR applies); [1] for correct working, rejected option and key. Max [6].",
+        "zh": "准确构建决策树 2 分；三个正确 EV 计算 + 指出最优项 3 分（OFR 适用）；正确过程、被否决项、图例 1 分。满分 6 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 2,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage for Friya of using a decision tree.", "zh": "解释 Friya 使用决策树的一个优点。" },
+      "answer": {
+        "en": "A decision tree presents the problem in a visually clear, logical manner, allowing FF to examine all three expansion options at once and speed up decision-making. It also considers the risk and the approximate costs and returns of each option, making the decision more logical.",
+        "zh": "决策树以清晰、合乎逻辑的方式呈现问题，让 FF 能同时审视三个扩张选项、加快决策。它还能考虑各选项的风险以及大致的成本和回报，使决策更有逻辑。"
+      },
+      "plainExplain": {
+        "zh": "决策树的优点：①可视化、清晰、逻辑性强；②能同时对比多个选项、加快决策；③考虑了风险和成本回报。选一个优点 + 联系 FF 展开（如 FF 能同时比较三个选项），得 2 分。"
+      },
+      "marksScheme": {
+        "en": "Mark as 1+1: [1] for identifying/describing the advantage and [1] for development with respect to FF.",
+        "zh": "按 1+1 给分：指出/描述优点 1 分，联系 FF 展开 1 分。"
+      }
+    }
+  ]
+}
