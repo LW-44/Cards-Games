@@ -7,6 +7,14 @@
       "file": "real-exam-bi.json",
       "parts": 5,
       "totalMarks": 20
+    },
+    {
+      "id": "real-exam-wel-wh",
+      "source": "IB Business Management Paper 2 · 20EP (2224-5007)",
+      "title": { "en": "Wetlands Eco Lodge (WEL) & Wafukho Hardware (WH)", "zh": "湿地生态旅馆（WEL）与 Wafukho 五金店（WH）" },
+      "file": "real-exam-wel-wh.json",
+      "parts": 12,
+      "totalMarks": 40
     }
   ]
 }

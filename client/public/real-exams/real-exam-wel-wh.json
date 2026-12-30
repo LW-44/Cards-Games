@@ -1,0 +1,184 @@
+{
+  "id": "real-exam-wel-wh",
+  "source": "IB Business Management Paper 2 · 20EP (2224-5007)",
+  "title": { "en": "Wetlands Eco Lodge (WEL) & Wafukho Hardware (WH)", "zh": "湿地生态旅馆（WEL）与 Wafukho 五金店（WH）" },
+  "caseIntro": {
+    "en": "Section B contains two case studies: WEL — a hotel operating in an environmentally protected area offering all-inclusive wildlife experiences with significant fixed costs, facing fierce competition; and WH — a small hardware store in Nakuru, Kenya that grew from a $600 microfinance loan into a business with 25 full-time employees.",
+    "zh": "Section B 包含两个案例：WEL——一家位于环保保护区的酒店，提供全包式野生动物体验、固定成本高昂、面临激烈竞争；以及 WH——肯尼亚 Nakuru 的一家小型五金店，靠 600 美元小额贷款起家，发展为拥有 25 名全职员工的商店。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term fixed cost.", "zh": "定义「固定成本」这一术语。" },
+      "answer": {
+        "en": "Fixed costs are costs that do not change as output changes — they remain constant regardless of the level of output or sales.",
+        "zh": "固定成本是指不随产量变化而变化的成本——无论产量或销量如何，它们都保持不变。"
+      },
+      "plainExplain": {
+        "zh": "固定成本就是「不管做多少，都要付的那笔钱」，比如房租、保险费。产量增加或减少，这笔钱都不变。定义题给 1 分（说不随产量变化），再给 1 分（把这个「不变」和「产量变化」联系起来）。注意：举例子不给分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for a definition to the effect that fixed costs do not change. Award an additional [1] if linked to changes in output. No examples credited.",
+        "zh": "说「固定成本不随产量变化」得 1 分；再把它与「产量变化」联系得另 1 分。举例不给分。"
+      }
+    },
+    {
+      "letter": "b",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage and one disadvantage for WEL of implementing a premium pricing strategy.", "zh": "解释 WEL 采用高价（溢价）定价策略的一个优点和一个缺点。" },
+      "answer": {
+        "en": "Advantage: higher profit margins; higher entry barriers for competitors; customers perceive WEL as exclusive and high quality; and (if successful) premium pricing can help cover WEL's high fixed costs. Disadvantage: high prices may discourage price-sensitive customers who choose cheaper hotels; it is difficult and expensive to build the brand loyalty needed to sustain high prices; competition is fierce (international chain hotels, special activities like canoeing/archery); and prices are easily compared because a local website lists all hotel prices.",
+        "zh": "优点：利润率更高；对新竞争者形成更高进入壁垒；让顾客觉得 WEL 独特且高品质；若成功还能帮助 WEL 覆盖高额固定成本。缺点：高价可能吓退对价格敏感的顾客、让他们选择更便宜的酒店；建立并维持支撑高价的品牌忠诚度既难又贵；竞争激烈（国际连锁酒店、划独木舟/射箭等特色活动）；且当地网站列出所有酒店价格，价格很容易被比较。"
+      },
+      "plainExplain": {
+        "zh": "高价策略就是「比别人贵，但让人觉得值」。答题要 2+2：优点说一个并联系 WEL（如高价能覆盖 WEL 高固定成本），缺点说一个并联系 WEL（如当地网站比价透明、竞争激烈）。注意：不能说「高价→收入增加」，因为高价可能反而赶走顾客。每个优点/缺点最多 2 分，缺解释或缺联系都拿不满。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2. Award [1] for a relevant advantage/disadvantage and [1] for application to WEL, up to [2] per point. Do not accept 'premium prices increase revenue'.",
+        "zh": "按 2+2 给分：每个点说出相关优/缺点得 1 分，联系 WEL 得 1 分，每点最多 2 分。不接受「高价增加收入」的说法。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage and one disadvantage for WEL of taking over the glass-bottomed boat provider.", "zh": "解释 WEL 收购玻璃底船服务商的一个优点和一个缺点。" },
+      "answer": {
+        "en": "Advantage: vertical/horizontal integration gives WEL control over a popular, differentiated premium activity, reduces reliance on outsourcing, and can protect against competitors copying the initiative. Disadvantage: takeover costs money and management attention; integrating a new business adds operational risk and complexity; and it may divert focus from WEL's core hotel business.",
+        "zh": "优点：纵向/横向整合让 WEL 掌控这项受欢迎且差异化的高端活动，减少对外包的依赖，并能防止竞争对手模仿。缺点：收购需要资金和管理精力；整合新业务增加运营风险和复杂度；可能分散 WEL 对核心酒店业务的注意力。"
+      },
+      "plainExplain": {
+        "zh": "收购就是把原本外包的玻璃底船业务「变成自己的」。好处是掌控关键差异化活动、防抄袭；坏处是花钱、耗精力、增加运营风险。同样 2+2：每个点说理由 + 联系 WEL 实际。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2, one advantage and one disadvantage, each with application to WEL.",
+        "zh": "按 2+2 给分：一个优点 + 一个缺点，各需联系 WEL。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 10,
+      "type": "evaluate",
+      "prompt": { "en": "Using the data provided in Table 3 and Table 4, and other information in the stimulus, recommend which strategy WEL should implement to gain a competitive advantage over competitors.", "zh": "结合表 3 和表 4 的数据以及材料中的其他信息，建议 WEL 应采用哪种战略来获得对竞争对手的竞争优势。" },
+      "answer": {
+        "en": "WEL is considering premium pricing and differentiation (focus) strategies. Table 3 shows high satisfaction in 'contact with nature' (100%) and 'premium activities' (95%) but lower scores in 'cultural experience' (55%) and 'price' (70%), suggesting WEL's strength is its nature/premium experience while price sensitivity and weak cultural offering are weaknesses. Table 4 shows cost-reduction opportunities, especially in labour and energy (both 'significant'), supporting a cost-reduction strategy alongside premium pricing. The CEO notes WEL does not clearly stand out in any one strategy and fears competitors copying initiatives. A balanced recommendation: WEL should pursue a differentiation-focus strategy targeting high-income clients seeking premium nature experiences (playing to its 100%/95% strengths), while simultaneously reducing costs (labour/energy) to protect margins and free resources to stay ahead of competitors. Staying ahead is costly and time-consuming, so WEL must weigh the cost of continuous differentiation against the risk of being copied.",
+        "zh": "WEL 正在考虑高价定价和差异化（聚焦）战略。表 3 显示「接触自然」(100%) 和「高端活动」(95%) 满意度极高，但「文化体验」(55%) 和「价格」(70%) 较低，说明 WEL 的强项是自然/高端体验，而价格敏感和薄弱的文化服务是短板。表 4 显示可降本的机会，尤其是人工和能源（均为「显著」），支持在保持高价的同时实施降本战略。CEO 指出 WEL 在任一战略上都不够突出，并担心竞争对手模仿。平衡建议：WEL 应采取「差异化聚焦」战略，瞄准追求高端自然体验的高收入客户（发挥其 100%/95% 的强项），同时降低成本（人工/能源）以保护利润、腾出资源保持领先。保持领先既昂贵又耗时，因此 WEL 必须在持续差异化的成本与被模仿的风险之间权衡。"
+      },
+      "plainExplain": {
+        "zh": "10 分评估题套路：先分析数据（表3看出满意度强项/弱项，表4看出可降本点），再对比「差异化聚焦」和「成本领先」两条路，最后给平衡结论。高分关键：①用表里的具体数字（100%、95%、55%、labour/energy 显著）支撑；②呼应 CEO 的担忧（没突出、怕被抄）；③结论要有条件（发挥自然体验强项 + 降本保利润，权衡持续差异化的成本）。"
+      },
+      "marksScheme": {
+        "en": "Marked on IB markbands; requires analysis of both tables and a balanced, justified recommendation.",
+        "zh": "按 IB 评分档次给分；需分析两张表并给出平衡且有依据的建议。"
+      }
+    },
+    {
+      "letter": "WH-a",
+      "marks": 2,
+      "type": "state",
+      "prompt": { "en": "State two features of microfinance.", "zh": "说出小额信贷的两个特征。" },
+      "answer": {
+        "en": "Microfinance provides small loans to entrepreneurs/businesses that lack access to traditional banking (e.g. those without collateral or credit history); it often targets women and low-income borrowers, and may offer other financial services such as savings and training.",
+        "zh": "小额信贷向无法获得传统银行贷款的企业家/企业提供小额贷款（如无抵押品或无信用记录者）；它通常面向女性和低收入借款人，并可能提供储蓄、培训等其他金融服务。"
+      },
+      "plainExplain": {
+        "zh": "小额信贷就是「给穷人/小生意人的小笔贷款」。两个特征可答：①贷款金额小、面向被银行拒绝的人；②常附带培训或面向特定群体（如女性）。简单列举两个特征即可，各 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] per correct feature, up to [2].",
+        "zh": "每个正确特征 1 分，最多 2 分。"
+      }
+    },
+    {
+      "letter": "b(i)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Calculate WH's profit for period, X, for the year ended 31 December 2023 (show all your working).", "zh": "计算 WH 截至 2023 年 12 月 31 日年度的期间利润 X（写出全部计算过程）。" },
+      "answer": {
+        "en": "Profit for period = Sales revenue − Cost of sales − Expenses − Interest − Tax = $232,000 − $142,000 − $80,000 − $1,000 − $2,000 = $7,000. So X = $7,000.",
+        "zh": "期间利润 = 销售收入 − 销售成本 − 费用 − 利息 − 税 = $232,000 − $142,000 − $80,000 − $1,000 − $2,000 = $7,000。故 X = $7,000。"
+      },
+      "plainExplain": {
+        "zh": "利润 = 收入减去所有成本和费用。表 5 里单位是 $000s（千美元），所以 232 是 $232,000。把 Sales revenue 减去 costs of sales、expenses、interest、tax 四项即得利润。过程对、答案对各 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for correct working and [1] for correct answer. Allow OFR.",
+        "zh": "正确过程 1 分，正确答案 1 分，允许 OFR。"
+      }
+    },
+    {
+      "letter": "b(ii)",
+      "marks": 2,
+      "type": "comment",
+      "prompt": { "en": "Comment on WH's liquidity at 31 December 2023.", "zh": "评论 WH 截至 2023 年 12 月 31 日的流动性状况。" },
+      "answer": {
+        "en": "Liquidity measures the ability to meet short-term obligations. WH's current assets = Cash ($7) + Debtors ($4) + Stock ($23) = $34 (thousand); current liabilities = Bank overdraft ($2) + Trade creditors ($14) = $16 (thousand). Current ratio = $34/$16 ≈ 2.1:1, which is healthy (above 1.5), so WH has sufficient short-term assets to cover its short-term debts.",
+        "zh": "流动性衡量企业偿还短期债务的能力。WH 流动资产 = 现金($7) + 应收款($4) + 存货($23) = $34（千美元）；流动负债 = 银行透支($2) + 应付账款($14) = $16（千美元）。流动比率 = $34/$16 ≈ 2.1:1，处于健康水平（高于 1.5），说明 WH 有足够短期资产覆盖短期债务。"
+      },
+      "plainExplain": {
+        "zh": "流动性就是「能不能还得起短期债」。算流动比率：流动资产 ÷ 流动负债。这里 34÷16≈2.1，高于安全线 1.5，说明流动性健康。要记得把现金、应收款、存货算作流动资产；透支和应付款算流动负债。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for a correct calculation/identification and [1] for a developed comment on WH's liquidity.",
+        "zh": "正确计算/识别得 1 分，对 WH 流动性给出深入评论得 1 分。"
+      }
+    },
+    {
+      "letter": "c(i)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Calculate the expected return, Y, for Option 2 (show all your working).", "zh": "计算 Option 2 的期望收益 Y（写出全部计算过程）。" },
+      "answer": {
+        "en": "EV = (0.4 × $100,000) + (0.5 × $50,000) + (0.1 × −$20,000) = $40,000 + $25,000 − $2,000 = $63,000. Then subtract project cost $60,000: expected return Y = $63,000 − $60,000 = $3,000.",
+        "zh": "期望值 = (0.4×$100,000) + (0.5×$50,000) + (0.1×−$20,000) = $40,000 + $25,000 − $2,000 = $63,000。再减去项目成本 $60,000：期望收益 Y = $63,000 − $60,000 = $3,000。"
+      },
+      "plainExplain": {
+        "zh": "期望收益 = 各结果×概率之和 − 成本。Option 2 三种结果（改善0.4→$100k、不变0.5→$50k、恶化0.1→−$20k）加权求和得 $63,000，再减项目成本 $60,000，得 Y=$3,000。图里的数字要仔细对应。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for correct EV working and [1] for correct answer. Allow OFR.",
+        "zh": "正确期望值计算过程 1 分，正确答案 1 分，允许 OFR。"
+      }
+    },
+    {
+      "letter": "c(ii)",
+      "marks": 2,
+      "type": "calculate",
+      "isCalculation": true,
+      "prompt": { "en": "Assuming the average expected annual return from Option 1 remains constant over the five-year period, calculate the payback period, Z, for Option 1 (show all your working).", "zh": "假设 Option 1 的平均期望年收益在五年内保持不变，计算 Option 1 的回收期 Z（写出全部计算过程）。" },
+      "answer": {
+        "en": "Option 1's expected return is $4,425 (five-year total). Average annual return = $4,425 / 5 = $885. Payback period Z = Project cost / Average annual return = $25,075 / $885 ≈ 28.3 years.",
+        "zh": "Option 1 的期望收益为 $4,425（五年总计）。平均年收益 = $4,425 / 5 = $885。回收期 Z = 项目成本 / 平均年收益 = $25,075 / $885 ≈ 28.3 年。"
+      },
+      "plainExplain": {
+        "zh": "回收期 = 初始投资 ÷ 每年回收的金额。先把五年总收益 $4,425 除以 5 得年均 $885，再用项目成本 $25,075 除以年均 $885，得到约 28.3 年。这个数字很长，说明 Option 1 回本极慢，为下一题「该不该选」埋下伏笔。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for correct working and [1] for correct answer. Allow OFR.",
+        "zh": "正确过程 1 分，正确答案 1 分，允许 OFR。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 10,
+      "type": "discuss",
+      "prompt": { "en": "Using the information in the stimulus and your calculations in parts (c)(i) and (ii), discuss whether Wangui should choose Option 1 or Option 2.", "zh": "结合材料信息以及你在 (c)(i) 和 (ii) 中的计算，讨论 Wangui 应该选择 Option 1 还是 Option 2。" },
+      "answer": {
+        "en": "Option 1 (project cost $25,075) has an expected return of $4,425 but a very long payback period of ~28.3 years, meaning it recovers its cost extremely slowly. Option 2 (project cost $60,000) has a higher expected return of $3,000 in the first year and a payback period of 4.76 years, recovering its cost far faster. Although Option 2 requires more than twice the initial investment, its much shorter payback period and stronger near-term returns make it more attractive financially. However, Wangui must also weigh qualitative factors: WH's limited capital, the risk of tying up funds, and the growing Nakuru market that may reward the faster-returning option. On balance, Option 2 is the better financial choice due to its far shorter payback period, provided Wangui can access the higher capital required.",
+        "zh": "Option 1（项目成本 $25,075）期望收益为 $4,425，但回收期极长约 28.3 年，回本极慢。Option 2（项目成本 $60,000）首年期望收益为 $3,000，回收期仅 4.76 年，回本快得多。虽然 Option 2 需要的初始投资是 Option 1 的两倍多，但其回收期短得多、近期回报更强，财务上更具吸引力。然而 Wangui 还需权衡定性因素：WH 资本有限、占用资金的风险、以及 Nakuru 增长的市场可能更青睐回本快的选项。总体而言，若 Wangui 能筹集到更高资本，Option 2 因其短得多的回收期是更好的财务选择。"
+      },
+      "plainExplain": {
+        "zh": "这是把「期望收益」和「回收期」两个指标结合起来的决策题。核心对比：Option 1 便宜但回本 28 年（慢到离谱），Option 2 贵但 4.76 年就回本。所以即使 Option 2 投入大，回本快 + 近期回报强让它更优。高分要：①用两个计算结果（28.3年 vs 4.76年、$4425 vs $3000）对比；②提到资本约束和 Nakuru 增长等定性因素；③给「有条件」的结论（能筹到钱就选 2）。"
+      },
+      "marksScheme": {
+        "en": "Marked on IB markbands; requires using both calculations and weighing financial and qualitative factors with a justified conclusion.",
+        "zh": "按 IB 评分档次给分；需用两个计算结果，权衡财务与定性因素并给出有依据的结论。"
+      }
+    }
+  ]
+}
