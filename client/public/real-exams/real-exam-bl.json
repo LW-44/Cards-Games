@@ -1,0 +1,96 @@
+{
+  "id": "real-exam-bl",
+  "source": "Exams Pack · Unit 4 Marketing · Bounce Limit (BL)",
+  "title": { "en": "Bounce Limit (BL)", "zh": "弹跳极限（BL）" },
+  "caseIntro": {
+    "en": "Bounce Limit (BL) is an established indoor trampoline park set up by the Lee family 5 years ago. It is 5,000 square feet with 20 trampolines, 5 foam pools and 3 obstacle courses. Tickets cost $20 for a two-hour visit ($3 for each extra hour). BL's mission statement is 'to provide guests with a fun and energetic experience, no matter at what age.' A year ago BL paid $30,000 to appear on an adventure reality TV show, which briefly boosted popularity, but sales later declined as customers complained about long waiting times and rude, poorly-trained staff.",
+    "zh": "弹跳极限（BL）是 Lee 家族 5 年前创办的室内蹦床公园，占地 5,000 平方英尺，拥有 20 张蹦床、5 个泡沫池和 3 条障碍赛道。门票两小时 $20（每多一小时加 $3）。BL 的使命宣言是「无论年龄，为宾客提供有趣且充满活力的体验」。一年前 BL 花 $30,000 上了一次冒险真人秀，短暂提升了人气，但随后因顾客抱怨等待时间过长、员工无礼且培训不足，销量下滑。"
+  },
+  "parts": [
+    {
+      "letter": "a",
+      "marks": 2,
+      "type": "define",
+      "prompt": { "en": "Define the term mission statement.", "zh": "定义「使命宣言」这一术语。" },
+      "answer": {
+        "en": "A mission statement outlines the ultimate purpose of the organization — a written declaration of what the business is, what it does and why it exists, which typically remains unchanged over time.",
+        "zh": "使命宣言概述组织的根本宗旨——是关于「企业是什么、做什么、为何存在」的书面声明，通常长期保持不变。"
+      },
+      "plainExplain": {
+        "zh": "使命宣言就是企业的「根本定位」：我们是谁、做什么、为什么存在。它区别于愿景（vision，未来目标），使命是「现在存在的理由」。BL 的使命是「无论年龄都提供有趣有活力的体验」。定义要点出「宗旨/目的」和「长期不变」。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for partial understanding and [2] for a complete response showing good understanding.",
+        "zh": "部分理解得 1 分，完整且理解到位的定义得 2 分。"
+      }
+    },
+    {
+      "letter": "b(i)",
+      "marks": 2,
+      "type": "draw",
+      "prompt": { "en": "Draw and label the product life cycle for BL during the launch of the adventure reality TV show.", "zh": "画出并标注 BL 在冒险真人秀播出期间的产品生命周期。" },
+      "answer": {
+        "en": "Draw the standard product-life-cycle curve (sales over time) with labelled axes. The reality show launched BL into the growth stage, where sales rose rapidly to a peak; shortly after the peak BL entered maturity (operating at 95% capacity).",
+        "zh": "画出标准的产品生命周期曲线（横轴时间、纵轴销量），正确标注坐标轴。真人秀使 BL 进入「成长期」，销量快速上升到峰值；峰值后不久进入「成熟期」（产能利用率 95%）。"
+      },
+      "plainExplain": {
+        "zh": "产品生命周期 = 导入期→成长期→成熟期→衰退期。BL 上真人秀后人气暴涨、销量冲到峰值（95% 产能），说明它处于「成长期」走向「成熟期」。画图要标坐标轴，并指出成长期/成熟期位置。只画曲线不标轴最多 1 分。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for some idea of the PLC; [2] if the PLC is drawn and the growth stage is correctly identified. Unlabelled/incorrect axes → max [1].",
+        "zh": "有产品生命周期概念得 1 分；画出并正确识别成长期得 2 分。坐标轴未标或标错，最多 1 分。"
+      }
+    },
+    {
+      "letter": "b(ii)",
+      "marks": 2,
+      "type": "explain",
+      "prompt": { "en": "Explain the stage of the product life cycle for BL shortly after the launch of the reality TV show.", "zh": "解释真人秀播出后不久，BL 处于产品生命周期的哪个阶段。" },
+      "answer": {
+        "en": "Shortly after the launch, BL was in the maturity stage: its sales had peaked and it was operating at 95% capacity almost every weekend for 6 months, indicating sales had reached a plateau after the rapid growth.",
+        "zh": "真人秀播出后不久，BL 处于「成熟期」：销量已达峰值，且在真人秀后 6 个月里几乎每个周末都以 95% 的产能运营，说明销量在快速增长后进入平台期。"
+      },
+      "plainExplain": {
+        "zh": "成熟期特征 = 销量到达顶峰、增长放缓、趋于平稳。BL 的「销量达到峰值 + 95% 产能」正是成熟期的典型表现。先点出「成熟期」（1 分），再用「销量峰值/95% 产能」解释为什么（再 1 分）。"
+      },
+      "marksScheme": {
+        "en": "Award [1] for identifying the maturity stage and [2] for explaining why BL's sales peaked, applied to the case.",
+        "zh": "识别出成熟期得 1 分，结合案例解释销量为何达峰值得 2 分。"
+      }
+    },
+    {
+      "letter": "c",
+      "marks": 4,
+      "type": "explain",
+      "prompt": { "en": "Explain one advantage and one disadvantage of above-the-line promotion for BL.", "zh": "解释线上（大众媒体）促销对 BL 的一个优点和一个缺点。" },
+      "answer": {
+        "en": "Advantage: above-the-line promotion (TV, radio) reaches a wide audience, fitting BL's mission of serving 'no matter at what age', and the audio-visual nature of the reality show drew strong attention and raised brand awareness among people who had never heard of BL. Disadvantage: it is expensive — BL paid $30,000 for just one episode — and can be easily ignored if audiences switch channels, wasting the investment.",
+        "zh": "优点：线上促销（电视、广播）能触达广泛受众，契合 BL「无论年龄」的使命；真人秀的视听特性吸引了强烈关注，让从未听说过 BL 的人建立了品牌认知。缺点：成本高昂——BL 上一集就花了 $30,000；且观众可能换台而忽略广告，造成投入浪费。"
+      },
+      "plainExplain": {
+        "zh": "线上促销（above the line）= 通过电视、广播等大众媒体打广告。优点：覆盖面广、视听冲击强、提升知名度；缺点：贵、容易被忽略。BL 花 $30,000 上一集真人秀是「贵」的现成例子。2+2：优点+缺点各 2 分，都要联系 BL。"
+      },
+      "marksScheme": {
+        "en": "Mark as 2+2: each point explained with application to BL, up to [2] each.",
+        "zh": "按 2+2 给分：每个点解释并联系 BL，各最多 2 分。"
+      }
+    },
+    {
+      "letter": "d",
+      "marks": 10,
+      "type": "recommend",
+      "prompt": { "en": "Using information in the stimulus and the product life cycle, recommend either Option 1 or Option 2 for BL.", "zh": "结合材料信息和产品生命周期，推荐 Option 1 或 Option 2 作为 BL 的策略。" },
+      "answer": {
+        "en": "Option 1 (social media marketing with influencer endorsement) — for: influencers with 100,000+ followers give wide reach and can rebuild brand awareness and loyalty; BL's previous reality-show success suggests popular endorsers may work. Against: expensive ($25,000 per influencer against a $100,000 budget) with uncertain returns; depends on the celebrity's ongoing reputation; and it does NOT tackle the root cause of declining sales — the long waiting times and poor service. Option 2 (games room) — for: directly addresses why sales fell (waiting times) by giving customers something to do while waiting, raising satisfaction and loyalty; it aligns with BL's 'fun' positioning. Against: removing two trampolines may lengthen average waiting times (staff concern) and requires investment in consoles/games. On balance, Option 2 is more appropriate because it targets the real problem (customer dissatisfaction from waiting times) rather than merely boosting awareness; however, BL should also address staff training and service quality, and Option 1 could complement Option 2 later once the operational issues are fixed.",
+        "zh": "Option 1（借助网红的社交媒体营销）支持点：10 万+粉丝的网红能带来广泛触达、重建品牌认知和忠诚；BL 此前真人秀的成功说明知名代言人可能有效。反对点：成本高（每个网红 $25,000，而预算仅 $100,000）、回报不确定；依赖网红的持续声誉；且它没有解决销量下滑的根源——等待时间长和服务差。Option 2（游戏室）支持点：直接解决销量下滑的原因（等待时间），让顾客等待时有东西可玩，提升满意度和忠诚；契合 BL「有趣」的定位。反对点：拆除两张蹦床可能进一步拉长平均等待时间（员工担忧），且需投入游戏设备。总体而言，Option 2 更合适，因为它针对真正的问题（等待时间导致的顾客不满），而非仅仅提升知名度；不过 BL 还应解决员工培训和服务质量，待运营问题解决后 Option 1 可作为补充。"
+      },
+      "plainExplain": {
+        "zh": "这道 10 分题的关键是「治本 vs 治标」。销量下滑的根本原因是「等待时间长 + 服务差」，不是「知名度不够」。Option 1（网红营销）只是再打广告，不解决等待问题，甚至可能让更多人涌来、等待更久；Option 2（游戏室）直接解决等待痛点。所以推荐 Option 2。高分要：①点出销量下滑的根因；②对比两选项时紧扣这个根因；③结论有条件（先治本、再考虑补充 Option 1）。"
+      },
+      "marksScheme": {
+        "en": "Marked on IB markbands; requires linking the recommendation to the PLC and the root cause of declining sales.",
+        "zh": "按 IB 评分档次给分；需将建议联系产品生命周期及销量下滑的根源。"
+      }
+    }
+  ]
+}

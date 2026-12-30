@@ -31,6 +31,22 @@
       "file": "real-exam-src.json",
       "parts": 4,
       "totalMarks": 10
+    },
+    {
+      "id": "real-exam-msl",
+      "source": "IB Business Management Paper 2 · 24EP · Mdas Ltd",
+      "title": { "en": "Mdas Ltd (MSL)", "zh": "Mdas 有限公司（MSL）" },
+      "file": "real-exam-msl.json",
+      "parts": 4,
+      "totalMarks": 10
+    },
+    {
+      "id": "real-exam-bl",
+      "source": "Exams Pack · Unit 4 Marketing · Bounce Limit",
+      "title": { "en": "Bounce Limit (BL)", "zh": "弹跳极限（BL）" },
+      "file": "real-exam-bl.json",
+      "parts": 5,
+      "totalMarks": 20
     }
   ]
 }
