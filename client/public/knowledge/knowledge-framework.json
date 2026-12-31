@@ -1,0 +1,233 @@
+{
+  "meta": {
+    "subject": "IB Business Management",
+    "subjectId": "business",
+    "version": "1.0",
+    "note": "基于 285 题题库 + 17 份真题提炼的常考知识点与知识框架"
+  },
+  "units": [
+    {
+      "number": 1,
+      "title": { "en": "Introduction to Business Management", "zh": "商务管理入门" },
+      "overview": "本单元是 IB 商务管理的起点，核心是理解「企业是什么、为什么存在、如何分类、目标是什么、以及它与内外部利益相关者的关系」。考试重点：企业类型辨析、目标层级（使命→愿景→战略→战术→运营）、利益相关者冲突、成长方式（内外部增长）、跨国公司（MNC）。",
+      "keyConcepts": [
+        {
+          "term": { "en": "Business / 企业", "zh": "企业" },
+          "definition": "为满足消费者需求、通过提供商品或服务来创造价值并追求利润（或社会目标）的组织。",
+          "examTip": "定义题常考「business」本身，需点出「提供商品/服务 + 满足需求 + 增值」三个要素。"
+        },
+        {
+          "term": { "en": "Entrepreneur / 企业家", "zh": "企业家" },
+          "definition": "敢于承担风险、识别并抓住商业机会、创办和经营企业的人。特征：冒险、创新、坚韧、洞察机会。",
+          "examTip": "高频考点。注意「求稳、安于现状」不是企业家特征（这与冒险精神相反）。"
+        },
+        {
+          "term": { "en": "Sectors of industry / 产业部门", "zh": "产业部门" },
+          "definition": "第一产业（开采自然资源，如采矿/农业）、第二产业（加工制造）、第三产业（提供服务）、第四产业（知识与信息服务）。",
+          "examTip": "常考「开采自然资源 → 第一产业」这类辨析。"
+        },
+        {
+          "term": { "en": "Mission vs Vision / 使命 vs 愿景", "zh": "使命 vs 愿景" },
+          "definition": "使命宣言（mission）说明企业「现在为什么存在、做什么」，长期不变；愿景（vision）是企业「未来想成为什么」。",
+          "examTip": "定义题高频。使命 = 现在存在的理由；愿景 = 未来目标。二者容易混淆。"
+        },
+        {
+          "term": { "en": "Types of business entities / 企业类型", "zh": "企业类型" },
+          "definition": "个体户（sole trader，无限责任）、合伙（partnership）、私人有限公司（Ltd）、公众有限公司（PLC/上市）。核心区别：有限责任 vs 无限责任、能否公开发行股票。",
+          "examTip": "高频。重点记「有限责任」保护股东个人财产，「无限责任」则个人财产需承担企业债务。"
+        },
+        {
+          "term": { "en": "Stakeholders / 利益相关者", "zh": "利益相关者" },
+          "definition": "与企业有利益关系的个人或组织：内部（股东、员工、管理层）和外部（顾客、供应商、政府、社区、竞争对手）。",
+          "examTip": "常考「利益冲突」（如股东要利润 vs 员工要高薪），需分析冲突并提出平衡方案。"
+        },
+        {
+          "term": { "en": "Growth / 成长方式", "zh": "成长方式" },
+          "definition": "内部增长（organic，靠自身扩张）vs 外部增长（通过兼并收购 merger/acquisition、合资、特许经营 franchise）。",
+          "examTip": "常考「兼并 vs 收购」区别、外部增长的优缺点。"
+        },
+        {
+          "term": { "en": "MNC (Multinational company) / 跨国公司", "zh": "跨国公司" },
+          "definition": "在多个国家拥有生产经营活动的企业。优势（规模经济、市场分散、全球品牌）与挑战（文化差异、汇率风险、东道国法规）。",
+          "examTip": "常考 MNC 对东道国的利弊。"
+        }
+      ],
+      "formulas": []
+    },
+    {
+      "number": 2,
+      "title": { "en": "Human Resource Management", "zh": "人力资源管理" },
+      "overview": "本单元聚焦「如何管理人」。核心：组织结构、领导与管理风格、激励理论、沟通、企业文化。考试重点：组织结构的类型与优缺点、领导风格辨析、激励理论（马斯洛、赫茨伯格等）应用、沟通障碍。",
+      "keyConcepts": [
+        {
+          "term": { "en": "Organizational structure / 组织结构", "zh": "组织结构" },
+          "definition": "组织内部分工、层级和汇报关系的安排。常见类型：层级式（tall，层级多）、扁平式（flat，层级少）、矩阵式、按职能/产品/地域划分。",
+          "examTip": "高频。重点：tall vs flat 的优缺点（控制力 vs 沟通效率）。"
+        },
+        {
+          "term": { "en": "Leadership vs Management / 领导 vs 管理", "zh": "领导 vs 管理" },
+          "definition": "管理（management）重「做对的事、按流程控制」；领导（leadership）重「激励、愿景、变革」。领导风格：独裁（autocratic）、民主（democratic）、放任（laissez-faire）、情境式（situational）。",
+          "examTip": "高频。辨析不同领导风格适用场景（如危机用独裁、创意团队用民主）。"
+        },
+        {
+          "term": { "en": "Motivation theories / 激励理论", "zh": "激励理论" },
+          "definition": "马斯洛需求层次（生理→安全→社交→尊重→自我实现）；赫茨伯格双因素（保健因素 vs 激励因素）；泰勒科学管理（金钱激励）；亚当斯公平理论。",
+          "examTip": "高频。重点区分「保健因素」（工资、工作条件，只能防止不满）vs「激励因素」（成就、认可，能带来满意）。"
+        },
+        {
+          "term": { "en": "Financial vs non-financial motivation / 财务 vs 非财务激励", "zh": "财务 vs 非财务激励" },
+          "definition": "财务激励：工资、奖金、佣金、分红、股权。非财务激励：晋升、认可、工作轮换、授权、团队合作。",
+          "examTip": "常考「评估某种激励方式的优缺点」。"
+        },
+        {
+          "term": { "en": "Communication / 沟通", "zh": "沟通" },
+          "definition": "正式 vs 非正式沟通、内部 vs 外部沟通。障碍：信息过载、层级过多、语言/文化差异、反馈缺失。",
+          "examTip": "常考「沟通障碍及解决方法」。"
+        },
+        {
+          "term": { "en": "Corporate culture / 企业文化", "zh": "企业文化" },
+          "definition": "组织共享的价值观、信念和行为规范。类型：权力型、角色型、任务型、人本型（Handy 模型）。",
+          "examTip": "HL 重点。常考「文化如何影响企业绩效」。"
+        }
+      ],
+      "formulas": []
+    },
+    {
+      "number": 3,
+      "title": { "en": "Finance and Accounts", "zh": "财务与会计" },
+      "overview": "本单元是计算题最密集的单元，务必掌握所有公式。核心：融资来源、成本与收入、财务报表（损益表/资产负债表）、财务比率、现金流、投资评估。",
+      "keyConcepts": [
+        {
+          "term": { "en": "Capital vs Revenue expenditure / 资本 vs 收益支出", "zh": "资本 vs 收益支出" },
+          "definition": "资本支出（capital）＝购买使用超过一年的非流动资产（设备、房产、专利）；收益支出（revenue）＝日常运营开销（工资、租金、原材料）。",
+          "examTip": "高频。口诀：买「长期资产」＝资本，付「日常开销」＝收益。"
+        },
+        {
+          "term": { "en": "Sources of finance / 融资来源", "zh": "融资来源" },
+          "definition": "内部（留存利润、出售资产、老板储蓄）vs 外部（贷款、透支、发股、债券、众筹、天使投资、风险投资、小额信贷、租赁）。",
+          "examTip": "高频。重点：外部融资列表（bank loan、overdraft、share capital、crowdfunding、microfinance 等），内部融资不能答成外部。"
+        },
+        {
+          "term": { "en": "Fixed vs Variable costs / 固定 vs 变动成本", "zh": "固定 vs 变动成本" },
+          "definition": "固定成本（fixed）不随产量变化（租金、保险）；变动成本（variable）随产量变化（原材料、直接人工）。",
+          "examTip": "定义题高频。fixed cost = 不随产量变化；variable cost = 随产量变化。"
+        },
+        {
+          "term": { "en": "Break-even analysis / 盈亏平衡", "zh": "盈亏平衡分析" },
+          "definition": "盈亏平衡点 = 收入等于总成本时的产量。核心指标：贡献毛益（contribution）= 售价 − 单位变动成本。",
+          "examTip": "高频计算题。BEP = 固定成本 ÷ 单位贡献。"
+        },
+        {
+          "term": { "en": "Statement of profit or loss / 损益表", "zh": "损益表" },
+          "definition": "自上而下：收入 − 销售成本 = 毛利；毛利 − 费用 = 息税前利润；减利息 = 税前利润；减税 = 当期利润；减股息 = 留存利润。",
+          "examTip": "高频。结构要完整、标题/日期/$ 符号齐全。"
+        },
+        {
+          "term": { "en": "Statement of financial position / 资产负债表", "zh": "资产负债表" },
+          "definition": "资产 = 权益 + 负债。资产分非流动/流动；权益 = 股本 + 留存收益；负债分非流动（长期借款）/流动。两边必须平衡。",
+          "examTip": "高频。关键是分类正确 + 两边平衡。"
+        },
+        {
+          "term": { "en": "Ratio analysis / 比率分析", "zh": "比率分析" },
+          "definition": "流动性（流动比率、速动比率）、盈利性（毛利率、净利率、ROCE）、效率（存货周转、应收账款周转）。",
+          "examTip": "高频。流动比率 = 流动资产 ÷ 流动负债（健康水平 >1.5）。"
+        },
+        {
+          "term": { "en": "Cash flow / 现金流", "zh": "现金流" },
+          "definition": "现金流入（销售、贷款）与流出（采购、工资、租金）。现金流预测：期初余额 + 净现金流 = 期末余额。",
+          "examTip": "高频。注意现金流 ≠ 利润（利润含赊销，现金流只看现金）。"
+        },
+        {
+          "term": { "en": "Investment appraisal / 投资评估", "zh": "投资评估" },
+          "definition": "三大方法：回收期（payback period）、平均收益率（ARR）、净现值（NPV）。",
+          "examTip": "高频。payback = 成本 ÷ 年均回报；ARR = 平均年利润 ÷ 初始投资。"
+        }
+      ],
+      "formulas": [
+        { "name": "贡献毛益 Contribution", "formula": "售价 − 单位变动成本", "unit": "$" },
+        { "name": "盈亏平衡产量 Break-even", "formula": "固定成本 ÷ 单位贡献", "unit": "件" },
+        { "name": "毛利 Gross profit", "formula": "销售收入 − 销售成本", "unit": "$" },
+        { "name": "流动比率 Current ratio", "formula": "流动资产 ÷ 流动负债", "unit": "倍" },
+        { "name": "回收期 Payback period", "formula": "初始投资 ÷ 年均净回报", "unit": "年" },
+        { "name": "平均收益率 ARR", "formula": "平均年利润 ÷ 初始投资 × 100%", "unit": "%" },
+        { "name": "期望值 EV", "formula": "Σ(结果 × 概率) − 成本", "unit": "$" }
+      ]
+    },
+    {
+      "number": 4,
+      "title": { "en": "Marketing", "zh": "市场营销" },
+      "overview": "本单元聚焦「如何卖」。核心：市场研究、营销组合（4P/7P）、产品生命周期、BCG 矩阵、安索夫矩阵、品牌、定价策略、促销。考试重点：7P 的应用、产品生命周期阶段判断、BCG/安索夫矩阵、10 分推荐题。",
+      "keyConcepts": [
+        {
+          "term": { "en": "Marketing mix (4P/7P) / 营销组合", "zh": "营销组合（4P/7P）" },
+          "definition": "传统 4P：产品（Product）、价格（Price）、渠道（Place）、促销（Promotion）。扩展 7P 增加：人员（People）、流程（Process）、有形展示（Physical evidence）。",
+          "examTip": "高频。7P 的「扩展 3P」对服务业尤其重要。"
+        },
+        {
+          "term": { "en": "Market research / 市场研究", "zh": "市场研究" },
+          "definition": "一手（primary，自己收集）vs 二手（secondary，用现成资料）。二手研究：便宜、快，但可能过时、不专属。",
+          "examTip": "高频。二手研究的缺点「数据过时」是常考例子。"
+        },
+        {
+          "term": { "en": "Product life cycle / 产品生命周期", "zh": "产品生命周期" },
+          "definition": "导入期（销量低）→ 成长期（销量快增）→ 成熟期（销量达峰）→ 衰退期（销量下降）。",
+          "examTip": "高频。判断产品处于哪阶段（如「销量峰值 + 95% 产能」= 成熟期）。"
+        },
+        {
+          "term": { "en": "BCG matrix / BCG 矩阵", "zh": "BCG 矩阵" },
+          "definition": "用市场份额 + 市场增长把产品分四类：明星（高份额高增长）、现金牛（高份额低增长）、问题儿童（低份额高增长）、瘦狗（低份额低增长）。",
+          "examTip": "高频。四类定义 + 资源分配策略（现金牛供血、明星投资、问题儿童选择、瘦狗剥离）。"
+        },
+        {
+          "term": { "en": "Ansoff matrix / 安索夫矩阵", "zh": "安索夫矩阵" },
+          "definition": "四增长策略：市场渗透（老产品老市场）、市场开发（老产品新市场）、产品开发（新产品老市场）、多元化（新产品新市场）。",
+          "examTip": "高频。区分四种策略并判断案例属于哪种。"
+        },
+        {
+          "term": { "en": "Branding / 品牌", "zh": "品牌" },
+          "definition": "品牌价值特征：忠诚、认知、溢价能力、竞争优势、易延伸。品牌忠诚 = 顾客反复购买 + 口碑推荐；品牌发展 = 打造品牌形象的长期战略。",
+          "examTip": "高频。区分品牌忠诚（顾客行为）vs 品牌发展（企业战略）。"
+        },
+        {
+          "term": { "en": "Pricing strategies / 定价策略", "zh": "定价策略" },
+          "definition": "溢价（premium，高价）、渗透（penetration，低价抢市场）、撇脂（skimming）、竞争性（competitive）、成本加成（cost-plus）、心理定价。",
+          "examTip": "高频。溢价定价的优劣势（利润高但可能赶走价格敏感顾客）。"
+        },
+        {
+          "term": { "en": "Promotion / 促销", "zh": "促销" },
+          "definition": "线上（above-the-line，大众媒体）vs 线下（below-the-line，社交媒体、直销等）。社交媒体营销（SMM）优缺点。",
+          "examTip": "高频。线上促销「贵但覆盖面广」，社交媒体「便宜但效果难衡量」。"
+        }
+      ],
+      "formulas": []
+    },
+    {
+      "number": 5,
+      "title": { "en": "Operations Management", "zh": "运营管理" },
+      "overview": "本单元聚焦「如何生产」。核心：生产方式、规模经济、质量管理、供应链、精益生产。考试重点：生产方法（job/batch/mass/flow）、规模经济类型、JIT vs 传统库存。",
+      "keyConcepts": [
+        {
+          "term": { "en": "Methods of production / 生产方式", "zh": "生产方式" },
+          "definition": "单件生产（job，定制）、批量生产（batch，分批）、大批量生产（mass）、连续流水生产（flow）。",
+          "examTip": "常考不同生产方式的适用场景和优缺点。"
+        },
+        {
+          "term": { "en": "Economies of scale / 规模经济", "zh": "规模经济" },
+          "definition": "产量增加 → 平均成本下降。来源：采购、技术、管理、财务、营销、风险分散。",
+          "examTip": "定义题高频（见 Unit 3 公式），也考规模不经济（diseconomies）。"
+        },
+        {
+          "term": { "en": "Quality management / 质量管理", "zh": "质量管理" },
+          "definition": "质量控制（QC，事后检验）vs 质量保证（QA，全程预防）；TQM（全面质量管理）、六西格玛、Kaizen（持续改进）。",
+          "examTip": "常考 QC vs QA 区别、TQM 优缺点。"
+        },
+        {
+          "term": { "en": "Just-in-time (JIT) / 准时制", "zh": "准时制（JIT）" },
+          "definition": "零库存、按需生产。优点（降低库存成本、减少浪费）vs 缺点（依赖供应商、供应链中断风险）。",
+          "examTip": "常考 JIT 的优缺点。"
+        }
+      ],
+      "formulas": []
+    }
+  ]
+}

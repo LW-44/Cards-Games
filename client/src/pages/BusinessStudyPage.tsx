@@ -9,12 +9,38 @@ interface Material {
   type: string;
 }
 
+interface KeyConcept {
+  term: { en: string; zh: string };
+  definition: string;
+  examTip: string;
+}
+
+interface Formula {
+  name: string;
+  formula: string;
+  unit: string;
+}
+
+interface KnowledgeUnit {
+  number: number;
+  title: { en: string; zh: string };
+  overview: string;
+  keyConcepts: KeyConcept[];
+  formulas: Formula[];
+}
+
+interface KnowledgeFramework {
+  units: KnowledgeUnit[];
+}
+
 export default function BusinessStudyPage() {
   const navigate = useNavigate();
   const { subjectId } = useParams();
   const [materials, setMaterials] = useState<Material[]>([]);
   const [loading, setLoading] = useState(true);
-  const [tab, setTab] = useState<'knowledge' | 'quiz' | 'teaching'>('quiz');
+  const [tab, setTab] = useState<'knowledge' | 'quiz' | 'teaching'>('knowledge');
+  const [knowledge, setKnowledge] = useState<KnowledgeFramework | null>(null);
+  const [knowledgeUnit, setKnowledgeUnit] = useState(0);
 
   useEffect(() => {
     apiFetch(`/learning-space/${subjectId}/materials`)
@@ -22,6 +48,14 @@ export default function BusinessStudyPage() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [subjectId]);
+
+  // 加载知识框架
+  useEffect(() => {
+    fetch('/knowledge/knowledge-framework.json')
+      .then((r) => r.json())
+      .then((d) => setKnowledge(d))
+      .catch(() => {});
+  }, []);
 
   const sections = [
     { key: 'knowledge' as const, label: '1️⃣ 知识总结', desc: '核心知识点与框架' },
@@ -55,9 +89,66 @@ export default function BusinessStudyPage() {
 
         {/* 内容区 */}
         {tab === 'knowledge' && (
-          <div className="bg-black/20 rounded-2xl p-8 text-center text-white/50">
-            <div className="text-5xl mb-3">📝</div>
-            <p>知识总结部分正在整理中，敬请期待。</p>
+          <div>
+            {!knowledge ? (
+              <div className="bg-black/20 rounded-2xl p-8 text-center text-white/50">知识框架加载中...</div>
+            ) : (
+              <div>
+                {/* 单元导航 */}
+                <div className="flex gap-2 mb-4 flex-wrap">
+                  {knowledge.units.map((u, i) => (
+                    <button key={u.number} onClick={() => setKnowledgeUnit(i)} className={`px-4 py-2 rounded-lg text-sm font-bold transition ${i === knowledgeUnit ? 'bg-yellow-400 text-green-900' : 'bg-white/10 hover:bg-white/20'}`}>
+                      Unit {u.number}
+                    </button>
+                  ))}
+                </div>
+
+                {(() => {
+                  const u = knowledge.units[knowledgeUnit];
+                  if (!u) return null;
+                  return (
+                    <div className="space-y-4">
+                      {/* 单元标题 + 概述 */}
+                      <div className="bg-black/20 rounded-2xl p-5">
+                        <h2 className="text-xl font-bold mb-2">Unit {u.number} · {u.title.zh}</h2>
+                        <p className="text-sm text-white/40">{u.title.en}</p>
+                        <p className="text-white/80 text-sm mt-3 leading-relaxed">{u.overview}</p>
+                      </div>
+
+                      {/* 常考公式 */}
+                      {u.formulas.length > 0 && (
+                        <div className="bg-black/20 rounded-2xl p-5">
+                          <h3 className="font-bold mb-3 text-yellow-300">📐 常考公式</h3>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            {u.formulas.map((f, i) => (
+                              <div key={i} className="bg-white/5 rounded-lg p-3">
+                                <div className="text-sm font-semibold">{f.name}</div>
+                                <div className="text-cyan-300 font-mono text-sm mt-1">{f.formula}</div>
+                                <div className="text-white/40 text-xs mt-1">单位：{f.unit}</div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* 核心知识点 */}
+                      <div className="bg-black/20 rounded-2xl p-5">
+                        <h3 className="font-bold mb-3 text-cyan-300">📚 常考知识点</h3>
+                        <div className="space-y-3">
+                          {u.keyConcepts.map((c, i) => (
+                            <div key={i} className="bg-white/5 rounded-lg p-4">
+                              <div className="font-semibold mb-1">{c.term.zh} <span className="text-white/40 text-sm font-normal">({c.term.en})</span></div>
+                              <div className="text-white/80 text-sm leading-relaxed">{c.definition}</div>
+                              <div className="text-amber-300/80 text-xs mt-2">💡 考点：{c.examTip}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+              </div>
+            )}
           </div>
         )}
 
