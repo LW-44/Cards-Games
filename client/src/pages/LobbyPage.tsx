@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../store/auth';
 import { useGame } from '../store/game';
 import { apiFetch } from '../lib/api';
+import { getSocket } from '../lib/socket';
 import { RoomInfo } from '../types';
 import logo from '../assets/logo.jpg';
 
@@ -55,6 +56,16 @@ export default function LobbyPage() {
     const timer = setInterval(fetchRooms, 5000);
     return () => clearInterval(timer);
   }, [refresh, fetchRooms]);
+
+  // 监听筹码变动（管理员充值等），实时刷新顶栏筹码
+  useEffect(() => {
+    const socket = getSocket();
+    const onChipsUpdated = (d: any) => {
+      if (d?.userId === user?.id) refresh();
+    };
+    socket.on('chips:updated', onChipsUpdated);
+    return () => { socket.off('chips:updated', onChipsUpdated); };
+  }, [user, refresh]);
 
   // 系统检测：筹码为负时自动弹窗询问是否需要救济
   useEffect(() => {
@@ -326,7 +337,7 @@ export default function LobbyPage() {
                   { key: 'texas', label: '德州扑克' },
                   { key: 'doudizhu', label: '斗地主' },
                   { key: 'xiangqi', label: '中国象棋' },
-                  { key: 'embalming', label: '冰冷的她' },
+                  { key: 'embalming', label: '防腐' },
                 ].map((g) => (
                   <button
                     key={g.key}
@@ -508,6 +519,6 @@ function gameTypeLabel(gt?: string) {
   if (gt === 'texas') return '德州扑克';
   if (gt === 'doudizhu') return '斗地主';
   if (gt === 'xiangqi') return '中国象棋';
-  if (gt === 'embalming') return '冰冷的她醒来之前';
+  if (gt === 'embalming') return '防腐';
   return '21 点';
 }

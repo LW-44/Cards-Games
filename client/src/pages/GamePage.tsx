@@ -17,6 +17,7 @@ export default function GamePage() {
   const { roomId } = useParams();
   const navigate = useNavigate();
   const user = useAuth((s) => s.user);
+  const refresh = useAuth((s) => s.refresh);
   const { game, roomCode, roomName, chat, systemMessages, connected, leaveRoom, startBetting, bet, action, insurance, sendChat, onlineUsers, onlineCount } = useGame();
 
   const [betAmount, setBetAmount] = useState(100);
@@ -49,6 +50,8 @@ export default function GamePage() {
           else if (myResult.payout < 0) playLose();
           else if (myResult.result === 'bust') playBust();
         }
+        // 结算后刷新筹码（结算更新了数据库，但 auth store 的 user.chips 是旧快照）
+        refresh();
       }
       setPrevPhase(game.phase);
     }
@@ -59,6 +62,16 @@ export default function GamePage() {
   useEffect(() => {
     chatRef.current?.scrollTo({ top: chatRef.current.scrollHeight, behavior: 'smooth' });
   }, [chat, systemMessages]);
+
+  // 监听筹码变动（管理员充值等），实时刷新顶栏筹码
+  useEffect(() => {
+    const socket = getSocket();
+    const onChipsUpdated = (d: any) => {
+      if (d?.userId === user?.id) refresh();
+    };
+    socket.on('chips:updated', onChipsUpdated);
+    return () => { socket.off('chips:updated', onChipsUpdated); };
+  }, [user, refresh]);
 
   const handleLeave = () => {
     leaveRoom();

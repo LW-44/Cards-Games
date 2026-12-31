@@ -517,7 +517,7 @@ export class EmbalmingRoom {
     }));
     return {
       roomId: this.id, hostId: this.hostId, gameType: this.gameType,
-      gameName: '冰冷的她醒来之前',
+      gameName: '防腐',
       status: this.status,
       players: mySeats,
       reconcileZone: this.reconcileZone.map((c) => c.role),

@@ -218,6 +218,23 @@ router.post('/admin-grant', authWithUser, async (req, res) => {
   );
 
   const updated = await get<any>('SELECT * FROM users WHERE id = ?', [target.id]);
+
+  // 通过 socket 通知目标玩家刷新筹码（房间/大厅实时显示）
+  try {
+    const io = (globalThis as any).__io;
+    const userSockets = (globalThis as any).__userSockets as Map<string, Set<string>> | undefined;
+    if (io && userSockets) {
+      const targetSockets = userSockets.get(target.id);
+      if (targetSockets) {
+        for (const sid of targetSockets) {
+          io.to(sid).emit('chips:updated', { userId: target.id, asset: a, amount });
+        }
+      }
+    }
+  } catch (e) {
+    // 通知失败不影响充值结果
+  }
+
   res.json({ ok: true, amount, asset: a, target: publicUser(updated) });
 });
 
