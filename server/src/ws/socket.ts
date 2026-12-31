@@ -501,6 +501,38 @@ export function setupSocket(io: Server) {
       ack?.(res);
     });
 
+    // ===== Embalming Girl（冰冷的她醒来之前）事件 =====
+    // 获取状态
+    socket.on('embalming:getState', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      ack?.({ ok: true, state: room.getPublicState() });
+    });
+
+    // 开始游戏（房主）
+    socket.on('embalming:start', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      if (room.hostId !== userId) return ack?.({ ok: false, error: '只有房主才能开始游戏' });
+      const res = room.startGame();
+      ack?.(res);
+    });
+
+    // 玩家行动（三选一）
+    socket.on('embalming:action', (payload, ack) => {
+      const meta = socketMeta.get(socket.id);
+      if (!meta?.roomId) return ack?.({ ok: false, error: '不在房间内' });
+      const room = roomManager.getRoom(meta.roomId);
+      if (!room) return ack?.({ ok: false, error: '房间不存在' });
+      const { action, params } = payload || {};
+      const res = room.doAction(userId, action, params || {});
+      ack?.(res);
+    });
+
     // ===== 房间邀请 =====
     // 发起邀请（邀请者必须在房间内）
     socket.on('invite:send', async (payload, ack) => {

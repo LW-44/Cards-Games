@@ -11,6 +11,7 @@ import AdminPage from './pages/AdminPage';
 import CanvasPage from './pages/CanvasPage';
 import ChatRoomPage from './pages/ChatRoomPage';
 import BoardGamePage from './pages/BoardGamePage';
+import EmbalmingPage from './pages/EmbalmingPage';
 import WalletPage from './pages/WalletPage';
 import BugBoxPage from './pages/BugBoxPage';
 import LearningSpacePage from './pages/LearningSpacePage';
@@ -44,6 +45,7 @@ export default function App() {
         <Route path="/" element={<Protected><LobbyPage /></Protected>} />
         <Route path="/game/:roomId" element={<Protected><GamePage /></Protected>} />
         <Route path="/board/:roomId" element={<Protected><BoardGamePage /></Protected>} />
+        <Route path="/embalming/:roomId" element={<Protected><EmbalmingPage /></Protected>} />
         <Route path="/canvas" element={<Protected><CanvasPage /></Protected>} />
         <Route path="/chatroom" element={<Protected><ChatRoomPage /></Protected>} />
         <Route path="/wallet" element={<Protected><WalletPage /></Protected>} />

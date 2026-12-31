@@ -25,7 +25,7 @@ export default function LobbyPage() {
   const [maxPlayers, setMaxPlayers] = useState(6);
   const [isPrivate, setIsPrivate] = useState(false);
   const [password, setPassword] = useState('');
-  const [gameType, setGameType] = useState<'blackjack' | 'texas' | 'doudizhu' | 'xiangqi'>('blackjack');
+  const [gameType, setGameType] = useState<'blackjack' | 'texas' | 'doudizhu' | 'xiangqi' | 'embalming'>('blackjack');
   const [isFreeMode, setIsFreeMode] = useState(false);
   const [allowSpectate, setAllowSpectate] = useState(true);
   const [error, setError] = useState('');
@@ -73,7 +73,7 @@ export default function LobbyPage() {
         body: JSON.stringify({ name: roomName || `${user?.nickname} 的房间`, minBet, maxBet, maxPlayers, isPrivate, password, gameType, isFreeMode, allowSpectate }),
       });
       const res = await joinRoom({ roomId: data.room.id });
-      if (res.ok) navigate(gameType === 'xiangqi' ? `/board/${data.room.id}` : `/game/${data.room.id}`);
+      if (res.ok) navigate(gameType === 'xiangqi' ? `/board/${data.room.id}` : gameType === 'embalming' ? `/embalming/${data.room.id}` : `/game/${data.room.id}`);
       else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -91,7 +91,7 @@ export default function LobbyPage() {
         const roomId = useGame.getState().roomId;
         const rooms = useGame.getState().roomList;
         const r = rooms.find((x) => x.id === roomId);
-        navigate(r?.gameType === 'xiangqi' ? `/board/${roomId}` : `/game/${roomId}`);
+        navigate(r?.gameType === 'xiangqi' ? `/board/${roomId}` : r?.gameType === 'embalming' ? `/embalming/${roomId}` : `/game/${roomId}`);
       } else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -104,7 +104,7 @@ export default function LobbyPage() {
     setError('');
     try {
       const res = await joinRoom({ roomId: room.id });
-      if (res.ok) navigate((room as any).gameType === 'xiangqi' ? `/board/${room.id}` : `/game/${room.id}`);
+      if (res.ok) navigate((room as any).gameType === 'xiangqi' ? `/board/${room.id}` : (room as any).gameType === 'embalming' ? `/embalming/${room.id}` : `/game/${room.id}`);
       else setError(res.error || '加入失败');
     } catch (err: any) {
       setError(err.message);
@@ -326,6 +326,7 @@ export default function LobbyPage() {
                   { key: 'texas', label: '德州扑克' },
                   { key: 'doudizhu', label: '斗地主' },
                   { key: 'xiangqi', label: '中国象棋' },
+                  { key: 'embalming', label: '冰冷的她' },
                 ].map((g) => (
                   <button
                     key={g.key}
@@ -507,5 +508,6 @@ function gameTypeLabel(gt?: string) {
   if (gt === 'texas') return '德州扑克';
   if (gt === 'doudizhu') return '斗地主';
   if (gt === 'xiangqi') return '中国象棋';
+  if (gt === 'embalming') return '冰冷的她醒来之前';
   return '21 点';
 }

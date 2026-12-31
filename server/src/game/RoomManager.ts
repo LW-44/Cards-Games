@@ -2,6 +2,7 @@ import { Room } from './Room.js';
 import { TexasRoom } from './TexasRoom.js';
 import { DoudizhuRoom } from './DoudizhuRoom.js';
 import { BoardGameRoom } from './BoardGameRoom.js';
+import { EmbalmingRoom } from './EmbalmingRoom.js';
 import { xiangqiPlugin } from './rules/xiangqi.js';
 import { GameType } from './base.js';
 import { get, all, run, newId, genRoomCode } from '../db/db.js';
@@ -41,6 +42,8 @@ export class RoomManager {
       room = new DoudizhuRoom({ id, code, ...opts });
     } else if (gameType === 'xiangqi') {
       room = new BoardGameRoom({ id, code, ...opts, rule: xiangqiPlugin });
+    } else if (gameType === 'embalming') {
+      room = new EmbalmingRoom({ id, code, ...opts });
     } else {
       room = new Room({ id, code, ...opts });
     }
