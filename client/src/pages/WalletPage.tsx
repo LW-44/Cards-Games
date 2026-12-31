@@ -9,9 +9,9 @@ export default function WalletPage() {
   const user = useAuth((s) => s.user);
   const refresh = useAuth((s) => s.refresh);
 
-  const [exchCount, setExchCount] = useState(1);
+  const [exchCount, setExchCount] = useState('1');
   const [grantNickname, setGrantNickname] = useState('');
-  const [grantAmount, setGrantAmount] = useState(1);
+  const [grantAmount, setGrantAmount] = useState('1');
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -19,11 +19,13 @@ export default function WalletPage() {
 
   const exchangeDiamond = async () => {
     setMsg('');
+    const count = Number(exchCount);
+    if (!Number.isInteger(count) || count < 1) { setMsg('请输入正整数钻石数量'); return; }
     setLoading(true);
     try {
-      const r = await apiFetch('/wallet/exchange', { method: 'POST', body: JSON.stringify({ count: exchCount }) });
+      const r = await apiFetch('/wallet/exchange', { method: 'POST', body: JSON.stringify({ count }) });
       setMsg(`✅ 兑换成功：${r.exchanged} 钻石 → ${r.chips} 筹码`);
-      setExchCount(1);
+      setExchCount('1');
       refresh();
     } catch (e: any) { setMsg(e.message); }
     finally { setLoading(false); }
@@ -32,12 +34,14 @@ export default function WalletPage() {
   const grantDiamond = async () => {
     setMsg('');
     if (!grantNickname.trim()) { setMsg('请输入目标玩家昵称'); return; }
+    const amount = Number(grantAmount);
+    if (!Number.isInteger(amount) || amount < 1) { setMsg('请输入正整数钻石数量'); return; }
     setLoading(true);
     try {
-      await apiFetch('/wallet/grant', { method: 'POST', body: JSON.stringify({ targetNickname: grantNickname.trim(), amount: grantAmount }) });
-      setMsg(`✅ 已发放 ${grantAmount} 钻石给 ${grantNickname}`);
+      await apiFetch('/wallet/grant', { method: 'POST', body: JSON.stringify({ targetNickname: grantNickname.trim(), amount }) });
+      setMsg(`✅ 已发放 ${amount} 钻石给 ${grantNickname}`);
       setGrantNickname('');
-      setGrantAmount(1);
+      setGrantAmount('1');
     } catch (e: any) { setMsg(e.message); }
     finally { setLoading(false); }
   };
@@ -68,9 +72,9 @@ export default function WalletPage() {
           <div className="space-y-3">
             <div>
               <label className="block text-sm text-white/70 mb-1">兑换钻石数量</label>
-              <input type="number" inputMode="numeric" value={exchCount} onChange={(e) => setExchCount(Math.max(1, Number(e.target.value)))} className="w-full px-4 py-3 rounded-lg bg-white/10 text-white outline-none focus:ring-2 focus:ring-cyan-500/50" min={1} />
+              <input type="number" inputMode="numeric" value={exchCount} onChange={(e) => setExchCount(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-white/10 text-white outline-none focus:ring-2 focus:ring-cyan-500/50" min={1} />
             </div>
-            <div className="text-yellow-300 text-sm font-semibold">将获得 {exchCount * 5000} 筹码</div>
+            <div className="text-yellow-300 text-sm font-semibold">将获得 {(Number(exchCount) || 0) * 5000} 筹码</div>
             <button onClick={exchangeDiamond} disabled={loading || (user?.diamonds ?? 0) < 1} className="w-full py-3 rounded-lg bg-cyan-500 text-white font-bold hover:bg-cyan-400 transition disabled:opacity-50">
               {loading ? '兑换中...' : '确认兑换'}
             </button>
@@ -91,7 +95,7 @@ export default function WalletPage() {
               </div>
               <div>
                 <label className="block text-sm text-white/70 mb-1">钻石数量</label>
-                <input type="number" inputMode="numeric" value={grantAmount} onChange={(e) => setGrantAmount(Math.max(1, Number(e.target.value)))} className="w-full px-4 py-3 rounded-lg bg-white/10 text-white outline-none focus:ring-2 focus:ring-amber-500/50" min={1} />
+                <input type="number" inputMode="numeric" value={grantAmount} onChange={(e) => setGrantAmount(e.target.value)} className="w-full px-4 py-3 rounded-lg bg-white/10 text-white outline-none focus:ring-2 focus:ring-amber-500/50" min={1} />
               </div>
               <button onClick={grantDiamond} disabled={loading} className="w-full py-3 rounded-lg bg-amber-500 text-white font-bold hover:bg-amber-400 transition disabled:opacity-50">
                 {loading ? '发放中...' : '发放钻石'}

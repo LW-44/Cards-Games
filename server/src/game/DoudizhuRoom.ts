@@ -331,9 +331,15 @@ export class DoudizhuRoom {
       return { ok: true };
     }
 
-    // 下一个叫分玩家
+    // 下一个叫分玩家（跳过离线玩家）
     const curIdx = active.findIndex((p) => p.userId === userId);
-    const nextIdx = (curIdx + 1) % 3;
+    let nextIdx = curIdx;
+    let nextPlayer = null;
+    for (let step = 1; step <= active.length; step++) {
+      const cand = active[(curIdx + step) % active.length];
+      if (cand.connected !== false) { nextIdx = (curIdx + step) % active.length; nextPlayer = cand; break; }
+    }
+    if (!nextPlayer) nextIdx = (curIdx + 1) % active.length;
     // 一圈结束判断
     if (nextIdx === g.bidPlayerIndex) {
       // 一轮叫完
@@ -460,7 +466,16 @@ export class DoudizhuRoom {
     const g = this.game!;
     const active = g.players.filter((p) => !p.isSpectator);
     const idx = active.findIndex((p) => p.userId === userId);
-    g.currentTurn = active[(idx + 1) % 3].userId;
+    // 跳过离线玩家：把回合交给下一个在线玩家，避免回合卡在断线者身上
+    for (let step = 1; step <= active.length; step++) {
+      const cand = active[(idx + step) % active.length];
+      if (cand.connected !== false) {
+        g.currentTurn = cand.userId;
+        return;
+      }
+    }
+    // 全员离线（极端情况），保持原顺序兜底
+    g.currentTurn = active[(idx + 1) % active.length].userId;
   }
 
   private settle(winner: DPlayer) {
