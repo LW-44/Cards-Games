@@ -27,15 +27,24 @@ const DEFAULT_SUBJECTS = [
 ];
 
 // 启动时确保默认学科已写入（惰性：首次请求时补齐）
-// 采用 upsert：已存在的学科保留其 status（避免覆盖管理员手动启停），缺失的按默认补全。
+// - 默认 active 的学科（business/physics）：强制同步为 active，保证线上/本地一致
+// - 默认 developing 的学科：仅不存在时插入，已存在则保留（允许管理员手动开启后不被覆盖回 developing）
 async function ensureSubjects() {
   for (let i = 0; i < DEFAULT_SUBJECTS.length; i++) {
     const s = DEFAULT_SUBJECTS[i];
-    await run(
-      `INSERT INTO ls_subjects (id, name, sort_order, status) VALUES (?,?,?,?)
-       ON CONFLICT(id) DO UPDATE SET name = excluded.name, sort_order = excluded.sort_order`,
-      [s.id, s.name, i, s.status]
-    );
+    if (s.status === 'active') {
+      await run(
+        `INSERT INTO ls_subjects (id, name, sort_order, status) VALUES (?,?,?,?)
+         ON CONFLICT(id) DO UPDATE SET name = excluded.name, sort_order = excluded.sort_order, status = excluded.status`,
+        [s.id, s.name, i, s.status]
+      );
+    } else {
+      await run(
+        `INSERT INTO ls_subjects (id, name, sort_order, status) VALUES (?,?,?,?)
+         ON CONFLICT(id) DO UPDATE SET name = excluded.name, sort_order = excluded.sort_order`,
+        [s.id, s.name, i, s.status]
+      );
+    }
   }
 }
 
