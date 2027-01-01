@@ -16,23 +16,26 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const LS_ROOT = path.resolve(__dirname, '../../..', 'data', 'learning-space');
 
 // 默认六学科（可扩展；status=developing 表示"开发中"）
+// business 与 physics 已搭建内容，标记 active；其余待开发。
 const DEFAULT_SUBJECTS = [
   { id: 'business', name: '商管', status: 'active' },
+  { id: 'physics', name: '物理', status: 'active' },
   { id: 'chinese', name: '语文', status: 'developing' },
   { id: 'math', name: '数学', status: 'developing' },
   { id: 'english', name: '英语', status: 'developing' },
-  { id: 'physics', name: '物理', status: 'developing' },
   { id: 'economics', name: '经济', status: 'developing' },
 ];
 
 // 启动时确保默认学科已写入（惰性：首次请求时补齐）
+// 采用 upsert：已存在的学科保留其 status（避免覆盖管理员手动启停），缺失的按默认补全。
 async function ensureSubjects() {
   for (let i = 0; i < DEFAULT_SUBJECTS.length; i++) {
     const s = DEFAULT_SUBJECTS[i];
-    const exist = await get('SELECT id FROM ls_subjects WHERE id = ?', [s.id]);
-    if (!exist) {
-      await run('INSERT INTO ls_subjects (id, name, sort_order, status) VALUES (?,?,?,?)', [s.id, s.name, i, s.status]);
-    }
+    await run(
+      `INSERT INTO ls_subjects (id, name, sort_order, status) VALUES (?,?,?,?)
+       ON CONFLICT(id) DO UPDATE SET name = excluded.name, sort_order = excluded.sort_order`,
+      [s.id, s.name, i, s.status]
+    );
   }
 }
 
@@ -133,6 +136,45 @@ router.post('/learning-space/materials/:id/toggle', adminRequired, async (req, r
 
 router.delete('/learning-space/materials/:id', adminRequired, async (req, res) => {
   await run('DELETE FROM ls_materials WHERE id = ?', [req.params.id]);
+  res.json({ ok: true });
+});
+
+// ===== 管理员：查看全部程序（含停用） =====
+router.get('/learning-space/admin/programs', adminRequired, async (req, res) => {
+  const programs = await all('SELECT * FROM ls_programs ORDER BY created_at ASC');
+  res.json({ programs });
+});
+
+// ===== 管理员：程序登记（注册） =====
+router.post('/learning-space/programs/register', adminRequired, async (req, res) => {
+  const { subjectId, name, entryPath, version, category } = req.body || {};
+  if (!subjectId || !name || !entryPath) return res.status(400).json({ error: '缺少 subjectId/name/entryPath' });
+  const id = newId('lpr_');
+  await run(
+    'INSERT INTO ls_programs (id, subject_id, name, entry_path, version, category, importer_id, importer_nickname, status) VALUES (?,?,?,?,?,?,?,?,?)',
+    [id, subjectId, String(name).slice(0, 64), String(entryPath).slice(0, 255), String(version || '1.0.0'), String(category || '2-测试网站'), req.user!.id, req.user!.nickname, 'enabled']
+  );
+  await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
+    [newId('a_'), req.user!.id, 'ls_program_register', 'subject', subjectId, `登记程序 ${name}`]);
+  res.json({ ok: true, id, entryPath, version: String(version || '1.0.0') });
+});
+
+// ===== 管理员：程序启停 =====
+router.post('/learning-space/programs/:id/toggle', adminRequired, async (req, res) => {
+  const p = await get('SELECT status FROM ls_programs WHERE id = ?', [req.params.id]);
+  if (!p) return res.status(404).json({ error: '程序不存在' });
+  const next = p.status === 'enabled' ? 'disabled' : 'enabled';
+  await run('UPDATE ls_programs SET status = ?, updated_at = datetime(\'now\') WHERE id = ?', [next, req.params.id]);
+  await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
+    [newId('a_'), req.user!.id, next === 'enabled' ? 'ls_program_enable' : 'ls_program_disable', 'program', req.params.id, `程序状态改为 ${next}`]);
+  res.json({ ok: true, status: next });
+});
+
+// ===== 管理员：程序删除 =====
+router.delete('/learning-space/programs/:id', adminRequired, async (req, res) => {
+  await run('DELETE FROM ls_programs WHERE id = ?', [req.params.id]);
+  await run('INSERT INTO audit_logs (id, user_id, action, target_type, target_id, detail) VALUES (?,?,?,?,?,?)',
+    [newId('a_'), req.user!.id, 'ls_program_delete', 'program', req.params.id, '删除程序']);
   res.json({ ok: true });
 });
 

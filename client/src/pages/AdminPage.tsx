@@ -4,13 +4,14 @@ import { apiFetch } from '../lib/api';
 
 export default function AdminPage() {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<'stats' | 'users' | 'rooms' | 'logs' | 'announcements' | 'reports'>('stats');
+  const [tab, setTab] = useState<'stats' | 'users' | 'rooms' | 'logs' | 'announcements' | 'reports' | 'learning'>('stats');
   const [stats, setStats] = useState<any>(null);
   const [users, setUsers] = useState<any[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [announcements, setAnnouncements] = useState<any[]>([]);
   const [reports, setReports] = useState<any[]>([]);
+  const [lsPrograms, setLsPrograms] = useState<any[]>([]);
   const [keyword, setKeyword] = useState('');
   const [msg, setMsg] = useState('');
 
@@ -32,6 +33,23 @@ export default function AdminPage() {
   const loadReports = async () => {
     try { setReports((await apiFetch('/admin/reports')).reports); } catch {}
   };
+  const loadLsPrograms = async () => {
+    try {
+      const d = await apiFetch(`/learning-space/admin/programs`);
+      setLsPrograms(d.programs || []);
+    } catch {}
+  };
+
+  const handleToggleProgram = async (id: string) => {
+    await apiFetch(`/learning-space/programs/${id}/toggle`, { method: 'POST', body: '{}' });
+    loadLsPrograms();
+  };
+
+  const handleDeleteProgram = async (id: string, name: string) => {
+    if (!confirm(`确认删除程序「${name}」吗？此操作不可恢复。`)) return;
+    await apiFetch(`/learning-space/programs/${id}`, { method: 'DELETE', body: '{}' });
+    loadLsPrograms();
+  };
 
   useEffect(() => {
     loadStats();
@@ -43,6 +61,7 @@ export default function AdminPage() {
     if (tab === 'logs') loadLogs();
     if (tab === 'announcements') loadAnnouncements();
     if (tab === 'reports') loadReports();
+    if (tab === 'learning') loadLsPrograms();
   }, [tab]);
 
   const handleBan = async (id: string, banned: boolean) => {
@@ -114,6 +133,7 @@ export default function AdminPage() {
             { key: 'logs', label: '📜 日志' },
             { key: 'announcements', label: '📢 公告' },
             { key: 'reports', label: '🚨 举报' },
+            { key: 'learning', label: '📚 学习空间' },
           ].map((t) => (
             <button key={t.key} onClick={() => setTab(t.key as any)} className={`px-4 py-2 rounded-lg text-sm font-semibold transition ${tab === t.key ? 'bg-yellow-400 text-green-900' : 'bg-white/10 hover:bg-white/20'}`}>
               {t.label}
@@ -258,6 +278,31 @@ export default function AdminPage() {
               </div>
             ))}
             {reports.length === 0 && <div className="text-white/50 text-center py-8">暂无举报</div>}
+          </div>
+        )}
+
+        {tab === 'learning' && (
+          <div>
+            <h3 className="font-bold text-lg mb-4">学习空间 · 程序管理</h3>
+            {lsPrograms.length === 0 ? (
+              <div className="text-white/50 text-center py-8">暂无已登记程序</div>
+            ) : (
+              <div className="space-y-3">
+                {lsPrograms.map((p) => (
+                  <div key={p.id} className="bg-black/30 rounded-xl p-4 flex items-center justify-between flex-wrap gap-3">
+                    <div className="min-w-0">
+                      <div className="font-bold">{p.name} <span className="text-white/40 text-xs">v{p.version}</span></div>
+                      <div className="text-white/60 text-xs mt-1">学科 {p.subjectId} · {p.category} · 入口 {p.entry_path}</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <span className={`px-2 py-0.5 rounded text-xs ${p.status === 'enabled' ? 'bg-green-500/30 text-green-200' : 'bg-white/10 text-white/50'}`}>{p.status === 'enabled' ? '已启用' : '已停用'}</span>
+                      <button onClick={() => handleToggleProgram(p.id)} className="px-3 py-1.5 rounded bg-white/10 text-sm">{p.status === 'enabled' ? '停用' : '启用'}</button>
+                      <button onClick={() => handleDeleteProgram(p.id, p.name)} className="px-3 py-1.5 rounded bg-red-500/40 text-sm">删除</button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         )}
       </div>

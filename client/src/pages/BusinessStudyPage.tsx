@@ -33,20 +33,38 @@ interface KnowledgeFramework {
   units: KnowledgeUnit[];
 }
 
+interface Program {
+  id: string;
+  name: string;
+  entry_path: string;
+  version: string;
+  category: string;
+}
+
 export default function BusinessStudyPage() {
   const navigate = useNavigate();
   const { subjectId } = useParams();
   const [materials, setMaterials] = useState<Material[]>([]);
+  const [programs, setPrograms] = useState<Program[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<'knowledge' | 'quiz' | 'teaching'>('knowledge');
   const [knowledge, setKnowledge] = useState<KnowledgeFramework | null>(null);
   const [knowledgeUnit, setKnowledgeUnit] = useState(0);
+
+  const isBusiness = subjectId === 'business';
 
   useEffect(() => {
     apiFetch(`/learning-space/${subjectId}/materials`)
       .then((d) => setMaterials(d.materials || []))
       .catch(() => {})
       .finally(() => setLoading(false));
+  }, [subjectId]);
+
+  // 加载该学科的程序列表（物理等）
+  useEffect(() => {
+    apiFetch(`/learning-space/${subjectId}/programs`)
+      .then((d) => setPrograms(d.programs || []))
+      .catch(() => {});
   }, [subjectId]);
 
   // 加载知识框架
@@ -68,11 +86,34 @@ export default function BusinessStudyPage() {
       <header className="bg-black/30 backdrop-blur sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 py-3 flex items-center gap-3">
           <button onClick={() => navigate('/learning')} className="px-3 py-1.5 rounded bg-white/10 hover:bg-white/20 text-sm">← 返回</button>
-          <span className="font-bold text-lg">💼 商管（Business Management）</span>
+          <span className="font-bold text-lg">{isBusiness ? '💼 商管（Business Management）' : subjectEmoji(subjectId || '') + ' ' + subjectName(subjectId || '')}</span>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-6">
+        {/* 非商管学科：展示可用的学习程序（iframe 挂载） */}
+        {!isBusiness && programs.length > 0 && (
+          <div className="mb-6">
+            <h2 className="font-bold text-lg mb-3">🖥️ 学习程序</h2>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {programs.map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => navigate(`/learning/${subjectId}/program/${p.id}`)}
+                  className="flex items-center gap-3 bg-black/20 rounded-xl p-4 hover:bg-black/30 transition text-left"
+                >
+                  <span className="text-3xl">⚛️</span>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold truncate">{p.name}</div>
+                    <div className="text-white/50 text-xs">v{p.version} · {p.category}</div>
+                  </div>
+                  <span className="text-green-300 text-xs">进入 →</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* 三部分导航 */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
           {sections.map((s) => (
@@ -200,4 +241,18 @@ function formatSize(bytes: number): string {
   if (bytes >= 1024 * 1024) return (bytes / 1024 / 1024).toFixed(1) + ' MB';
   if (bytes >= 1024) return (bytes / 1024).toFixed(0) + ' KB';
   return bytes + ' B';
+}
+
+function subjectEmoji(id: string): string {
+  const map: Record<string, string> = {
+    business: '💼', chinese: '📖', math: '📐', english: '🔤', physics: '⚛️', economics: '📈',
+  };
+  return map[id] || '📚';
+}
+
+function subjectName(id: string): string {
+  const map: Record<string, string> = {
+    business: '商管', chinese: '语文', math: '数学', english: '英语', physics: '物理', economics: '经济',
+  };
+  return map[id] || '学科';
 }

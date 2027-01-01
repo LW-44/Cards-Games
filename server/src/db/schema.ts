@@ -506,4 +506,87 @@ CREATE TABLE IF NOT EXISTS ls_wrong (
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   UNIQUE(user_id, question_id)
 );
+
+-- ===== 物理学习程序（physics-learn）持久化 =====
+-- 物理网站有独立的账号体系（注册/游客可选），用 uid 作为数据归属键：
+--   - 游客：uid 为匿名设备 ID（前端生成，可换设备用同步码迁移）
+--   - 注册用户：uid 为物理程序内账号 ID
+-- 独立于 21 点游戏主站的 users 表，绝不读写主站筹码/聊天/房间/画板库。
+
+-- 物理程序用户（昵称 + 可选密码，游客无密码）
+CREATE TABLE IF NOT EXISTS physics_users (
+  id            TEXT PRIMARY KEY,                     -- 注册账号ID 或 匿名设备ID
+  nickname      TEXT NOT NULL DEFAULT '',
+  password_hash TEXT DEFAULT '',                      -- 空 = 游客（无密码）
+  is_guest      INTEGER NOT NULL DEFAULT 0,           -- 1 = 游客
+  sync_code     TEXT DEFAULT '',                      -- 同步码（换设备迁移用，可置空）
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 物理学习进度（按章节）
+CREATE TABLE IF NOT EXISTS physics_progress (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  chapter       TEXT NOT NULL,                        -- A.1 / B.3 ...
+  completed     INTEGER NOT NULL DEFAULT 0,
+  total         INTEGER NOT NULL DEFAULT 0,
+  correct       INTEGER NOT NULL DEFAULT 0,
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(uid, chapter)
+);
+
+-- 物理错题本
+CREATE TABLE IF NOT EXISTS physics_wrong (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  question_id   TEXT NOT NULL,
+  chapter       TEXT NOT NULL DEFAULT '',
+  count         INTEGER NOT NULL DEFAULT 1,
+  manual        INTEGER NOT NULL DEFAULT 0,           -- 1 = 手动标注
+  created_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(uid, question_id)
+);
+
+-- 物理答题记录（可选，用于统计）
+CREATE TABLE IF NOT EXISTS physics_answers (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  question_id   TEXT NOT NULL,
+  chapter       TEXT NOT NULL DEFAULT '',
+  correct       INTEGER NOT NULL DEFAULT 0,
+  answer        TEXT NOT NULL DEFAULT '',
+  created_at    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- 物理主观题草稿（按题隔离，含「撤」快照）
+CREATE TABLE IF NOT EXISTS physics_drafts (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  question_id   TEXT NOT NULL,
+  content       TEXT NOT NULL DEFAULT '',             -- 当前草稿
+  snapshot      TEXT NOT NULL DEFAULT '',             -- 上次提交前快照（用于「撤」）
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(uid, question_id)
+);
+
+-- 物理智能体会话（按题隔离）
+CREATE TABLE IF NOT EXISTS physics_agent_sessions (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  question_id   TEXT NOT NULL DEFAULT '',             -- 空 = 全局会话
+  messages      TEXT NOT NULL DEFAULT '[]',           -- JSON 数组 [{role,content,ts}]
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(uid, question_id)
+);
+
+-- 物理用户偏好（中英偏好 / 方法课进度 / 其他 KV）
+CREATE TABLE IF NOT EXISTS physics_prefs (
+  id            TEXT PRIMARY KEY,
+  uid           TEXT NOT NULL,
+  prefs         TEXT NOT NULL DEFAULT '{}',           -- JSON 对象 {lang, methodProgress,...}
+  updated_at    TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE(uid)
+);
 `;

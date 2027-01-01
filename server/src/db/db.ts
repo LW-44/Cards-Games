@@ -190,6 +190,8 @@ async function migrateColumns() {
   await addColumnIfMissing('users', 'relief_count', 'INTEGER NOT NULL DEFAULT 0');
   // users.diamonds：钻石（管理员发放，1钻石=5000筹码）
   await addColumnIfMissing('users', 'diamonds', 'INTEGER NOT NULL DEFAULT 0');
+  // ls_programs.version：程序版本号
+  await addColumnIfMissing('ls_programs', 'version', "TEXT NOT NULL DEFAULT '1.0.0'");
 }
 
 async function addColumnIfMissing(table: string, column: string, definition: string) {

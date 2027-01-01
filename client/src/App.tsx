@@ -17,6 +17,7 @@ import BugBoxPage from './pages/BugBoxPage';
 import LearningSpacePage from './pages/LearningSpacePage';
 import BusinessStudyPage from './pages/BusinessStudyPage';
 import BusinessQuizPage from './pages/BusinessQuizPage';
+import ProgramPage from './pages/ProgramPage';
 import CommunityNotice from './components/CommunityNotice';
 import InviteSystem from './components/InviteSystem';
 
@@ -53,6 +54,7 @@ export default function App() {
         <Route path="/learning" element={<Protected><LearningSpacePage /></Protected>} />
         <Route path="/learning/:subjectId" element={<Protected><BusinessStudyPage /></Protected>} />
         <Route path="/learning/:subjectId/quiz" element={<Protected><BusinessQuizPage /></Protected>} />
+        <Route path="/learning/:subjectId/program/:programId" element={<Protected><ProgramPage /></Protected>} />
         <Route path="/help" element={<Protected><HelpPage /></Protected>} />
         <Route path="/profile" element={<Protected><ProfilePage /></Protected>} />
         <Route path="/admin" element={<Protected><AdminPage /></Protected>} />

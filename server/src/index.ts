@@ -18,6 +18,7 @@ import inviteRouter, { sweepExpiredInvites } from './routes/invite.js';
 import walletRouter from './routes/wallet.js';
 import bugboxRouter from './routes/bugbox.js';
 import learningSpaceRouter, { learningSpaceRoot } from './routes/learningSpace.js';
+import physicsLearnRouter from './routes/physicsLearn.js';
 import { setupSocket } from './ws/socket.js';
 import { roomManager } from './game/RoomManager.js';
 import bcrypt from 'bcryptjs';
@@ -49,6 +50,10 @@ async function main() {
 
   // 路由
   app.use('/api/auth', authRouter);
+  // 物理学习程序持久化（独立账号体系，免登录）——必须最先挂载，
+  // 避免被后续 rooms/canvas/chatroom/invite/wallet/bugbox/learningSpace 等 router 的
+  // router.use(authWithUser) 全局鉴权中间件拦截（它们无路径前缀，会匹配所有 /api/*）
+  app.use('/api', physicsLearnRouter);
   app.use('/api', roomsRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api', canvasRouter);
